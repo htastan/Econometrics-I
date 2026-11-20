@@ -1593,42 +1593,42 @@
     "href": "08-further-topics.html#todays-roadmap",
     "title": "Further Topics in Regression Analysis",
     "section": "Today’s roadmap",
-    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\nsay what changes when the units of measurement change\ninterpret standardized (beta) coefficients\nwork with quadratic models: marginal effects and turning points\ninterpret models with interaction terms\nuse the adjusted R^2 to compare models\nbuild confidence intervals for predictions and prediction intervals\n\n\n\n\nReading\nFall 2026 · Week 7\nWooldridge ch. 6 Heiss ch. 6\n\n\nLab\nR applications and exercises. See Lab 09 on the course page.\n\n\nPreviously\nEstimation and inference for the linear model. Now we look more closely at how we write the model down."
+    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\nsay what changes when the units of measurement change\ninterpret standardized (beta) coefficients\nwork with quadratic models: marginal effects and turning points\ninterpret models with interaction terms\nuse the adjusted R^2 and choose controls\nbuild confidence and prediction intervals\n\n\n\n\nReading\nFall 2026 · Week 9\nWooldridge ch. 6 Heiss ch. 6\n\n\nLab\nR applications and exercises. See Lab 09 on the course page.\n\n\nPreviously\nAsymptotics. Now we look more closely at how we write the model down."
   },
   {
     "objectID": "08-further-topics.html#warm-up-is-more-experience-always-better",
     "href": "08-further-topics.html#warm-up-is-more-experience-always-better",
     "title": "Further Topics in Regression Analysis",
     "section": "Warm-up: is more experience always better?",
-    "text": "Warm-up: is more experience always better?\nFrom wage1: \\;\\widehat{wage} = 3.73 + 0.298\\,exper - 0.0061\\,exper^2\n\nWhat does this equation say about the effect of one more year of experience?\nA) Each year of experience raises the wage by $0.298\nB) Each year of experience lowers the wage by $0.0061\nC) The effect depends on how much experience the worker already has, and it gets smaller\n\nWith a quadratic term the slope is not constant: \\Delta wage/\\Delta exper \\approx 0.298 - 2(0.0061)\\,exper. It is about $0.30 for a beginner, $0.18 at 10 years, and it turns negative after about 24 years. Reading \\hat\\beta_1 alone is a classic mistake."
+    "text": "Warm-up: is more experience always better?\nFrom wage1: \\;\\widehat{wage} = 3.73 + 0.298\\,exper - 0.0061\\,exper^2\n\nWhat does this equation say about the effect of one more year of experience?\nA) Each year of experience raises the wage by $0.298\nB) Each year of experience lowers the wage by $0.0061\nC) The effect depends on how much experience the worker already has, and it gets smaller\n\nWith a quadratic term the slope is not constant: \\Delta wage/\\Delta exper \\approx 0.298 - 2(0.0061)\\,exper. It is about $0.30 for a beginner, $0.18 at 10 years, and it turns negative after about 24 years."
   },
   {
     "objectID": "08-further-topics.html#what-changes-when-we-rescale-the-data",
     "href": "08-further-topics.html#what-changes-when-we-rescale-the-data",
     "title": "Further Topics in Regression Analysis",
     "section": "What changes when we rescale the data?",
-    "text": "What changes when we rescale the data?\n\n\nChanges\n\nthe coefficients and their standard errors\nSSR and \\hat\\sigma if y is rescaled\nthe intercept\n\n\nDoes not change\n\nt statistics and p-values\nR^2 and the F statistic\nall substantive conclusions\n\n\n\nRescaling is cosmetic: it is used to avoid long strings of zeros and to make coefficients easier to read."
+    "text": "What changes when we rescale the data?\n\n\nChanges\n\nx_j \\times c: \\hat\\beta_j and its se are divided by c\ny \\times c: all coefficients, their se’s, SSR and \\hat\\sigma are multiplied by c\n\n\nDoes not change\n\nt statistics and p-values\nR^2 and the F statistic\nevery substantive conclusion\n\n\n\nLogs: if a variable enters in logs, changing its units only shifts the intercept, because \\log(c\\,x) = \\log c + \\log x. Elasticities and semi-elasticities do not change."
   },
   {
     "objectID": "08-further-topics.html#interactive-changing-the-units",
     "href": "08-further-topics.html#interactive-changing-the-units",
     "title": "Further Topics in Regression Analysis",
     "section": "Interactive: changing the units",
-    "text": "Interactive: changing the units\nBirth weight on cigarettes and family income. Switch the units and watch the table:\n\n\n\n\nounces to grams multiplies every coefficient by 28.35; cigarettes to packs multiplies the smoking coefficient by 20; income in dollars divides its coefficient by 1000. The t statistics (-5.06 and 3.18) and R-squared never move."
+    "text": "Interactive: changing the units\nThe three switches do what the last slides did by hand. Predict the new coefficient before you click, then check the t statistics and R^2:\n\n\n\n\nounces to grams multiplies every coefficient by 28.35; cigarettes to packs multiplies the smoking coefficient by 20; income in dollars divides its coefficient by 1000. The t statistics (-5.06 and 3.18) and R-squared never move."
   },
   {
     "objectID": "08-further-topics.html#standardized-coefficients",
     "href": "08-further-topics.html#standardized-coefficients",
     "title": "Further Topics in Regression Analysis",
     "section": "Standardized coefficients",
-    "text": "Standardized coefficients\nWhat if we want to compare effects measured in completely different units (pollution, crime, rooms)?\nStandardize every variable: subtract the mean and divide by the standard deviation,\n\nz_y = \\frac{y - \\bar y}{\\hat\\sigma_y}, \\qquad z_j = \\frac{x_j - \\bar x_j}{\\hat\\sigma_j}\n\\qquad\\Longrightarrow\\qquad\n\\hat z_y = \\hat b_1 z_1 + \\dots + \\hat b_k z_k, \\quad \\hat b_j = \\left(\\frac{\\hat\\sigma_j}{\\hat\\sigma_y}\\right)\\hat\\beta_j\n\nInterpretation: if x_j increases by one standard deviation, y changes by \\hat b_j standard deviations, ceteris paribus.\n\n\n\n\n\n\n\nAlso called beta coefficients\n\n\nThe original units become irrelevant, so the \\hat b_j can be compared with each other."
+    "text": "Standardized coefficients\nWhat if we want to compare effects measured in completely different units (pollution, crime, rooms)?\nStandardize every variable: subtract the mean and divide by the standard deviation,\n\nz_y = \\frac{y - \\bar y}{\\hat\\sigma_y}, \\qquad z_j = \\frac{x_j - \\bar x_j}{\\hat\\sigma_j}\n\\qquad\\Longrightarrow\\qquad\n\\hat z_y = \\hat b_1 z_1 + \\dots + \\hat b_k z_k, \\quad \\hat b_j = \\left(\\frac{\\hat\\sigma_j}{\\hat\\sigma_y}\\right)\\hat\\beta_j\n\n\nInterpretation: if x_j increases by one standard deviation, y changes by \\hat b_j standard deviations, ceteris paribus.\nThe original units no longer matter, so these beta coefficients can be compared with each other."
   },
   {
     "objectID": "08-further-topics.html#example-house-prices-hprice2",
     "href": "08-further-topics.html#example-house-prices-hprice2",
     "title": "Further Topics in Regression Analysis",
     "section": "Example: house prices (hprice2)",
-    "text": "Example: house prices (hprice2)\n\ndata(\"hprice2\")\nlvl &lt;- lm(price ~ nox + crime + rooms + dist + stratio, data = hprice2)\nstd &lt;- lm(scale(price) ~ scale(nox) + scale(crime) + scale(rooms) +\n                         scale(dist) + scale(stratio), data = hprice2)\nround(rbind(level = coef(lvl)[-1], standardized = coef(std)[-1]), 4)\n\n#&gt;                     nox     crime     rooms       dist    stratio\n#&gt; level        -2706.4326 -153.6010 6735.4983 -1026.8063 -1149.2038\n#&gt; standardized    -0.3404   -0.1433    0.5139    -0.2348    -0.2703\n\n\n\nOne standard deviation more pollution lowers the price by 0.34 standard deviations; one standard deviation more crime lowers it by 0.14.\nThe effect of pollution is more than twice as large as that of crime, and rooms (0.51) has the largest standardized effect."
+    "text": "Example: house prices (hprice2)\n\ndata(\"hprice2\")\nlvl &lt;- lm(price ~ nox + crime + rooms + dist + stratio, data = hprice2)\nstd &lt;- lm(scale(price) ~ scale(nox) + scale(crime) + scale(rooms) +\n                         scale(dist) + scale(stratio), data = hprice2)\nround(rbind(level = coef(lvl)[-1], standardized = coef(std)[-1]), 3)\n\n#&gt;                    nox    crime    rooms      dist   stratio\n#&gt; level        -2706.433 -153.601 6735.498 -1026.806 -1149.204\n#&gt; standardized    -0.340   -0.143    0.514    -0.235    -0.270\n\n\n\nOne standard deviation more pollution lowers the price by 0.34 standard deviations; for crime it is 0.14.\nRooms has the largest standardized effect (0.51)."
   },
   {
     "objectID": "08-further-topics.html#logarithms-a-quick-reminder-and-one-refinement",
@@ -1642,42 +1642,42 @@
     "href": "08-further-topics.html#quadratic-models",
     "title": "Further Topics in Regression Analysis",
     "section": "Quadratic models",
-    "text": "Quadratic models\n\n\\hat y = \\hat\\beta_0 + \\hat\\beta_1 x + \\hat\\beta_2 x^2\n\\qquad\\Longrightarrow\\qquad\n\\frac{\\Delta \\hat y}{\\Delta x} \\approx \\hat\\beta_1 + 2\\hat\\beta_2 x\n\n\nThe marginal effect depends on x: reading \\hat\\beta_1 alone is meaningless unless x = 0 is relevant.\n\\hat\\beta_1 &gt; 0,\\ \\hat\\beta_2 &lt; 0: concave (∩). \\hat\\beta_1 &lt; 0,\\ \\hat\\beta_2 &gt; 0: convex (∪).\nTurning point: \\;x^* = \\left|\\hat\\beta_1 / (2\\hat\\beta_2)\\right|\n\n\ndata(\"wage1\")\nwq &lt;- lm(wage ~ exper + I(exper^2), data = wage1)\n\n\n\\begin{aligned} \\widehat{wage} &=  \\underset{\\small (0.346)}{3.73} + \\underset{\\small (0.0410)}{0.298}\\,exper - \\underset{\\small (0.000903)}{0.00613}\\,exper^2 \\\\ & n = 526,\\quad R^2 = 0.0928 \\end{aligned}"
+    "text": "Quadratic models\n\n\\hat y = \\hat\\beta_0 + \\hat\\beta_1 x + \\hat\\beta_2 x^2\n\\qquad\\Longrightarrow\\qquad\n\\frac{\\Delta \\hat y}{\\Delta x} \\approx \\hat\\beta_1 + 2\\hat\\beta_2 x\n\n\nThe marginal effect depends on x: \\hat\\beta_1 alone is the slope at x = 0 only.\n\\hat\\beta_1 &gt; 0,\\ \\hat\\beta_2 &lt; 0: concave (∩). \\hat\\beta_1 &lt; 0,\\ \\hat\\beta_2 &gt; 0: convex (∪).\nTurning point: \\;x^* = \\left|\\hat\\beta_1 / (2\\hat\\beta_2)\\right|\n\n\ndata(\"wage1\")\nwq &lt;- lm(wage ~ exper + I(exper^2), data = wage1)\n\n\n\\begin{aligned} \\widehat{wage} &=  \\underset{\\small (0.346)}{3.73} + \\underset{\\small (0.0410)}{0.298}\\,exper - \\underset{\\small (0.000903)}{0.00613}\\,exper^2 \\\\ & n = 526,\\quad R^2 = 0.0928 \\end{aligned}"
   },
   {
     "objectID": "08-further-topics.html#interactive-quadratic-models",
     "href": "08-further-topics.html#interactive-quadratic-models",
     "title": "Further Topics in Regression Analysis",
     "section": "Interactive: quadratic models",
-    "text": "Interactive: quadratic models\n\n\n\n\nwage: the tangent is steep at 0, flatter at 10, flat at the turning point of 24.3 years and negative afterwards. Ask whether we believe wages fall after 24 years of experience: only 28% of the sample lies beyond it, and other variables are omitted here. house prices: the relationship is U-shaped, with a turning point at 4.4 rooms; below it there are almost no observations, so in the relevant range the effect of rooms is positive and increasing."
+    "text": "Interactive: quadratic models\n\n\n\n\nwage: the tangent is steep at 0, flatter at 10, flat at the turning point of 24.3 years and negative afterwards. Ask whether we believe wages fall after 24 years of experience: 28% of the sample lies beyond it, and other variables are omitted here. house prices: the relationship is U-shaped, with a turning point at 4.4 rooms; the tick marks along the axis show that only 5 of 506 communities lie below it, so in the relevant range the effect of rooms is positive and increasing."
   },
   {
     "objectID": "08-further-topics.html#turning-points-always-ask-whether-they-matter",
     "href": "08-further-topics.html#turning-points-always-ask-whether-they-matter",
     "title": "Further Topics in Regression Analysis",
     "section": "Turning points: always ask whether they matter",
-    "text": "Turning points: always ask whether they matter\nhprice2, with \\log(price) on \\log(nox), \\log(dist), rooms, rooms^2 and stratio:\n\nhq &lt;- lm(log(price) ~ log(nox) + log(dist) + rooms + I(rooms^2) + stratio,\n         data = hprice2)\nround(coef(hq)[c(\"rooms\", \"I(rooms^2)\")], 4)\n\n#&gt;      rooms I(rooms^2) \n#&gt;    -0.5451     0.0623\n\n\n\n\\frac{\\Delta\\widehat{\\log(price)}}{\\Delta\\, rooms} = -0.545 + 2(0.0623)\\,rooms\n\\qquad\\Rightarrow\\qquad rooms^* = \\frac{0.545}{0.1246} = 4.4\n\n\nGoing from 5 to 6 rooms: \\;-54.5 + 12.4(5) = 7.5\\%. From 6 to 7: \\;19.9\\%.\nFewer than 4.4 rooms happens for a handful of communities, so in practice the effect is positive and increasing."
+    "text": "Turning points: always ask whether they matter\nhprice2, with \\log(price) on \\log(nox), \\log(dist), rooms, rooms^2 and stratio:\n\nhq &lt;- lm(log(price) ~ log(nox) + log(dist) + rooms + I(rooms^2) + stratio,\n         data = hprice2)\n\n\n\\begin{aligned} \\widehat{\\log(price)} &=  \\underset{\\small (0.566)}{13.39} - \\underset{\\small (0.115)}{0.902}\\,\\log(nox) - \\underset{\\small (0.0433)}{0.0868}\\,\\log(dist) - \\underset{\\small (0.165)}{0.545}\\,rooms \\\\ & + \\underset{\\small (0.0128)}{0.0623}\\,rooms^2 - \\underset{\\small (0.00585)}{0.0476}\\,stratio \\\\ & n = 506,\\quad R^2 = 0.603 \\end{aligned}\n\n\n\\frac{\\Delta\\widehat{\\log(price)}}{\\Delta\\, rooms} \\approx -0.545 + 2(0.0623)\\,rooms\n\\qquad\\Rightarrow\\qquad rooms^* = \\frac{0.545}{0.1245} = 4.4"
   },
   {
     "objectID": "08-further-topics.html#models-with-interaction-terms",
     "href": "08-further-topics.html#models-with-interaction-terms",
     "title": "Further Topics in Regression Analysis",
     "section": "Models with interaction terms",
-    "text": "Models with interaction terms\n\ny = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\beta_3\\,\\underbrace{x_1 x_2}_{\\text{interaction}} + u\n\\qquad\\Longrightarrow\\qquad\n\\frac{\\partial y}{\\partial x_1} = \\beta_1 + \\beta_3 x_2\n\n\nThe effect of x_1 depends on the level of x_2 (and vice versa).\n\\hat\\beta_1 alone is the effect when x_2 = 0, which is often meaningless.\n\n\nFix: center the interaction. Replace x_1x_2 by x_1(x_2 - \\bar x_2). Then the coefficient on x_1 is the partial effect at the average x_2, and its t statistic tests exactly that effect."
+    "text": "Models with interaction terms\n\ny = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\beta_3\\,\\underbrace{(x_1 \\times x_2)}_{\\text{interaction}} + u\n\\qquad\\Longrightarrow\\qquad\n\\frac{\\Delta y}{\\Delta x_1} = \\beta_1 + \\beta_3 x_2\n\n\nThe interaction term is the product of two regressors: a new variable, e.g. priGPA \\times atndrte.\nThe effect of x_1 depends on the level of x_2 (and vice versa).\n\\beta_1 alone is the effect when x_2 = 0, which is often meaningless.\n\n\nFix: center the interaction. Replace x_1 \\times x_2 by x_1 \\times (x_2 - \\bar x_2). Then the coefficient on x_1 is the partial effect at the average x_2, and its t statistic tests exactly that effect."
   },
   {
     "objectID": "08-further-topics.html#example-attendance-and-final-exam-score",
     "href": "08-further-topics.html#example-attendance-and-final-exam-score",
     "title": "Further Topics in Regression Analysis",
     "section": "Example: attendance and final exam score",
-    "text": "Example: attendance and final exam score\nattend (n = 680): stndfnl on attendance rate, prior GPA, ACT, their squares and priGPA \\times atndrte.\n\ndata(\"attend\")\nai &lt;- lm(stndfnl ~ atndrte + priGPA + ACT + I(priGPA^2) + I(ACT^2) +\n           priGPA:atndrte, data = attend)\nround(summary(ai)$coefficients[c(\"atndrte\", \"atndrte:priGPA\"), ], 5)\n\n#&gt;                Estimate Std. Error  t value Pr(&gt;|t|)\n#&gt; atndrte        -0.00671    0.01023 -0.65607  0.51201\n#&gt; atndrte:priGPA  0.00559    0.00432  1.29382  0.19617\n\n\n\n\\hat\\beta_{atndrte} = -0.0067 with t = -0.66: this is the effect at priGPA = 0, which does not exist in the data.\nThe partial effect at the mean priGPA = 2.59 is \\;-0.0067 + 0.0056(2.59) = 0.0077."
+    "text": "Example: attendance and final exam score\nattend (n = 680): stndfnl on attendance rate, prior GPA, ACT, their squares and priGPA \\times atndrte.\n\ndata(\"attend\")\nai &lt;- lm(stndfnl ~ atndrte + priGPA + ACT + I(priGPA^2) + I(ACT^2) +\n           priGPA:atndrte, data = attend)\n\n\n\\begin{aligned} \\widehat{stndfnl} &=  \\underset{\\small (1.36)}{2.05} - \\underset{\\small (0.0102)}{0.00671}\\,atndrte - \\underset{\\small (0.481)}{1.63}\\,priGPA - \\underset{\\small (0.0985)}{0.128}\\,ACT \\\\ & + \\underset{\\small (0.101)}{0.296}\\,priGPA^2 + \\underset{\\small (0.00218)}{0.00453}\\,ACT^2 + \\underset{\\small (0.00432)}{0.00559}\\,(priGPA \\times atndrte) \\end{aligned}\n\n\n\\hat\\beta_{atndrte} = -0.0067 (t = -0.66) is the effect at priGPA = 0, which does not exist in the data.\nAt the mean priGPA = 2.59: \\;-0.0067 + 0.0056(2.59) \\approx 0.0078."
   },
   {
     "objectID": "08-further-topics.html#the-centered-model-makes-it-testable",
     "href": "08-further-topics.html#the-centered-model-makes-it-testable",
     "title": "Further Topics in Regression Analysis",
     "section": "The centered model makes it testable",
-    "text": "The centered model makes it testable\n\nattend$pg &lt;- attend$priGPA - mean(attend$priGPA)     # centered\nac &lt;- lm(stndfnl ~ atndrte + priGPA + ACT + I(priGPA^2) + I(ACT^2) +\n           atndrte:pg, data = attend)\nround(summary(ac)$coefficients[\"atndrte\", ], 5)\n\n#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) \n#&gt;    0.00774    0.00263    2.93844    0.00341\n\n\nNow the coefficient on atndrte is the effect at the average prior GPA: 0.0077 with t = 2.94, so it is significant at the 1% level.\nInterpretation: for a student with average prior GPA, a 10 percentage point higher attendance rate raises the standardized final score by about 0.077 standard deviations."
+    "text": "The centered model makes it testable\n\nattend$pg &lt;- attend$priGPA - mean(attend$priGPA)     # centered\nac &lt;- lm(stndfnl ~ atndrte + priGPA + ACT + I(priGPA^2) + I(ACT^2) +\n           atndrte:pg, data = attend)\n\n\n\\begin{aligned} \\widehat{stndfnl} &=  \\underset{\\small (1.36)}{2.05} + \\underset{\\small (0.00263)}{0.00774}\\,atndrte - \\underset{\\small (0.481)}{1.63}\\,priGPA \\\\ & - \\underset{\\small (0.0985)}{0.128}\\,ACT + \\underset{\\small (0.101)}{0.296}\\,priGPA^2 \\\\ & + \\underset{\\small (0.00218)}{0.00453}\\,ACT^2 + \\underset{\\small (0.00432)}{0.00559}\\,(priGPA - 2.59) \\times atndrte \\end{aligned}\n\nNow the coefficient on atndrte is the effect at the average prior GPA: 0.0077 (unrounded) with t = 0.0077/0.0026 = 2.94, significant at the 1% level. Only the coefficient on atndrte has changed.\nInterpretation: for a student with average prior GPA, a 10 percentage point higher attendance rate raises the standardized final score by about 0.077 standard deviations."
   },
   {
     "objectID": "08-further-topics.html#interactive-how-the-effect-varies",
@@ -1691,7 +1691,7 @@
     "href": "08-further-topics.html#adjusted-r2",
     "title": "Further Topics in Regression Analysis",
     "section": "Adjusted R^2",
-    "text": "Adjusted R^2\nR^2 never falls when a regressor is added, so it cannot be used to choose between models with different numbers of regressors.\n\n\\bar R^2 = 1 - \\frac{SSR/(n-k-1)}{SST/(n-1)} = 1 - (1-R^2)\\,\\frac{n-1}{n-k-1}\n\n\nIt imposes a penalty for extra parameters and can fall.\n\\bar R^2 rises when a variable is added if and only if its |t| &gt; 1; for a group, if and only if its F &gt; 1.\nUseful for comparing non-nested models, e.g. y = \\beta_0 + \\beta_1\\log(x) vs. y = \\beta_0 + \\beta_1 x + \\beta_2 x^2.\n\n\n\n\n\n\n\n\nTwo rules\n\n\nThe dependent variable must be the same (y vs. \\log y cannot be compared), and a higher \\bar R^2 is never a reason to include a variable that theory rejects."
+    "text": "Adjusted R^2\nR^2 never falls when a regressor is added, so it cannot be used to choose between models with different numbers of regressors.\n\n\\bar R^2 = 1 - \\frac{SSR/(n-k-1)}{SST/(n-1)} = 1 - (1-R^2)\\,\\frac{n-1}{n-k-1}\n\n\nIt imposes a penalty for extra parameters and can fall.\n\\bar R^2 rises when a variable is added if and only if its |t| &gt; 1; for a group, if and only if its F &gt; 1.\n\n\n\n\n\n\n\n\nTwo rules\n\n\nThe dependent variable must be the same (y vs. \\log y cannot be compared), and a higher \\bar R^2 is never a reason to include a variable that theory rejects."
   },
   {
     "objectID": "08-further-topics.html#interactive-adding-pure-noise",
@@ -1712,21 +1712,21 @@
     "href": "08-further-topics.html#example-predicting-college-gpa-gpa2",
     "title": "Further Topics in Regression Analysis",
     "section": "Example: predicting college GPA (gpa2)",
-    "text": "Example: predicting college GPA (gpa2)\n\ndata(\"gpa2\")\ng &lt;- lm(colgpa ~ sat + hsperc + hsize + I(hsize^2), data = gpa2)\nnd &lt;- data.frame(sat = 1200, hsperc = 30, hsize = 5)\npredict(g, nd, interval = \"confidence\")   # for the average student of this type\n\n#&gt;        fit      lwr      upr\n#&gt; 1 2.700075 2.661104 2.739047\n\n\n\\hat y = 2.70 with a 95% CI of [2.66, 2.74] for the average GPA of students with these characteristics.\n\n\n\n\n\n\n\nWhere is the interval narrowest?\n\n\n\\text{Var}(\\hat y) is smallest at the means of the regressors and grows as c_j moves away from them. Predicting far outside the data is risky."
+    "text": "Example: predicting college GPA (gpa2)\nhsperc: high school rank (% from the top), hsize: size of the graduating class (100s).\n\ndata(\"gpa2\")\ng &lt;- lm(colgpa ~ sat + hsperc + hsize + I(hsize^2), data = gpa2)\n\n\n\\begin{aligned} \\widehat{colgpa} &=  \\underset{\\small (0.0753)}{1.49} + \\underset{\\small (0.0000652)}{0.00149}\\,sat - \\underset{\\small (0.000561)}{0.0139}\\,hsperc \\\\ & - \\underset{\\small (0.0165)}{0.0609}\\,hsize + \\underset{\\small (0.00227)}{0.00546}\\,hsize^2 \\\\ & n = 4137,\\quad R^2 = 0.278 \\end{aligned}\n\nFor sat = 1200, hsperc = 30, hsize = 5:\n\n\\hat y = 1.493 + 0.00149(1200) - 0.01386(30) - 0.06088(5) + 0.00546(25) = 2.70"
   },
   {
     "objectID": "08-further-topics.html#predicting-an-individual-outcome",
     "href": "08-further-topics.html#predicting-an-individual-outcome",
     "title": "Further Topics in Regression Analysis",
     "section": "Predicting an individual outcome",
-    "text": "Predicting an individual outcome\nFor a new individual, \\;y^0 = \\beta_0 + \\beta_1x_1^0 + \\dots + \\beta_kx_k^0 + u^0, the prediction error is \\hat e^0 = y^0 - \\hat y^0 and\n\n\\text{Var}(\\hat e^0) = \\text{Var}(\\hat y^0) + \\sigma^2\n\\qquad\\Longrightarrow\\qquad\n\\text{se}(\\hat e^0) = \\sqrt{\\text{se}(\\hat y^0)^2 + \\hat\\sigma^2}\n\n\npredict(g, nd, interval = \"prediction\")   # for one individual student\n\n#&gt;        fit      lwr      upr\n#&gt; 1 2.700075 1.601749 3.798402\n\n\nThe interval [1.60, 3.80] is much wider: \\hat\\sigma = 0.56 dominates \\text{se}(\\hat y^0) = 0.02. More data shrinks the first term but not \\hat\\sigma."
+    "text": "Predicting an individual outcome\nFor a new individual, \\;y^0 = \\beta_0 + \\beta_1x_1^0 + \\dots + \\beta_kx_k^0 + u^0, the prediction error is \\hat e^0 = y^0 - \\hat y^0 and\n\n\\text{Var}(\\hat e^0) = \\text{Var}(\\hat y^0) + \\sigma^2\n\\qquad\\Longrightarrow\\qquad\n\\text{se}(\\hat e^0) = \\sqrt{\\text{se}(\\hat y^0)^2 + \\hat\\sigma^2}\n\n\npredict(g, nd, interval = \"prediction\")   # for one individual student\n\n#&gt;        fit      lwr      upr\n#&gt; 1 2.700075 1.601749 3.798402"
   },
   {
     "objectID": "08-further-topics.html#interactive-two-very-different-intervals",
     "href": "08-further-topics.html#interactive-two-very-different-intervals",
     "title": "Further Topics in Regression Analysis",
     "section": "Interactive: two very different intervals",
-    "text": "Interactive: two very different intervals"
+    "text": "Interactive: two very different intervals\nMove the SAT score: which band would you trust for one student?"
   },
   {
     "objectID": "08-further-topics.html#check-your-understanding",
@@ -1740,14 +1740,14 @@
     "href": "08-further-topics.html#r-toolkit-for-this-topic",
     "title": "Further Topics in Regression Analysis",
     "section": "R toolkit for this topic",
-    "text": "R toolkit for this topic\n\nlm(wage ~ exper + I(exper^2), data = wage1)          # quadratic\nlm(stndfnl ~ atndrte * priGPA, data = attend)        # interaction + main effects\nlm(scale(price) ~ scale(nox) + scale(rooms), data = hprice2)   # beta coefficients\n\nsummary(m)$adj.r.squared                              # adjusted R-squared\n\nnd &lt;- data.frame(sat = 1200, hsperc = 30, hsize = 5)\npredict(g, nd, interval = \"confidence\")               # CI for E(y|x)\npredict(g, nd, interval = \"prediction\")               # PI for one individual\n\n# turning point of a quadratic\nb &lt;- coef(wq); abs(b[\"exper\"] / (2 * b[\"I(exper^2)\"]))"
+    "text": "R toolkit for this topic\n\nlm(wage ~ exper + I(exper^2), data = wage1)              # quadratic\nlm(stndfnl ~ atndrte * priGPA, data = attend)            # interaction + main effects\nlm(scale(price) ~ scale(nox) + scale(rooms), data = hprice2)   # beta coefficients\nsummary(m)$adj.r.squared                                  # adjusted R-squared\n\nnd &lt;- data.frame(sat = 1200, hsperc = 30, hsize = 5)\npredict(g, nd, interval = \"confidence\")                   # CI for E(y|x)\npredict(g, nd, interval = \"prediction\")                   # PI for one individual\nsort(resid(h))[1:5]                                       # most negative residuals"
   },
   {
     "objectID": "08-further-topics.html#key-takeaways",
     "href": "08-further-topics.html#key-takeaways",
     "title": "Further Topics in Regression Analysis",
     "section": "Key takeaways",
-    "text": "Key takeaways\n\n\n\nRescaling changes coefficients, not t statistics, R^2 or conclusions.\nBeta coefficients make effects comparable across variables.\nIn quadratic models the effect is \\hat\\beta_1 + 2\\hat\\beta_2 x, with turning point |\\hat\\beta_1/(2\\hat\\beta_2)|.\nWith interactions the effect of x_1 depends on x_2; center the interaction to test the effect at the mean.\n\\bar R^2 penalizes extra regressors and can fall; compare only models with the same y.\nCI for E(y|x) ≠ prediction interval for an individual: the latter also contains \\hat\\sigma^2.\n\n\n\nNext topic\nQualitative information: dummy variables, interactions with dummies and different slopes across groups.\nWooldridge ch. 7 Heiss ch. 7"
+    "text": "Key takeaways\n\n\n\nRescaling changes coefficients, not t statistics, R^2 or conclusions; beta coefficients make effects comparable.\nQuadratic: the effect is \\hat\\beta_1 + 2\\hat\\beta_2 x; check where the turning point lies in the data.\nInteractions: the effect of x_1 depends on x_2; center to test it at the mean.\n\\bar R^2 penalizes extra regressors; compare only models with the same y.\nDo not control for the channel of the effect; do add regressors that explain y and are unrelated to x.\nCI for E(y|x) ≠ prediction interval: the latter also contains \\hat\\sigma^2.\n\n\n\nNext topic\nQualitative information: dummy variables, interactions with dummies and different slopes across groups.\nWooldridge ch. 7 Heiss ch. 7"
   },
   {
     "objectID": "10-binary-dependent-variable.html#todays-roadmap",
@@ -2273,5 +2273,180 @@
     "title": "Large-Sample Properties of OLS",
     "section": "Interactive: the LM test step by step",
     "text": "Interactive: the LM test step by step\nParents’ education and birth weight (n = 1{,}191):\n\n\\begin{aligned}\nH_0&: \\beta_{motheduc} = 0,\\;\\; \\beta_{fatheduc} = 0\\\\\nH_1&: \\beta_{motheduc} \\neq 0 \\;\\text{ or }\\; \\beta_{fatheduc} \\neq 0\n\\end{aligned}"
+  },
+  {
+    "objectID": "08-further-topics.html#logarithms-the-exact-percentage-change",
+    "href": "08-further-topics.html#logarithms-the-exact-percentage-change",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Logarithms: the exact percentage change",
+    "text": "Logarithms: the exact percentage change\nFor a log-level model, 100\\,\\hat\\beta_j is the approximate percentage change. For large changes use the exact formula:\n\n\\%\\Delta \\hat y = 100\\,\\big[\\exp(\\hat\\beta_j) - 1\\big]\n\nExample (hprice2): \\widehat{\\log(price)} = 9.23 - 0.718\\log(nox) + 0.306\\,rooms\n\nOne more room: the approximation gives 30.6%. What does the exact formula give? (in %, one decimal)\n\n100[\\exp(0.306) - 1] = 35.8\\%. The approximation understates the effect when the coefficient is large."
+  },
+  {
+    "objectID": "08-further-topics.html#when-to-use-logs",
+    "href": "08-further-topics.html#when-to-use-logs",
+    "title": "Further Topics in Regression Analysis",
+    "section": "When to use logs",
+    "text": "When to use logs\n\nLogs for positive amounts: wages, prices, sales, firm size, population.\nLevels for variables measured in years (education, experience, age) and for rates and shares.\nLogs reduce the influence of extreme values and often make the errors closer to homoskedastic.\nIf y \\geq 0 with some zeros, \\log(1+y) is an option.\n\n\n\n\n\n\n\n\nNot for comparing fit\n\n\nA model for y and a model for \\log(y) have different dependent variables: their R^2 cannot be compared."
+  },
+  {
+    "objectID": "08-further-topics.html#turning-points-reading-the-effect",
+    "href": "08-further-topics.html#turning-points-reading-the-effect",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Turning points: reading the effect",
+    "text": "Turning points: reading the effect\n\n\\%\\Delta\\widehat{price} \\approx (-54.5 + 12.45\\,rooms)\\,\\Delta rooms\n\n\nAt 5 rooms, one more room raises the price by about -54.5 + 12.45(5) \\approx 7.7\\%; at 6 rooms, by about 20.2\\%.\nOnly 5 of 506 communities have fewer than 4.4 rooms, so in practice the effect is positive and increasing.\n\n\n\n\n\n\n\n\nAn approximation\n\n\nThis is the slope at 5 rooms. For a change as large as one whole room the exact change is \\hat\\beta_1 + \\hat\\beta_2(6^2 - 5^2) = 0.140 log points: the slope rises quickly, so the approximation is rough here."
+  },
+  {
+    "objectID": "08-further-topics.html#individually-insignificant-jointly-significant",
+    "href": "08-further-topics.html#individually-insignificant-jointly-significant",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Individually insignificant, jointly significant",
+    "text": "Individually insignificant, jointly significant\nNeither attendance coefficient is significant on its own (t = -0.66 and t = 1.29). Does attendance matter at all?\n\n\\begin{aligned}\nH_0&: \\beta_{atndrte} = 0,\\; \\beta_{atndrte \\times priGPA} = 0\\\\\nH_1&: \\beta_{atndrte} \\neq 0 \\text{ or } \\beta_{atndrte \\times priGPA} \\neq 0\n\\end{aligned}\n\n\ncar::linearHypothesis(ai, c(\"atndrte = 0\", \"atndrte:priGPA = 0\"))[2, c(\"F\", \"Pr(&gt;F)\")]\n\n#&gt;       F  Pr(&gt;F)  \n#&gt; 2 4.319 0.01368 *\n#&gt; ---\n#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nF = 4.32, p-value = 0.014: reject at 5%. The two variables are highly correlated, just like the mlb1 example of Topic 6."
+  },
+  {
+    "objectID": "08-further-topics.html#comparing-non-nested-models",
+    "href": "08-further-topics.html#comparing-non-nested-models",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Comparing non-nested models",
+    "text": "Comparing non-nested models\nNeither model is a special case of the other, so an F test cannot choose between them. R&D intensity of 32 chemical firms (rdchem):\n\ndata(\"rdchem\")\nmA &lt;- lm(rdintens ~ log(sales), data = rdchem)\nrdchem$salesbil &lt;- rdchem$sales / 1000                       # sales in $ billions\nmB &lt;- lm(rdintens ~ salesbil + I(salesbil^2), data = rdchem)\n\n\n\\text{A:}\\;\\;  \\widehat{rdintens} =  \\underset{\\small (1.58)}{1.10} + \\underset{\\small (0.216)}{0.302}\\,\\log(sales) , \\qquad \\bar R^2 = 0.030\n\n\n\\text{B:}\\;\\;  \\widehat{rdintens} =  \\underset{\\small (0.429)}{2.61} + \\underset{\\small (0.139)}{0.301}\\,salesbil - \\underset{\\small (0.00373)}{0.00695}\\,salesbil^2 , \\qquad \\bar R^2 = 0.090\n\nrdintens = R&D spending as % of sales. Model B has one more parameter, yet it still fits better after the penalty."
+  },
+  {
+    "objectID": "08-further-topics.html#controlling-for-too-many-factors",
+    "href": "08-further-topics.html#controlling-for-too-many-factors",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Controlling for too many factors",
+    "text": "Controlling for too many factors\nAfter omitted variable bias, it is tempting to add every variable we have. But ceteris paribus must answer the question we care about.\nQuestion: how does a state’s beer tax affect traffic fatalities? The tax works through drinking:\n\n\\boxed{\\text{beer tax}\\vphantom{g}} \\;\\xrightarrow{\\;\\text{lowers}\\;}\\; \\boxed{\\text{beer consumption}} \\;\\xrightarrow{\\;\\text{raises}\\;}\\; \\boxed{\\text{traffic fatalities}\\vphantom{g}}\n\n\n\nIf we control for beer consumption, the tax coefficient measures the effect of the tax holding drinking fixed. We have shut down the very channel through which the tax works, so the estimate will be close to zero.\nWe should control for factors that affect fatalities and are related to the tax, such as miles driven or the share of young drivers."
+  },
+  {
+    "objectID": "08-further-topics.html#adding-regressors-to-reduce-the-error-variance",
+    "href": "08-further-topics.html#adding-regressors-to-reduce-the-error-variance",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Adding regressors to reduce the error variance",
+    "text": "Adding regressors to reduce the error variance\nAdding a regressor has two effects on \\text{Var}(\\hat\\beta_j) = \\dfrac{\\sigma^2}{SST_j(1-R_j^2)}:\n\nit can raise R_j^2 (multicollinearity), which hurts;\nit lowers \\sigma^2 if it explains y, which helps.\n\n\nIf a variable affects y and is uncorrelated with the regressor of interest, include it: there is no bias issue, R_j^2 hardly changes, and the standard errors fall.\nExample: in a randomized experiment the treatment is uncorrelated with everything else. Adding age, education or income does not change the estimate much, but it makes it more precise."
+  },
+  {
+    "objectID": "08-further-topics.html#the-same-number-from-the-centered-regression",
+    "href": "08-further-topics.html#the-same-number-from-the-centered-regression",
+    "title": "Further Topics in Regression Analysis",
+    "section": "The same number from the centered regression",
+    "text": "The same number from the centered regression\n\ngc &lt;- lm(colgpa ~ I(sat - 1200) + I(hsperc - 30) + I(hsize - 5) +\n                  I(hsize^2 - 25), data = gpa2)\nround(summary(gc)$coefficients[\"(Intercept)\", 1:2], 4)\n\n#&gt;   Estimate Std. Error \n#&gt;     2.7001     0.0199\n\n\n\nThe intercept is \\hat\\theta_0 = 2.700 with \\text{se} = 0.020: CI = 2.70 \\pm 1.96(0.020).\nCareful: hsize^2 is centered at 5^2 = 25, not at (hsize - 5)^2.\n\n\n\n\n\n\n\n\nWhere is the interval narrowest?\n\n\n\\text{Var}(\\hat y) is smallest at the means of the regressors and grows as c_j moves away from them. Predicting far outside the data is risky."
+  },
+  {
+    "objectID": "08-further-topics.html#why-the-prediction-interval-is-so-wide",
+    "href": "08-further-topics.html#why-the-prediction-interval-is-so-wide",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Why the prediction interval is so wide",
+    "text": "Why the prediction interval is so wide\nThe interval [1.60, 3.80] is much wider than [2.66, 2.74]:\n\n\\text{se}(\\hat e^0) = \\sqrt{0.020^2 + 0.560^2} = 0.560\n\n\n\\hat\\sigma = 0.56 dominates \\text{se}(\\hat y^0) = 0.02.\nMore data shrinks \\text{se}(\\hat y^0) but not \\hat\\sigma: one student’s GPA stays hard to predict."
+  },
+  {
+    "objectID": "08-further-topics.html#residual-analysis",
+    "href": "08-further-topics.html#residual-analysis",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Residual analysis",
+    "text": "Residual analysis\nA residual \\hat u_i = y_i - \\hat y_i compares an observation with its prediction. House prices (hprice1, price in $1000s):\n\ndata(\"hprice1\")\nh &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\nwhich.min(resid(h))       # the most negative residual\n\n#&gt; 81 \n#&gt; 81\n\n\n\n\\begin{aligned} \\widehat{price} &= - \\underset{\\small (29.48)}{21.77} + \\underset{\\small (0.000642)}{0.00207}\\,lotsize + \\underset{\\small (0.0132)}{0.123}\\,sqrft + \\underset{\\small (9.01)}{13.85}\\,bdrms \\\\ & n = 88,\\quad R^2 = 0.672 \\end{aligned}\n\nHouse 81: \\hat y = 231 but y = 111, so \\hat u = -120: it sold for about $120,000 less than predicted. A bargain, or something the model omits (location, condition)?"
+  },
+  {
+    "objectID": "08-further-topics.html#warm-up-which-variable-matters-most",
+    "href": "08-further-topics.html#warm-up-which-variable-matters-most",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Warm-up: which variable matters most?",
+    "text": "Warm-up: which variable matters most?\nMedian house prices ($) in 506 Boston communities (hprice2):\n\n\\begin{aligned} \\widehat{price} &=  \\underset{\\small (5054.60)}{20871.13} - \\underset{\\small (354.09)}{2706.43}\\,nox - \\underset{\\small (32.93)}{153.60}\\,crime + \\underset{\\small (393.60)}{6735.50}\\,rooms \\\\ & - \\underset{\\small (188.11)}{1026.81}\\,dist - \\underset{\\small (127.43)}{1149.20}\\,stratio \\end{aligned}\n\n\n6{,}735 is about 44 times 154. Is rooms 44 times as important as crime?\nA) Yes: a larger coefficient means a more important variable\nB) No: each coefficient depends on the units of its variable\nC) Yes, because both are statistically significant\n\nMeasure crime per 100 people and its coefficient changes 100-fold. Today: units and standardized coefficients."
+  },
+  {
+    "objectID": "08-further-topics.html#example-birth-weight-smoking-and-income",
+    "href": "08-further-topics.html#example-birth-weight-smoking-and-income",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Example: birth weight, smoking and income",
+    "text": "Example: birth weight, smoking and income\nbwght: birth weight in ounces, cigs: cigarettes smoked per day by the mother, faminc: family income in $1,000s.\n\ndata(\"bwght\")\nm1 &lt;- lm(bwght ~ cigs + faminc, data = bwght)\n\n\n\\begin{aligned} \\widehat{bwght} &=  \\underset{\\small (1.05)}{116.97} - \\underset{\\small (0.0916)}{0.463}\\,cigs + \\underset{\\small (0.0292)}{0.0928}\\,faminc \\\\ & n = 1388,\\quad R^2 = 0.0298 \\end{aligned}\n\n\nOne more cigarette per day: 0.463 ounces lower birth weight, holding income fixed.\n$1,000 more family income: 0.093 ounces higher birth weight, holding smoking fixed.\nt statistics: -0.463/0.092 = -5.06 and 0.093/0.029 = 3.18; \\;\\hat\\sigma = 20.06."
+  },
+  {
+    "objectID": "08-further-topics.html#what-if-birth-weight-is-measured-in-grams",
+    "href": "08-further-topics.html#what-if-birth-weight-is-measured-in-grams",
+    "title": "Further Topics in Regression Analysis",
+    "section": "What if birth weight is measured in grams?",
+    "text": "What if birth weight is measured in grams?\n1 ounce = 28.35 grams, so define bwghtgrams = 28.35 \\times bwght and re-estimate.\n\nBefore you look: what will the coefficient on cigs be now? (two decimals)\n\n28.35 \\times (-0.463) = -13.14: every coefficient is multiplied by 28.35.\n\n\n\n\nbwght$bwghtgrams &lt;- 28.35 * bwght$bwght\nm2 &lt;- lm(bwghtgrams ~ cigs + faminc, data = bwght)\n\n\n\\begin{aligned} \\widehat{bwghtgrams} &=  \\underset{\\small (29.74)}{3316.22} - \\underset{\\small (2.60)}{13.14}\\,cigs + \\underset{\\small (0.827)}{2.63}\\,faminc \\\\ & n = 1388,\\quad R^2 = 0.0298 \\end{aligned}"
+  },
+  {
+    "objectID": "08-further-topics.html#rescaling-y-what-changed",
+    "href": "08-further-topics.html#rescaling-y-what-changed",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Rescaling y: what changed?",
+    "text": "Rescaling y: what changed?\n\n\n\n\nounces\ngrams\n\n\n\n\n\ncoefficient on cigs\n-0.463\n-13.14\n\\times\\, 28.35\n\n\nits standard error\n0.092\n2.60\n\\times\\, 28.35\n\n\nt statistic\n-5.06\n-5.06\nsame\n\n\n\\hat\\sigma\n20.06\n568.8\n\\times\\, 28.35\n\n\nR^2\n0.030\n0.030\nsame\n\n\n\nThe intercept is also multiplied by 28.35. The conclusions are identical: smoking lowers birth weight by the same amount, just expressed in grams."
+  },
+  {
+    "objectID": "08-further-topics.html#rescaling-an-explanatory-variable",
+    "href": "08-further-topics.html#rescaling-an-explanatory-variable",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Rescaling an explanatory variable",
+    "text": "Rescaling an explanatory variable\nSmoking measured in packs per day: packs = cigs/20.\n\nbwght$packs &lt;- bwght$cigs / 20\nm3 &lt;- lm(bwght ~ packs + faminc, data = bwght)\n\n\n\\begin{aligned} \\widehat{bwght} &=  \\underset{\\small (1.05)}{116.97} - \\underset{\\small (1.83)}{9.27}\\,packs + \\underset{\\small (0.0292)}{0.0928}\\,faminc \\\\ & n = 1388,\\quad R^2 = 0.0298 \\end{aligned}\n\n\nThe coefficient and its standard error on packs are 20 times those on cigs: one pack is 20 cigarettes. t = -5.06 again.\nThe intercept, the coefficient on faminc, \\hat\\sigma and R^2 do not change."
+  },
+  {
+    "objectID": "08-further-topics.html#income-in-dollars-why-we-choose-units",
+    "href": "08-further-topics.html#income-in-dollars-why-we-choose-units",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Income in dollars: why we choose units",
+    "text": "Income in dollars: why we choose units\nWith faminc in dollars instead of $1,000s, its coefficient is divided by 1,000:\n\n\\widehat{bwght} = 116.97 - 0.463\\, cigs + 0.0000928\\, famincdollars\n\n\nSame model, same t = 3.18, but a coefficient full of zeros that is hard to read.\nWe choose units to make coefficients easy to read, e.g. income in $1,000s."
+  },
+  {
+    "objectID": "08-further-topics.html#back-to-the-warm-up-compare-like-with-like",
+    "href": "08-further-topics.html#back-to-the-warm-up-compare-like-with-like",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Back to the warm-up: compare like with like",
+    "text": "Back to the warm-up: compare like with like\nA one-unit change means very different things: one more room is a big change in a community’s average (sd = 0.70), one more crime per capita is a small one (sd = 8.59).\nIdea: compare the effects of a typical change in each variable, one standard deviation, and express them in standard deviations of price (sd = 9,209):\n\n\n\n\n\n\n\n\n\n\n\n\\hat\\beta_j\nsd of x_j\n\\hat\\beta_j \\times sd ($)\n\\div 9,209\n\n\n\n\nnox\n-2{,}706\n1.16\n-3{,}135\n-0.34\n\n\ncrime\n-154\n8.59\n-1{,}319\n-0.14\n\n\nrooms\n6{,}735\n0.70\n4{,}732\n0.51\n\n\ndist\n-1{,}027\n2.11\n-2{,}163\n-0.23\n\n\nstratio\n-1{,}149\n2.17\n-2{,}489\n-0.27\n\n\n\nThe last column holds the standardized (beta) coefficients."
+  },
+  {
+    "objectID": "08-further-topics.html#standardized-coefficients-where-they-come-from",
+    "href": "08-further-topics.html#standardized-coefficients-where-they-come-from",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Standardized coefficients: where they come from",
+    "text": "Standardized coefficients: where they come from\nSubtract the means from the fitted equation (the average residual is zero):\n\ny_i - \\bar y = \\hat\\beta_1 (x_{i1} - \\bar x_1) + \\dots + \\hat\\beta_k (x_{ik} - \\bar x_k) + \\hat u_i\n\nDivide by \\hat\\sigma_y, and multiply and divide each term by \\hat\\sigma_j:\n\n\\underbrace{\\frac{y_i - \\bar y}{\\hat\\sigma_y}}_{z_y} = \\underbrace{\\left(\\frac{\\hat\\sigma_1}{\\hat\\sigma_y}\\right)\\hat\\beta_1}_{\\hat b_1} \\underbrace{\\frac{x_{i1} - \\bar x_1}{\\hat\\sigma_1}}_{z_1} + \\dots + \\hat b_k z_k + \\text{error}\n\nInterpretation: if x_j rises by one standard deviation, y changes by \\hat b_j standard deviations, ceteris paribus. There is no intercept, and the units no longer matter."
+  },
+  {
+    "objectID": "08-further-topics.html#in-r-standardize-with-scale",
+    "href": "08-further-topics.html#in-r-standardize-with-scale",
+    "title": "Further Topics in Regression Analysis",
+    "section": "In R: standardize with scale()",
+    "text": "In R: standardize with scale()\n\nv &lt;- c(\"price\", \"nox\", \"crime\", \"rooms\", \"dist\", \"stratio\")\nz &lt;- as.data.frame(scale(hprice2[, v]))         # every variable standardized\nstd &lt;- lm(price ~ 0 + nox + crime + rooms + dist + stratio, data = z)   # no intercept\n\n\n\\begin{aligned} \\widehat{z}_{\\text{price}} &= - \\underset{\\small (0.0445)}{0.340}\\,z_{\\text{nox}} - \\underset{\\small (0.0307)}{0.143}\\,z_{\\text{crime}} + \\underset{\\small (0.0300)}{0.514}\\,z_{\\text{rooms}} \\\\ & - \\underset{\\small (0.0430)}{0.235}\\,z_{\\text{dist}} - \\underset{\\small (0.0299)}{0.270}\\,z_{\\text{stratio}} \\end{aligned}\n\n\nOne standard deviation more pollution lowers the price by 0.34 standard deviations; for crime it is only 0.14.\nRooms has the largest effect (0.51): the same numbers as in our “compare like with like” table, now from one regression."
+  },
+  {
+    "objectID": "08-further-topics.html#its-standard-error-from-the-centered-regression",
+    "href": "08-further-topics.html#its-standard-error-from-the-centered-regression",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Its standard error from the centered regression",
+    "text": "Its standard error from the centered regression\n\ngc &lt;- lm(colgpa ~ I(sat - 1200) + I(hsperc - 30) + I(hsize - 5) +\n                  I(hsize^2 - 25), data = gpa2)\n\n\n\\begin{aligned} \\widehat{colgpa} &=  \\underset{\\small (0.0199)}{2.70} + \\underset{\\small (0.0000652)}{0.00149}\\,(sat - 1200) - \\underset{\\small (0.000561)}{0.0139}\\,(hsperc - 30) \\\\ & - \\underset{\\small (0.0165)}{0.0609}\\,(hsize - 5) + \\underset{\\small (0.00227)}{0.00546}\\,(hsize^2 - 25) \\end{aligned}\n\n\nThe intercept is \\hat\\theta_0 = 2.700, se = 0.020: 95% CI = 2.70 \\pm 1.96(0.020) = [2.66, 2.74] for the average GPA of such students.\nThe slopes are unchanged. Careful: hsize^2 is centered at 5^2 = 25."
+  },
+  {
+    "objectID": "08-further-topics.html#the-same-interval-with-predict",
+    "href": "08-further-topics.html#the-same-interval-with-predict",
+    "title": "Further Topics in Regression Analysis",
+    "section": "The same interval with predict()",
+    "text": "The same interval with predict()\n\nnd &lt;- data.frame(sat = 1200, hsperc = 30, hsize = 5)\npredict(g, nd, interval = \"confidence\")   # for the average student of this type\n\n#&gt;        fit      lwr      upr\n#&gt; 1 2.700075 2.661104 2.739047\n\n\n\n\n\n\n\n\n\nWhere is the interval narrowest?\n\n\n\\text{Var}(\\hat y) is smallest at the means of the regressors and grows as c_j moves away from them. Predicting far outside the data is risky."
+  },
+  {
+    "objectID": "08-further-topics.html#seeing-it-in-a-simulation",
+    "href": "08-further-topics.html#seeing-it-in-a-simulation",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Seeing it in a simulation",
+    "text": "Seeing it in a simulation\nSimulated states. True effect of the tax: (-2) \\times 0.8 = -1.6, all of it through consumption.\n\nset.seed(8); n &lt;- 500\ntax   &lt;- runif(n, 0, 2)\nbeer  &lt;- 10 - 2 * tax + rnorm(n)        # the tax lowers consumption\nfatal &lt;- 5 + 0.8 * beer + rnorm(n)      # consumption raises fatalities\ns1 &lt;- lm(fatal ~ tax); s2 &lt;- lm(fatal ~ tax + beer)\n\n\n\\begin{aligned} \\widehat{fatal} &=  \\underset{\\small (0.115)}{13.05} - \\underset{\\small (0.0987)}{1.67}\\,tax \\end{aligned} \\qquad\\qquad \\begin{aligned} \\widehat{fatal} &=  \\underset{\\small (0.448)}{5.28} - \\underset{\\small (0.116)}{0.125}\\,tax + \\underset{\\small (0.0443)}{0.785}\\,beer \\end{aligned}\n\nModel 1 recovers the full effect (\\approx -1.6). Model 2 says the tax does nothing (t \\approx -1.07): the right answer to the wrong question.\n\n\n\n\n\n\n\nRule\n\n\nDo not control for a variable that is itself an outcome of the variable whose effect you want."
+  },
+  {
+    "objectID": "08-further-topics.html#residual-analysis-looking-at-individual-observations",
+    "href": "08-further-topics.html#residual-analysis-looking-at-individual-observations",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Residual analysis: looking at individual observations",
+    "text": "Residual analysis: looking at individual observations\nSo far we used residuals to estimate \\sigma^2. Each residual also tells a story about one observation:\n\n\\hat u_i = \\underbrace{y_i}_{\\text{actual}} - \\underbrace{\\hat y_i}_{\\text{predicted from its } x\\text{'s}}\n\n\n\\hat u_i &lt; 0: observation i is below what its characteristics predict; \\hat u_i &gt; 0: above.\nHouses: a large negative residual may be a bargain, priced below houses with the same size and rooms.\nLaw schools: a school whose graduates earn more than its rank and students’ scores predict may add value.\n\n\n\n\n\n\n\n\n\nRead residuals with care\n\n\nA residual contains everything the model leaves out: a “bargain” house may simply be in a bad location or in poor condition."
+  },
+  {
+    "objectID": "08-further-topics.html#example-which-houses-are-bargains",
+    "href": "08-further-topics.html#example-which-houses-are-bargains",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Example: which houses are bargains?",
+    "text": "Example: which houses are bargains?\nHouse prices (hprice1, 88 houses, price in $1000s, lot and house size in square feet):\n\ndata(\"hprice1\")\nh &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\nsort(resid(h))[1:3]          # the three most negative residuals\n\n#&gt;        81        77        24 \n#&gt; -120.0264 -115.5087 -107.0809\n\n\n\n\\begin{aligned} \\widehat{price} &= - \\underset{\\small (29.48)}{21.77} + \\underset{\\small (0.000642)}{0.00207}\\,lotsize + \\underset{\\small (0.0132)}{0.123}\\,sqrft + \\underset{\\small (9.01)}{13.85}\\,bdrms \\\\ & n = 88,\\quad R^2 = 0.672 \\end{aligned}\n\nHouse 81: predicted \\hat y = 231, actual y = 111, so \\hat u = -120: it sold for about $120,000 less than houses like it."
+  },
+  {
+    "objectID": "08-further-topics.html#seeing-the-residuals",
+    "href": "08-further-topics.html#seeing-the-residuals",
+    "title": "Further Topics in Regression Analysis",
+    "section": "Seeing the residuals",
+    "text": "Seeing the residuals\n\nGrey line: actual = predicted. Red: the three largest negative and positive residuals."
   }
 ]
