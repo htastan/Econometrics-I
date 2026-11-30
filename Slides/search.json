@@ -1768,49 +1768,49 @@
     "href": "10-binary-dependent-variable.html#when-y-is-binary",
     "title": "Binary Dependent Variables",
     "section": "When y is binary",
-    "text": "When y is binary\ny \\in \\{0, 1\\}: in the labor force or not, mortgage denied or not, owns a house or not, defaults or not. y = 1 is called a success.\nSince y takes only the values 0 and 1,\n\nE(y \\mid \\mathbf x) = 1\\cdot P(y = 1\\mid \\mathbf x) + 0\\cdot P(y=0\\mid \\mathbf x) = P(y = 1 \\mid \\mathbf x) \\equiv p(\\mathbf x)\n\n\nSo the usual regression assumption becomes a model for a probability:\n\n\\boxed{\\;P(y = 1\\mid \\mathbf x) = \\beta_0 + \\beta_1 x_1 + \\dots + \\beta_k x_k\\;}\n\nThis is the linear probability model (LPM). It is estimated by plain OLS.\n\n\n\n\n\n\n\nInterpretation\n\n\n\\beta_j = \\dfrac{\\Delta P(y=1\\mid \\mathbf x)}{\\Delta x_j}: the change in the probability of success for a one-unit increase in x_j, ceteris paribus. The fitted value \\hat y is a predicted probability."
+    "text": "When y is binary\nSo far y was quantitative: wages, GPA, house prices. Now y takes only two values:\n\ny = \\begin{cases} 1 & \\text{“success”} \\\\ 0 & \\text{“failure”} \\end{cases}\n\n\n“Success” is simply the outcome coded as 1. It need not be anything good: the research question decides which outcome we model.\nExamples of y = 1: a married woman is in the labor force, a household owns a house, a person is arrested, a bank rejects a mortgage application.\nIn a study of lending discrimination, the outcome of interest is the rejection, so deny = 1 is the “success”, even though it is bad news for the applicant.\n\nWhat happens if we regress a 0/1 variable on x_1, \\dots, x_k by OLS? How do we read the coefficients?"
   },
   {
     "objectID": "10-binary-dependent-variable.html#example-married-womens-labor-force-participation",
     "href": "10-binary-dependent-variable.html#example-married-womens-labor-force-participation",
     "title": "Binary Dependent Variables",
     "section": "Example: married women’s labor force participation",
-    "text": "Example: married women’s labor force participation\nmroz (n = 753, 1975): inlf = 1 if the woman worked for a wage outside the home.\n\nlpm &lt;- lm(inlf ~ nwifeinc + educ + exper + I(exper^2) + age + kidslt6 + kidsge6,\n          data = mroz)\n\n\n\\begin{aligned} \\widehat{inlf} &=  \\underset{\\small (0.154)}{0.586} - \\underset{\\small (0.00145)}{0.00341}\\,nwifeinc + \\underset{\\small (0.00738)}{0.0380}\\,educ + \\underset{\\small (0.00567)}{0.0395}\\,exper \\\\ & - \\underset{\\small (0.000185)}{0.000596}\\,exper^2 - \\underset{\\small (0.00248)}{0.0161}\\,age - \\underset{\\small (0.0335)}{0.262}\\,kidslt6 + \\underset{\\small (0.0132)}{0.0130}\\,kidsge6 \\\\ & n = 753,\\quad R^2 = 0.264 \\end{aligned}"
+    "text": "Example: married women’s labor force participation\nmroz: 753 married women in 1975. inlf = 1 if the woman worked for a wage outside the home.\n\n\n\n\n\n\n\nvariable\nmeaning\n\n\n\n\nnwifeinc\nother family income, mainly the husband’s earnings ($1,000s)\n\n\neduc, exper, age\nyears of education, years of experience, age\n\n\nkidslt6\nnumber of children under 6\n\n\nkidsge6\nnumber of children aged 6–18\n\n\n\nIn the sample, 57% of the women are in the labor force: mean(mroz$inlf) = 0.568."
   },
   {
     "objectID": "10-binary-dependent-variable.html#interpreting-the-lpm",
     "href": "10-binary-dependent-variable.html#interpreting-the-lpm",
     "title": "Binary Dependent Variables",
     "section": "Interpreting the LPM",
-    "text": "Interpreting the LPM\n\n\n\neduc: one more year of schooling raises the participation probability by 0.038, that is 3.8 percentage points, ceteris paribus.\nnwifeinc is in $1,000s: $10,000 more husband’s income lowers the probability by 10 \\times 0.0034 = 0.034, i.e. 3.4 pp.\nkidslt6: one more young child lowers it by 26.2 pp. kidsge6 is insignificant.\n\n\n\n\n\n\n\n\n\nPercentage points, not percent\n\n\nA coefficient of 0.038 means +3.8 percentage points (e.g. from 50% to 53.8%), not “3.8% more likely”.\n\n\n\n\n\n\nTwo women differ only in that one has one more child under six. By how much does the model say their participation probabilities differ?\n\n0.262, i.e. 26.2 percentage points. The model assumes this is the same whether the change is from 0 to 1 child or from 3 to 4, which is not realistic."
+    "text": "Interpreting the LPM\n\neduc: one more year of schooling raises the participation probability by 0.038, that is 3.8 percentage points, ceteris paribus.\nnwifeinc is in $1,000s: $10,000 more other income lowers the probability by 10 \\times 0.0034 = 0.034, i.e. 3.4 percentage points.\nexper enters as a quadratic: each extra year of experience raises the probability by less.\nkidslt6: one more child under six lowers the probability by 26.2 percentage points.\n\n\n\n\n\n\n\n\nPercentage points, not percent\n\n\nA coefficient of 0.038 means +3.8 percentage points (e.g. from 50% to 53.8%), not “3.8% more likely”."
   },
   {
     "objectID": "10-binary-dependent-variable.html#problem-1-predictions-outside-0-1",
     "href": "10-binary-dependent-variable.html#problem-1-predictions-outside-0-1",
     "title": "Binary Dependent Variables",
     "section": "Problem 1: predictions outside [0, 1]",
-    "text": "Problem 1: predictions outside [0, 1]\n\n\n\n\nSwitch between the two panels. First: 16 women have negative predicted probabilities and 17 above one, out of 753. Second: the residual variance follows p(1-p) closely, so the LPM is always heteroskedastic."
+    "text": "Problem 1: predictions outside [0, 1]\nA straight line is not bounded, so fitted “probabilities” can be negative or larger than one.\n\nIn mroz, 16 women have \\widehat{inlf} &lt; 0 and 17 have \\widehat{inlf} &gt; 1, out of 753. If they are few, we can read them as 0 and 1."
   },
   {
     "objectID": "10-binary-dependent-variable.html#problem-2-constant-marginal-effects",
     "href": "10-binary-dependent-variable.html#problem-2-constant-marginal-effects",
     "title": "Binary Dependent Variables",
     "section": "Problem 2: constant marginal effects",
-    "text": "Problem 2: constant marginal effects\nThe LPM forces the effect of x_j to be the same everywhere:\n\ngoing from 0 to 1 young child lowers participation by 26.2 pp,\nand so does going from 3 to 4.\n\nIt is far more plausible that the first child has a large effect and later children smaller ones. Push the model far enough and it must leave [0,1].\n\n\n\n\n\n\n\n\nWhy the LPM still survives\n\n\nNear the middle of the data the straight line is often a good approximation. In mroz, 96% of the women have no child under six or exactly one, so the coefficient on kidslt6 is mostly the effect of the first child. Just do not extrapolate."
+    "text": "Problem 2: constant marginal effects\nThe more serious problem: a probability cannot be linear in x for all values of x.\n\nThe LPM says: going from 0 to 1 child under six lowers the probability by 26.2 points,\nand so does going from 1 to 2, and from 2 to 3.\nIt is more plausible that the first young child has a large effect and later children smaller ones.\nPush x far enough and the line must leave [0, 1]."
   },
   {
     "objectID": "10-binary-dependent-variable.html#problem-3-heteroskedasticity",
     "href": "10-binary-dependent-variable.html#problem-3-heteroskedasticity",
     "title": "Binary Dependent Variables",
     "section": "Problem 3: heteroskedasticity",
-    "text": "Problem 3: heteroskedasticity\nFor a Bernoulli variable, the variance is determined by the mean:\n\n\\text{Var}(y \\mid \\mathbf x) = \\text{Var}(u\\mid \\mathbf x) = p(\\mathbf x)\\,[1 - p(\\mathbf x)]\n\nSince p(\\mathbf x) changes with \\mathbf x, MLR.5 always fails in the LPM.\n\nOLS is still unbiased and consistent (MLR.1–4 can hold), but it is no longer BLUE.\nThe usual standard errors are invalid: always use heteroskedasticity-robust standard errors (Week 12), or weighted least squares with \\hat h_i = \\hat y_i(1-\\hat y_i).\n\n\ncoeftest(lpm, vcov = vcovHC(lpm, type = \"HC1\"))   # lmtest + sandwich"
+    "text": "Problem 3: heteroskedasticity\ny is a Bernoulli variable, so its variance is determined by its mean p(\\mathbf x) = P(y = 1 \\mid \\mathbf x):\n\n\\text{Var}(u\\mid \\mathbf x) = \\text{Var}(y \\mid \\mathbf x) = p(\\mathbf x)\\,[1 - p(\\mathbf x)]\n\nSince p(\\mathbf x) = \\beta_0 + \\beta_1 x_1 + \\dots + \\beta_k x_k changes with \\mathbf x, the variance changes too: MLR.5 fails in the LPM (unless no x matters).\n\nOLS is still unbiased and consistent (MLR.1–MLR.4 can hold).\nBut it is no longer BLUE, and the usual standard errors and t tests are not valid."
   },
   {
     "objectID": "10-binary-dependent-variable.html#keeping-probabilities-between-0-and-1",
     "href": "10-binary-dependent-variable.html#keeping-probabilities-between-0-and-1",
     "title": "Binary Dependent Variables",
     "section": "Keeping probabilities between 0 and 1",
-    "text": "Keeping probabilities between 0 and 1\nReplace the straight line by a function G(\\cdot) that always returns a number between 0 and 1:\n\nP(y = 1 \\mid \\mathbf x) = G(\\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k)\n\n\n\n\nLogit\nG(z) = \\Lambda(z) = \\frac{1}{1 + e^{-z}}\nthe logistic cdf\n\n\n\nProbit\nG(z) = \\Phi(z)\nthe standard normal cdf\n\n\nBoth are S-shaped (sigmoid) and strictly increasing. They are estimated by maximum likelihood, not OLS. The two give very similar fitted probabilities."
+    "text": "Keeping probabilities between 0 and 1\nReplace the straight line by a function G(\\cdot) that always returns a number between 0 and 1:\n\nP(y = 1 \\mid \\mathbf x) = G(\\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k)\n\n\n\n\nLogit\nG(z) = \\Lambda(z) = \\frac{1}{1 + e^{-z}}\nthe logistic cdf\n\n\n\nProbit\nG(z) = \\Phi(z)\nthe standard normal cdf\n\n\nBoth are S-shaped and strictly increasing: as z \\to -\\infty, G \\to 0, and as z \\to \\infty, G \\to 1."
   },
   {
     "objectID": "10-binary-dependent-variable.html#what-maximum-likelihood-does",
@@ -1852,14 +1852,14 @@
     "href": "10-binary-dependent-variable.html#interactive-three-models-one-data-set",
     "title": "Binary Dependent Variables",
     "section": "Interactive: three models, one data set",
-    "text": "Interactive: three models, one data set\n\n\n\n\nStart with the LPM alone and move the P/I slider to a low value to get a negative probability. Then switch on logit and probit: the two curves are nearly indistinguishable. Turn on the black dummy and compare the predicted probabilities for the two groups at P/I = 0.3 (7.5% vs 22.4%)."
+    "text": "Interactive: three models, one data set\n\n\n\n\nStart with the LPM alone and move the P/I slider to a low value to get a negative probability. Then switch on logit and probit: the two curves are nearly indistinguishable and never leave [0, 1]."
   },
   {
     "objectID": "10-binary-dependent-variable.html#marginal-effects-in-logit-and-probit",
     "href": "10-binary-dependent-variable.html#marginal-effects-in-logit-and-probit",
     "title": "Binary Dependent Variables",
     "section": "Marginal effects in logit and probit",
-    "text": "Marginal effects in logit and probit\n\n\\frac{\\partial P(y=1\\mid \\mathbf x)}{\\partial x_j} = g(\\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k)\\,\\beta_j,\n\\qquad g(z) = \\frac{dG(z)}{dz}\n\n\nThe effect depends on where it is evaluated: the same \\beta_j gives different effects at different \\mathbf x.\nCommon choices: the effect at the sample means, or the average partial effect (the average of the individual effects).\nThe sign of \\beta_j and the z statistic can be read directly; the magnitude cannot.\n\n\nFor mroz, the average partial effect of one more year of education is 0.0395 (logit) and 0.0394 (probit) — almost exactly the LPM coefficient, 0.038. Near the center of the data the three models agree."
+    "text": "Marginal effects in logit and probit\nIn the LPM, \\beta_j is the effect of x_j on the probability. Here, by the chain rule:\n\n\\frac{\\partial P(y=1\\mid \\mathbf x)}{\\partial x_j} = g(\\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k)\\,\\beta_j,\n\\qquad g(z) = \\frac{dG(z)}{dz} &gt; 0\n\n\nThe sign of \\beta_j gives the direction of the effect. The size depends on where we evaluate it.\ng(z) is largest at z = 0, where P = 0.5, and goes to 0 in both tails.\nCommon summaries: the effect at the sample means, or the average partial effect (APE), the average of the individual effects."
   },
   {
     "objectID": "10-binary-dependent-variable.html#inference-z-statistics-and-the-lr-test",
@@ -1880,7 +1880,7 @@
     "href": "10-binary-dependent-variable.html#goodness-of-fit",
     "title": "Binary Dependent Variables",
     "section": "Goodness of fit",
-    "text": "Goodness of fit\n\n\n\nPseudo R^2 (McFadden)\n1 - \\frac{\\log L}{\\log L_0}\n\\log L_0 comes from the model with only an intercept. For mroz: 1 - (-401.77)/(-514.87) = 0.220.\n\n\n\nPercent correctly predicted\nPredict \\tilde y_i = 1 when \\hat p_i &gt; 0.5 and compare with y_i. For mroz: 73.6%.\n\n\n\n\n\n\n\n\n\nRead the percentage with care\n\n\nIn the HMDA data only 12% of applications are denied. A model that always predicts “approved” is right 88% of the time, and the logit gets 88.3% — almost the same. Always compare with the share of the most common outcome."
+    "text": "Goodness of fit\n\n\n\nPseudo R^2 (McFadden)\n1 - \\frac{\\log L}{\\log L_0}\n\\log L_0 comes from the model with only an intercept. For mroz: 1 - (-401.77)/(-514.87) = 0.220.\n\n\n\nPercent correctly predicted\nPredict \\tilde y_i = 1 when \\hat p_i &gt; 0.5 and compare with y_i. For mroz: 73.6%.\n\n\n\n\n\n\n\n\n\nRead the percentage with care\n\n\nIn the HMDA data only 12% of applications are denied. A model that always predicts “approved” is right 88% of the time, and the logit gets 88.3%, almost the same. Always compare with the share of the most common outcome."
   },
   {
     "objectID": "10-binary-dependent-variable.html#check-reading-a-logit-coefficient",
@@ -1901,14 +1901,14 @@
     "href": "10-binary-dependent-variable.html#r-toolkit-for-this-topic",
     "title": "Binary Dependent Variables",
     "section": "R toolkit for this topic",
-    "text": "R toolkit for this topic\n\nlpm &lt;- lm(inlf ~ educ + exper + kidslt6, data = mroz)        # LPM\nlmtest::coeftest(lpm, vcov = sandwich::vcovHC(lpm, \"HC1\"))    # robust se (needed!)\n\nlg &lt;- glm(deny ~ pirat + black, data = hmda, family = binomial(link = \"logit\"))\npr &lt;- glm(deny ~ pirat + black, data = hmda, family = binomial(link = \"probit\"))\nsummary(lg)\n\npredict(lg, data.frame(pirat = 0.3, black = 1), type = \"response\")   # probability\nmean(dlogis(predict(lg)) * coef(lg)[\"pirat\"])                        # average partial effect\ntable(actual = hmda$deny, predicted = as.numeric(fitted(lg) &gt; 0.5))  # classification"
+    "text": "R toolkit for this topic\n\nlpm &lt;- lm(inlf ~ educ + exper + kidslt6, data = mroz)        # LPM\nlmtest::coeftest(lpm, vcov = sandwich::vcovHC(lpm, \"HC1\"))    # robust se (needed!)\n\nlg &lt;- glm(deny ~ pirat + black, data = hmda, family = binomial(link = \"logit\"))\npr &lt;- glm(deny ~ pirat + black, data = hmda, family = binomial(link = \"probit\"))\nsummary(lg)\n\npredict(lg, data.frame(pirat = 0.3, black = 1), type = \"response\")   # probability\nmean(dlogis(predict(lg)) * coef(lg)[\"pirat\"])                        # average partial effect\nlmtest::lrtest(restricted, unrestricted)                             # LR test\ntable(actual = hmda$deny, predicted = as.numeric(fitted(lg) &gt; 0.5))  # classification"
   },
   {
     "objectID": "10-binary-dependent-variable.html#key-takeaways",
     "href": "10-binary-dependent-variable.html#key-takeaways",
     "title": "Binary Dependent Variables",
     "section": "Key takeaways",
-    "text": "Key takeaways\n\n\n\nWith a binary y, \\;E(y\\mid \\mathbf x) = P(y = 1\\mid \\mathbf x).\nIn the LPM, \\beta_j is the change in the probability in percentage points.\nProblems: predictions outside [0,1], constant marginal effects, and necessary heteroskedasticity → use robust standard errors.\nLogit and probit keep the probability in (0,1) with an S-shaped G(\\cdot), estimated by maximum likelihood.\nTheir coefficients are not marginal effects: compute g(\\mathbf x\\beta)\\beta_j or predicted probabilities.\nNear the center of the data the LPM is often a good approximation.\n\n\n\nNext topic\nHeteroskedasticity: consequences, robust inference, tests (Breusch–Pagan, White) and weighted least squares.\nWooldridge ch. 8 Heiss ch. 8"
+    "text": "Key takeaways\n\n\n\nWith a binary y, \\;E(y\\mid \\mathbf x) = P(y = 1\\mid \\mathbf x).\nIn the LPM, \\beta_j is the change in the probability, in percentage points.\nLPM problems: predictions outside [0,1], constant effects, heteroskedasticity → robust standard errors.\nNear the center of the data the LPM is often a good approximation.\nLogit and probit keep the probability in (0,1) and are estimated by maximum likelihood.\nTheir coefficients are not marginal effects: compute probabilities or g(\\mathbf x\\boldsymbol\\beta)\\beta_j.\n\n\n\nNext topic\nHeteroskedasticity: consequences, robust inference, tests (Breusch–Pagan, White) and weighted least squares.\nWooldridge ch. 8 Heiss ch. 8"
   },
   {
     "objectID": "12-misspecification.html#todays-roadmap",
@@ -2623,5 +2623,180 @@
     "title": "Qualitative Information in Regression",
     "section": "From rank to rank dummies",
     "text": "From rank to rank dummies\nEach school falls into exactly one rank group. Look at the schools on either side of each cutoff:\n\n\n\n\n#&gt;  rank salary top10 r11_25 r26_40 r41_60 r61_100\n#&gt;     1  67815     1      0      0      0       0\n#&gt;    10  67500     1      0      0      0       0\n#&gt;    11  56200     0      1      0      0       0\n#&gt;    25  49000     0      1      0      0       0\n#&gt;    26  52000     0      0      1      0       0\n#&gt;    40  39500     0      0      1      0       0\n#&gt;    41  41500     0      0      0      1       0\n#&gt;    60  39800     0      0      0      1       0\n#&gt;    61  38750     0      0      0      0       1\n#&gt;   100  36000     0      0      0      0       1\n#&gt;   101  35500     0      0      0      0       0\n#&gt;   174  25000     0      0      0      0       0\n\n\n\n\nRank 10 is in top10, rank 11 in r11\\_25: the dummy that equals 1 switches at each cutoff.\nIn every row at most one dummy is 1.\nRanks 101–175: all five dummies are 0. This is the base group.\n\n\n\n\nranks\nschools\n\n\n\n\n1–10\n10\n\n\n11–25\n16\n\n\n26–40\n13\n\n\n41–60\n18\n\n\n61–100\n37\n\n\n101–175 (base)\n62"
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#the-expected-value-of-a-01-variable-is-a-probability",
+    "href": "10-binary-dependent-variable.html#the-expected-value-of-a-01-variable-is-a-probability",
+    "title": "Binary Dependent Variables",
+    "section": "The expected value of a 0/1 variable is a probability",
+    "text": "The expected value of a 0/1 variable is a probability\nSince y takes only the values 0 and 1,\n\nE(y \\mid \\mathbf x) = 1\\cdot P(y = 1\\mid \\mathbf x) + 0\\cdot P(y=0\\mid \\mathbf x) = P(y = 1 \\mid \\mathbf x)\n\n\nUnder MLR.4, E(y \\mid \\mathbf x) = \\beta_0 + \\beta_1 x_1 + \\dots + \\beta_k x_k. So the regression is a model for a probability:\n\n\\boxed{\\;P(y = 1\\mid \\mathbf x) = \\beta_0 + \\beta_1 x_1 + \\dots + \\beta_k x_k\\;}\n\nThis is the linear probability model (LPM): the probability of success is linear in the x’s. The probability of failure is P(y = 0 \\mid \\mathbf x) = 1 - P(y = 1 \\mid \\mathbf x)."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#reading-the-lpm",
+    "href": "10-binary-dependent-variable.html#reading-the-lpm",
+    "title": "Binary Dependent Variables",
+    "section": "Reading the LPM",
+    "text": "Reading the LPM\n\ny = \\beta_0 + \\beta_1 x_1 + \\dots + \\beta_k x_k + u, \\qquad \\text{estimated by OLS}\n\n\n\\beta_j is the change in the probability of success when x_j rises by one unit, ceteris paribus:\n\n\n\\Delta P(y = 1 \\mid \\mathbf x) = \\beta_j\\, \\Delta x_j\n\n\nThe fitted value \\hat y = \\hat\\beta_0 + \\hat\\beta_1 x_1 + \\dots + \\hat\\beta_k x_k is a predicted probability of success.\nThe x’s can be quantitative or dummies, as before."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#the-estimated-lpm",
+    "href": "10-binary-dependent-variable.html#the-estimated-lpm",
+    "title": "Binary Dependent Variables",
+    "section": "The estimated LPM",
+    "text": "The estimated LPM\n\nlpm &lt;- lm(inlf ~ nwifeinc + educ + exper + I(exper^2) + age + kidslt6 + kidsge6,\n          data = mroz)\n\n\n\\begin{aligned} \\widehat{inlf} &=  \\underset{\\small (0.154)}{0.586} - \\underset{\\small (0.00145)}{0.00341}\\,nwifeinc + \\underset{\\small (0.00738)}{0.0380}\\,educ + \\underset{\\small (0.00567)}{0.0395}\\,exper \\\\ & - \\underset{\\small (0.000185)}{0.000596}\\,exper^2 - \\underset{\\small (0.00248)}{0.0161}\\,age - \\underset{\\small (0.0335)}{0.262}\\,kidslt6 + \\underset{\\small (0.0132)}{0.0130}\\,kidsge6 \\\\ & n = 753,\\quad R^2 = 0.264 \\end{aligned}\n\nAll coefficients have the expected signs. All are significant except kidsge6."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#a-predicted-probability",
+    "href": "10-binary-dependent-variable.html#a-predicted-probability",
+    "title": "Binary Dependent Variables",
+    "section": "A predicted probability",
+    "text": "A predicted probability\nA woman with nwifeinc = 20, educ = 12, exper = 10, age = 35, one child aged 6–18 and no child under six:\n\n\\begin{aligned}\n\\widehat{inlf} &= 0.586 - 0.0034(20) + 0.038(12) + 0.0395(10) - 0.0006(100)\\\\\n&\\quad - 0.0161(35) - 0.262(0) + 0.013(1) = 0.758\n\\end{aligned}\n\nThe model gives her a 75.8% probability of working.\n\nSame woman, but with one child under six. What is her predicted probability, in percent?\n\n0.758 - 0.262 = 0.496, i.e. 49.6%. One young child lowers the predicted probability by 26.2 percentage points, from 75.8% to 49.6%."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#a-second-example-mortgage-denials",
+    "href": "10-binary-dependent-variable.html#a-second-example-mortgage-denials",
+    "title": "Binary Dependent Variables",
+    "section": "A second example: mortgage denials",
+    "text": "A second example: mortgage denials\nHMDA: 2,380 mortgage applications in Boston, 1990. deny = 1 if the application was rejected (12% of them). P/I = monthly loan payments / monthly income.\n\nlpm1 &lt;- lm(deny ~ pirat, data = hmda)\n\n\n\\begin{aligned} \\widehat{deny} &= - \\underset{\\small (0.0212)}{0.0799} + \\underset{\\small (0.0608)}{0.604}\\,(P/I) \\\\ & n = 2380,\\quad R^2 = 0.0397 \\end{aligned}\n\n\nIf the P/I ratio rises by 0.01 (one percentage point), the denial probability rises by 0.604 \\times 0.01 = 0.006: 0.6 percentage points.\nIf the P/I ratio rises by 0.1, it rises by 6 percentage points."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#the-lpm-is-a-straight-line-through-01-data",
+    "href": "10-binary-dependent-variable.html#the-lpm-is-a-straight-line-through-01-data",
+    "title": "Binary Dependent Variables",
+    "section": "The LPM is a straight line through 0/1 data",
+    "text": "The LPM is a straight line through 0/1 data\n\n\nBlue dots: applications (jittered vertically). Orange: the LPM. In the shaded regions the “probability” is below 0 or above 1."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#adding-a-dummy-race",
+    "href": "10-binary-dependent-variable.html#adding-a-dummy-race",
+    "title": "Binary Dependent Variables",
+    "section": "Adding a dummy: race",
+    "text": "Adding a dummy: race\n\nlpm2 &lt;- lm(deny ~ pirat + black, data = hmda)\n\n\n\\begin{aligned} \\widehat{deny} &= - \\underset{\\small (0.0208)}{0.0905} + \\underset{\\small (0.0599)}{0.559}\\,(P/I) + \\underset{\\small (0.0184)}{0.177}\\,black \\\\ & n = 2380,\\quad R^2 = 0.0760 \\end{aligned}\n\n\nFor two applicants with the same P/I ratio, the denial probability is 17.7 percentage points higher for a black applicant.\nThe dummy shifts the line up, as in Topic 9: two parallel lines, one for each group."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#why-the-lpm-is-still-widely-used",
+    "href": "10-binary-dependent-variable.html#why-the-lpm-is-still-widely-used",
+    "title": "Binary Dependent Variables",
+    "section": "Why the LPM is still widely used",
+    "text": "Why the LPM is still widely used\nThe LPM usually works well near the averages of the x’s.\n\ntable(mroz$kidslt6)\n\n#&gt; \n#&gt;   0   1   2   3 \n#&gt; 606 118  26   3\n\n\n\n96% of the women have no child under six or exactly one.\nSo -0.262 is mostly the effect of the first young child. That is where the data are.\nDo not use it for a change from 3 to 4 children: there are only 3 women with three young children."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#seeing-the-heteroskedasticity",
+    "href": "10-binary-dependent-variable.html#seeing-the-heteroskedasticity",
+    "title": "Binary Dependent Variables",
+    "section": "Seeing the heteroskedasticity",
+    "text": "Seeing the heteroskedasticity\n\nBlue: the average \\hat u^2 in each tenth of the fitted values. Orange: \\hat p(1 - \\hat p). The variance is largest at \\hat p = 0.5 and smallest near 0 and 1."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#the-fix-robust-standard-errors",
+    "href": "10-binary-dependent-variable.html#the-fix-robust-standard-errors",
+    "title": "Binary Dependent Variables",
+    "section": "The fix: robust standard errors",
+    "text": "The fix: robust standard errors\n\nrob &lt;- sqrt(diag(vcovHC(lpm, type = \"HC1\")))     # heteroskedasticity-robust se\n\n\n\\begin{aligned} \\widehat{inlf} &=  \\underset{\\small [0.152]}{\\underset{\\small (0.154)}{0.586}} - \\underset{\\small [0.00152]}{\\underset{\\small (0.00145)}{0.00341}}\\,nwifeinc + \\underset{\\small [0.00727]}{\\underset{\\small (0.00738)}{0.0380}}\\,educ + \\underset{\\small [0.00581]}{\\underset{\\small (0.00567)}{0.0395}}\\,exper \\\\ & - \\underset{\\small [0.000190]}{\\underset{\\small (0.000185)}{0.000596}}\\,exper^2 - \\underset{\\small [0.00240]}{\\underset{\\small (0.00248)}{0.0161}}\\,age - \\underset{\\small [0.0318]}{\\underset{\\small (0.0335)}{0.262}}\\,kidslt6 + \\underset{\\small [0.0135]}{\\underset{\\small (0.0132)}{0.0130}}\\,kidsge6 \\\\ & n = 753,\\quad R^2 = 0.264 \\end{aligned}\n\nUsual standard errors in ( ), robust ones in [ ]. Here they are very close, so the conclusions do not change. With the LPM, always report the robust ones. Topic 11 explains them, and weighted least squares with \\hat h_i = \\hat y_i(1 - \\hat y_i)."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#the-s-curve-in-the-mortgage-data",
+    "href": "10-binary-dependent-variable.html#the-s-curve-in-the-mortgage-data",
+    "title": "Binary Dependent Variables",
+    "section": "The S-curve in the mortgage data",
+    "text": "The S-curve in the mortgage data\n\nLogit and probit bend and stay inside [0, 1], and they are close to each other. The LPM is a straight line."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#logit-the-mortgage-example",
+    "href": "10-binary-dependent-variable.html#logit-the-mortgage-example",
+    "title": "Binary Dependent Variables",
+    "section": "Logit: the mortgage example",
+    "text": "Logit: the mortgage example\n\nlogit_h &lt;- glm(deny ~ pirat + black, data = hmda, family = binomial(link = \"logit\"))\n\n\n\\begin{aligned} \\widehat{P(deny = 1\\mid \\mathbf{x})} &= \\Lambda\\left( - \\underset{\\small (0.268)}{4.13} + \\underset{\\small (0.728)}{5.37}\\,(P/I) + \\underset{\\small (0.146)}{1.27}\\,black \\right) \\end{aligned}\n\n\nThe coefficients are positive and significant: a higher P/I ratio and being black raise the denial probability.\nBut 1.27 is not a change in probability. To get probabilities, plug into \\Lambda(z) = 1/(1 + e^{-z})."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#predicted-probabilities-by-hand",
+    "href": "10-binary-dependent-variable.html#predicted-probabilities-by-hand",
+    "title": "Binary Dependent Variables",
+    "section": "Predicted probabilities by hand",
+    "text": "Predicted probabilities by hand\nWhite applicant with P/I = 0.3:\n\nz = -4.13 + 5.37(0.3) + 1.27(0) = -2.52, \\qquad \\Lambda(-2.52) = \\frac{1}{1 + e^{2.52}} = 0.075\n\nBlack applicant, same P/I:\n\nz = -4.13 + 5.37(0.3) + 1.27(1) = -1.25, \\qquad \\Lambda(-1.25) = \\frac{1}{1 + e^{1.25}} = 0.224\n\nThe difference is 14.9 percentage points at P/I = 0.3. Unlike in the LPM, this gap depends on the P/I ratio.\n\npredict(logit_h, data.frame(pirat = 0.3, black = c(0, 1)), type = \"response\")\n\n#&gt;          1          2 \n#&gt; 0.07485143 0.22414592"
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#probit-the-same-question-different-scale",
+    "href": "10-binary-dependent-variable.html#probit-the-same-question-different-scale",
+    "title": "Binary Dependent Variables",
+    "section": "Probit: the same question, different scale",
+    "text": "Probit: the same question, different scale\n\nprobit_h &lt;- glm(deny ~ pirat + black, data = hmda, family = binomial(link = \"probit\"))\n\n\n\\begin{aligned} \\widehat{P(deny = 1\\mid \\mathbf{x})} &= \\Phi\\left( - \\underset{\\small (0.137)}{2.26} + \\underset{\\small (0.380)}{2.74}\\,(P/I) + \\underset{\\small (0.0834)}{0.708}\\,black \\right) \\end{aligned}\n\n\n\n\n\nlogit\nprobit\n\n\n\n\ncoefficient on P/I\n5.37\n2.74\n\n\ncoefficient on black\n1.27\n0.71\n\n\nP(deny = 1), white, P/I = 0.3\n7.5%\n7.5%\n\n\nP(deny = 1), black, P/I = 0.3\n22.4%\n23.3%\n\n\n\nThe coefficients differ by a factor of about 1.8–2, because \\Lambda and \\Phi have different scales. The probabilities are almost the same. Never compare logit and probit coefficients directly."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#how-are-logit-and-probit-estimated",
+    "href": "10-binary-dependent-variable.html#how-are-logit-and-probit-estimated",
+    "title": "Binary Dependent Variables",
+    "section": "How are logit and probit estimated?",
+    "text": "How are logit and probit estimated?\nOLS minimizes the sum of squared residuals. Here we use maximum likelihood (ML): choose the curve that makes the outcomes we actually observed as likely as possible.\nA small example: four applications, and two candidate curves.\n\n\n\n\n\n\n\n\n\n\n\nP/I\noutcome\ncurve A: \\hat p\nprob. of outcome\ncurve B: \\hat p\nprob. of outcome\n\n\n\n\n0.20\napproved\n0.25\n0.75\n0.018\n0.982\n\n\n0.30\napproved\n0.25\n0.75\n0.047\n0.953\n\n\n0.45\napproved\n0.25\n0.75\n0.182\n0.818\n\n\n0.70\ndenied\n0.25\n0.25\n0.731\n0.731\n\n\n\nFor a denied application the probability of the outcome is \\hat p; for an approved one it is 1 - \\hat p."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#which-curve-makes-the-data-more-likely",
+    "href": "10-binary-dependent-variable.html#which-curve-makes-the-data-more-likely",
+    "title": "Binary Dependent Variables",
+    "section": "Which curve makes the data more likely?",
+    "text": "Which curve makes the data more likely?\nThe applications are independent, so the probability of the whole sample is the product:\n\n\\begin{aligned}\n\\text{curve A (flat, } \\hat p = 0.25\\text{):}\\quad L_A &= 0.75 \\times 0.75 \\times 0.75 \\times 0.25 = 0.105\\\\\n\\text{curve B (rising):}\\quad L_B &= 0.982 \\times 0.953 \\times 0.818 \\times 0.731 = 0.559\n\\end{aligned}\n\n\nCurve B makes the observed outcomes five times more likely: it gives high probabilities to what happened.\nIn practice we take logs, which turns the product into a sum:\n\n\\log L_A = -2.25, \\qquad \\log L_B = -0.58\n\nML searches over all curves for the one with the largest \\log L."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#the-log-likelihood",
+    "href": "10-binary-dependent-variable.html#the-log-likelihood",
+    "title": "Binary Dependent Variables",
+    "section": "The log-likelihood",
+    "text": "The log-likelihood\nFor one observation, the probability of what we observed is\n\nf(y_i \\mid \\mathbf x_i;\\boldsymbol\\beta) =\n\\underbrace{[G(\\mathbf x_i\\boldsymbol\\beta)]^{y_i}}_{\\text{used when } y_i = 1}\n\\cdot\n\\underbrace{[1 - G(\\mathbf x_i\\boldsymbol\\beta)]^{1-y_i}}_{\\text{used when } y_i = 0}\n\nTaking the log of the product over all n observations:\n\n\\log L(\\boldsymbol\\beta) = \\sum_{i=1}^n \\Big\\{ y_i \\log G(\\mathbf x_i\\boldsymbol\\beta) + (1-y_i)\\log\\big[1 - G(\\mathbf x_i\\boldsymbol\\beta)\\big] \\Big\\}\n\n\nThe maximum likelihood estimator \\hat{\\boldsymbol\\beta} maximizes \\log L. There is no formula: R maximizes it numerically.\nEvery term is the log of a probability, so \\log L &lt; 0, and “bigger” means “less negative”."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#interactive-climbing-the-likelihood",
+    "href": "10-binary-dependent-variable.html#interactive-climbing-the-likelihood",
+    "title": "Binary Dependent Variables",
+    "section": "Interactive: climbing the likelihood",
+    "text": "Interactive: climbing the likelihood\nLogit of deny on the P/I ratio, 2,380 applications. Move \\beta_1 and watch \\log L.\n\n\n\n\nFor each beta1 the widget sets beta0 to its best value, so the lower panel is a single hill. Flat curve (beta1 near 0): log L is low. The top is at beta0-hat = -4.03, beta1-hat = 5.88, log L = -830.1. Too steep: log L falls again."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#interactive-the-slope-of-the-s-curve",
+    "href": "10-binary-dependent-variable.html#interactive-the-slope-of-the-s-curve",
+    "title": "Binary Dependent Variables",
+    "section": "Interactive: the slope of the S-curve",
+    "text": "Interactive: the slope of the S-curve\n\n\n\n\nMove x along the curve: the green tangent is steepest at p = 0.5 and flat in the tails. Then change beta1: a larger beta1 makes the curve steeper, but the effect still depends on x. This is why beta1 is not a marginal effect."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#logit-for-labor-force-participation",
+    "href": "10-binary-dependent-variable.html#logit-for-labor-force-participation",
+    "title": "Binary Dependent Variables",
+    "section": "Logit for labor force participation",
+    "text": "Logit for labor force participation\n\nf  &lt;- inlf ~ nwifeinc + educ + exper + I(exper^2) + age + kidslt6 + kidsge6\nur &lt;- glm(f, data = mroz, family = binomial(link = \"logit\"))\n\n\n\\begin{aligned} \\widehat{P(inlf = 1\\mid \\mathbf{x})} &= \\Lambda\\left(  \\underset{\\small (0.860)}{0.425} - \\underset{\\small (0.00842)}{0.0213}\\,nwifeinc + \\underset{\\small (0.0434)}{0.221}\\,educ + \\underset{\\small (0.0321)}{0.206}\\,exper \\right. \\\\ &\\quad \\left. - \\underset{\\small (0.00102)}{0.00315}\\,exper^2 - \\underset{\\small (0.0146)}{0.0880}\\,age - \\underset{\\small (0.204)}{1.44}\\,kidslt6 + \\underset{\\small (0.0748)}{0.0601}\\,kidsge6 \\right) \\\\ & n = 753,\\quad \\text{pseudo } R^2 = 0.220,\\quad \\log L = -401.77 \\end{aligned}\n\n\nThe signs and significance match the LPM.\nAverage partial effect of educ: 0.0395 (probit: 0.0394), almost exactly the LPM coefficient 0.038. Near the center of the data the models agree."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#back-to-the-children-the-effects-now-taper-off",
+    "href": "10-binary-dependent-variable.html#back-to-the-children-the-effects-now-taper-off",
+    "title": "Binary Dependent Variables",
+    "section": "Back to the children: the effects now taper off",
+    "text": "Back to the children: the effects now taper off\nAverage predicted probability of working when every woman in the sample is given 0, 1, 2, 3 children under six:\n\n\n\nchildren under six\n0\n1\n2\n3\n\n\n\n\nlogit\n63.4%\n36.4%\n14.8%\n4.5%\n\n\nLPM\n63.1%\n36.9%\n10.7%\n−15.5%\n\n\n\n\nLogit: the drops are 27.0, 21.6 and 10.4 points: each extra child matters less, and the probability stays positive.\nLPM: the same 26.2 points every time, and the average probability becomes negative at three children.\nFrom 0 to 1 child, the two models almost agree: that is where the data are."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#inference-the-z-test",
+    "href": "10-binary-dependent-variable.html#inference-the-z-test",
+    "title": "Binary Dependent Variables",
+    "section": "Inference: the z test",
+    "text": "Inference: the z test\nML estimators are consistent and asymptotically normal, so tests work as before, with N(0,1) instead of t. R prints z value.\nDoes race raise the denial probability, holding the P/I ratio fixed? In the logit model:\n\n\\begin{aligned}\nH_0&: \\beta_{black} = 0\\\\\nH_1&: \\beta_{black} &gt; 0\n\\end{aligned}\n\n\nIn large samples, under H_0: \\;z = \\hat\\beta_{black} / \\text{se}(\\hat\\beta_{black}) \\stackrel{a}{\\sim} N(0, 1).\nz = 1.273 / 0.146 = 8.71.\nOne-sided 5% critical value: 1.65. Since 8.71 &gt; 1.65, reject H_0."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#testing-several-restrictions-the-lr-test",
+    "href": "10-binary-dependent-variable.html#testing-several-restrictions-the-lr-test",
+    "title": "Binary Dependent Variables",
+    "section": "Testing several restrictions: the LR test",
+    "text": "Testing several restrictions: the LR test\nFor q restrictions at once there is no SSR to compare, so we compare log-likelihoods:\n\nLR = 2\\,(\\log L_{ur} - \\log L_{r}) \\;\\stackrel{a}{\\sim}\\; \\chi^2_q \\quad \\text{under } H_0\n\n\n\\log L_{ur}: the unrestricted model. \\;\\log L_r: the model with the q restrictions imposed.\nImposing restrictions can only lower the maximum, so LR \\geq 0.\nA large LR means the restrictions make the data much less likely: reject.\nThis is the likelihood counterpart of the F test."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#example-do-the-children-matter",
+    "href": "10-binary-dependent-variable.html#example-do-the-children-matter",
+    "title": "Binary Dependent Variables",
+    "section": "Example: do the children matter?",
+    "text": "Example: do the children matter?\n\n\\begin{aligned}\nH_0&: \\beta_{kidslt6} = 0,\\ \\beta_{kidsge6} = 0\\\\\nH_1&: \\beta_{kidslt6} \\neq 0 \\;\\text{ or }\\; \\beta_{kidsge6} \\neq 0\n\\end{aligned}\n\n\nUnrestricted: P(inlf = 1 \\mid \\mathbf x) = \\Lambda(\\beta_0 + \\beta_1 nwifeinc + \\dots + \\beta_6 kidslt6 + \\beta_7 kidsge6).\nRestricted: the same model without kidslt6 and kidsge6. \\;q = 2.\n\n\nr &lt;- update(ur, . ~ . - kidslt6 - kidsge6)\nc(logL_ur = logLik(ur), logL_r = logLik(r))\n\n#&gt;   logL_ur    logL_r \n#&gt; -401.7652 -432.7764\n\n\n\nLR = 2\\,[-401.77 - (-432.78)] = 62.02.\nUnder H_0, LR \\stackrel{a}{\\sim} \\chi^2_2: the 5% critical value is 5.99.\n62.02 &gt; 5.99: reject H_0. The number of children matters (kidslt6 carries the result: kidsge6 alone has z = 0.80)."
+  },
+  {
+    "objectID": "10-binary-dependent-variable.html#what-binary-data-look-like",
+    "href": "10-binary-dependent-variable.html#what-binary-data-look-like",
+    "title": "Binary Dependent Variables",
+    "section": "What binary data look like",
+    "text": "What binary data look like\n\n\nLabor force participation (mroz)\n\nmroz[426:431, c(\"inlf\", \"educ\", \"kidslt6\")]\n\n#&gt;     inlf educ kidslt6\n#&gt; 426    1   13       0\n#&gt; 427    1   12       0\n#&gt; 428    1   12       0\n#&gt; 429    0   12       0\n#&gt; 430    0   16       2\n#&gt; 431    0   12       1\n\n\ninlf = 1: works for a wage (428 women). \\;inlf = 0: does not (325).\n\nMortgage applications (HMDA)\n\nhmda[7:13, c(\"deny\", \"pirat\", \"black\")]\n\n#&gt;    deny pirat black\n#&gt; 7     0  0.35     0\n#&gt; 8     0  0.28     0\n#&gt; 9     1  0.31     0\n#&gt; 10    0  0.18     0\n#&gt; 11    0  0.28     0\n#&gt; 12    0  0.31     0\n#&gt; 13    1  0.28     0\n\n\ndeny = 1: rejected (285 applications). \\;deny = 0: approved (2,095).\n\n\nThe dependent variable is a dummy: each row is a 1 or a 0. The x’s can be quantitative (educ, pirat) or dummies (black).\nThe mean of y is the share of ones: 57% of the women work, 12% of the applications are rejected."
   }
 ]

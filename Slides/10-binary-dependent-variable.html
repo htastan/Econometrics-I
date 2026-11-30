@@ -263,75 +263,148 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 </div>
 </div></div>
 </section>
-<section id="warm-up-a-strange-prediction" class="slide level2 smaller">
-<h2>Warm-up: a strange prediction</h2>
-<p>A bank estimates by OLS: <span class="math inline">\;\widehat{deny} = -0.080 + 0.604\;(P/I\ ratio)</span>, where <span class="math inline">deny = 1</span> if the mortgage application was rejected.</p>
-<div class="quiz" data-id="w10-warmup" data-answer="b">
-<p><strong>For an applicant with a P/I ratio of 0.05 the model predicts <span class="math inline">-0.05</span>. What does that mean?</strong></p>
-<p><span data-opt="a">A) The applicant will certainly be accepted</span></p>
-<p><span data-opt="b">B) Nothing sensible: a probability cannot be negative. The straight line is the problem.</span></p>
-<p><span data-opt="c">C) The model is estimated incorrectly</span></p>
-<div class="explain">
-<p>Nothing is wrong with the <strong>estimation</strong>: OLS did its job. The problem is the <strong>model</strong>: a straight line eventually leaves the interval <span class="math inline">[0,1]</span>, while a probability cannot. This is the starting point for logit and probit.</p>
-</div>
-</div>
-</section>
 <section>
 <section id="the-linear-probability-model" class="title-slide slide level1 section-slide center">
 <h1>The linear probability model</h1>
 <p>A regression whose fitted value is a <strong>probability</strong>, estimated by plain OLS.</p>
 </section>
-<section id="when-y-is-binary" class="slide level2 smaller">
+<section id="when-y-is-binary" class="slide level2">
 <h2>When <span class="math inline">y</span> is binary</h2>
-<p><span class="math inline">y \in \{0, 1\}</span>: in the labor force or not, mortgage denied or not, owns a house or not, defaults or not. <span class="math inline">y = 1</span> is called a <strong>success</strong>.</p>
+<p>So far <span class="math inline">y</span> was quantitative: wages, GPA, house prices. Now <span class="math inline">y</span> takes only two values:</p>
+<p><span class="math display">
+y = \begin{cases} 1 &amp; \text{“success”} \\ 0 &amp; \text{“failure”} \end{cases}
+</span></p>
+<ul>
+<li>“Success” is simply the outcome <strong>coded as 1</strong>. It need not be anything good: the research question decides which outcome we model.</li>
+<li>Examples of <span class="math inline">y = 1</span>: a married woman is <strong>in the labor force</strong>, a household <strong>owns a house</strong>, a person <strong>is arrested</strong>, a bank <strong>rejects</strong> a mortgage application.</li>
+<li>In a study of lending discrimination, the outcome of interest is the <strong>rejection</strong>, so <span class="math inline">deny = 1</span> is the “success”, even though it is bad news for the applicant.</li>
+</ul>
+<p>What happens if we regress a 0/1 variable on <span class="math inline">x_1, \dots, x_k</span> by OLS? How do we read the coefficients?</p>
+</section>
+<section id="what-binary-data-look-like" class="slide level2 smaller">
+<h2>What binary data look like</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Labor force participation</strong> (<code>mroz</code>)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>mroz[<span class="dv">426</span><span class="sc">:</span><span class="dv">431</span>, <span class="fu">c</span>(<span class="st">"inlf"</span>, <span class="st">"educ"</span>, <span class="st">"kidslt6"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;     inlf educ kidslt6
+#&gt; 426    1   13       0
+#&gt; 427    1   12       0
+#&gt; 428    1   12       0
+#&gt; 429    0   12       0
+#&gt; 430    0   16       2
+#&gt; 431    0   12       1</code></pre>
+</div>
+</div>
+<p><span class="math inline">inlf = 1</span>: works for a wage (428 women). <span class="math inline">\;inlf = 0</span>: does not (325).</p>
+</div><div class="column" style="width:50%;">
+<p><strong>Mortgage applications</strong> (<code>HMDA</code>)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>hmda[<span class="dv">7</span><span class="sc">:</span><span class="dv">13</span>, <span class="fu">c</span>(<span class="st">"deny"</span>, <span class="st">"pirat"</span>, <span class="st">"black"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;    deny pirat black
+#&gt; 7     0  0.35     0
+#&gt; 8     0  0.28     0
+#&gt; 9     1  0.31     0
+#&gt; 10    0  0.18     0
+#&gt; 11    0  0.28     0
+#&gt; 12    0  0.31     0
+#&gt; 13    1  0.28     0</code></pre>
+</div>
+</div>
+<p><span class="math inline">deny = 1</span>: rejected (285 applications). <span class="math inline">\;deny = 0</span>: approved (2,095).</p>
+</div></div>
+<ul>
+<li>The dependent variable is a <strong>dummy</strong>: each row is a 1 or a 0. The <span class="math inline">x</span>’s can be quantitative (<span class="math inline">educ</span>, <span class="math inline">pirat</span>) or dummies (<span class="math inline">black</span>).</li>
+<li>The <strong>mean</strong> of <span class="math inline">y</span> is the share of ones: 57% of the women work, 12% of the applications are rejected.</li>
+</ul>
+</section>
+<section id="the-expected-value-of-a-01-variable-is-a-probability" class="slide level2">
+<h2>The expected value of a 0/1 variable is a probability</h2>
 <p>Since <span class="math inline">y</span> takes only the values 0 and 1,</p>
 <p><span class="math display">
-E(y \mid \mathbf x) = 1\cdot P(y = 1\mid \mathbf x) + 0\cdot P(y=0\mid \mathbf x) = P(y = 1 \mid \mathbf x) \equiv p(\mathbf x)
+E(y \mid \mathbf x) = 1\cdot P(y = 1\mid \mathbf x) + 0\cdot P(y=0\mid \mathbf x) = P(y = 1 \mid \mathbf x)
 </span></p>
 <div class="fragment">
-<p>So the usual regression assumption becomes a model for a <strong>probability</strong>:</p>
+<p>Under MLR.4, <span class="math inline">E(y \mid \mathbf x) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k</span>. So the regression is a model for a <strong>probability</strong>:</p>
 <p><span class="math display">
 \boxed{\;P(y = 1\mid \mathbf x) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k\;}
 </span></p>
-<p>This is the <strong>linear probability model (LPM)</strong>. It is estimated by plain OLS.</p>
-<div title="Interpretation">
-<div class="callout callout-note callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>Interpretation</strong></p>
-</div>
-<div class="callout-content">
-<p><span class="math inline">\beta_j = \dfrac{\Delta P(y=1\mid \mathbf x)}{\Delta x_j}</span>: the change in the <strong>probability of success</strong> for a one-unit increase in <span class="math inline">x_j</span>, <em>ceteris paribus</em>. The fitted value <span class="math inline">\hat y</span> is a <strong>predicted probability</strong>.</p>
-</div>
-</div>
-</div>
-</div>
+<p>This is the <strong>linear probability model (LPM)</strong>: the probability of success is linear in the <span class="math inline">x</span>’s. The probability of failure is <span class="math inline">P(y = 0 \mid \mathbf x) = 1 - P(y = 1 \mid \mathbf x)</span>.</p>
 </div>
 </section>
-<section id="example-married-womens-labor-force-participation" class="slide level2 smaller">
+<section id="reading-the-lpm" class="slide level2">
+<h2>Reading the LPM</h2>
+<p><span class="math display">
+y = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k + u, \qquad \text{estimated by OLS}
+</span></p>
+<ul>
+<li><span class="math inline">\beta_j</span> is the change in the <strong>probability of success</strong> when <span class="math inline">x_j</span> rises by one unit, <em>ceteris paribus</em>:</li>
+</ul>
+<p><span class="math display">
+\Delta P(y = 1 \mid \mathbf x) = \beta_j\, \Delta x_j
+</span></p>
+<ul>
+<li>The fitted value <span class="math inline">\hat y = \hat\beta_0 + \hat\beta_1 x_1 + \dots + \hat\beta_k x_k</span> is a <strong>predicted probability</strong> of success.</li>
+<li>The <span class="math inline">x</span>’s can be quantitative or dummies, as before.</li>
+</ul>
+</section>
+<section id="example-married-womens-labor-force-participation" class="slide level2">
 <h2>Example: married women’s labor force participation</h2>
-<p><code>mroz</code> (<span class="math inline">n = 753</span>, 1975): <span class="math inline">inlf = 1</span> if the woman worked for a wage outside the home.</p>
+<p><code>mroz</code>: 753 married women in 1975. <span class="math inline">inlf = 1</span> if the woman worked for a wage outside the home.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">variable</th>
+<th style="text-align: left;">meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">nwifeinc</span></td>
+<td style="text-align: left;">other family income, mainly the husband’s earnings ($1,000s)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">educ</span>, <span class="math inline">exper</span>, <span class="math inline">age</span></td>
+<td style="text-align: left;">years of education, years of experience, age</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">kidslt6</span></td>
+<td style="text-align: left;">number of children <strong>under 6</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">kidsge6</span></td>
+<td style="text-align: left;">number of children aged <strong>6–18</strong></td>
+</tr>
+</tbody>
+</table>
+<p>In the sample, 57% of the women are in the labor force: <code>mean(mroz$inlf)</code> <span class="math inline">= 0.568</span>.</p>
+</section>
+<section id="the-estimated-lpm" class="slide level2 smaller">
+<h2>The estimated LPM</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>lpm <span class="ot">&lt;-</span> <span class="fu">lm</span>(inlf <span class="sc">~</span> nwifeinc <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> <span class="fu">I</span>(exper<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> age <span class="sc">+</span> kidslt6 <span class="sc">+</span> kidsge6,</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> mroz)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>lpm <span class="ot">&lt;-</span> <span class="fu">lm</span>(inlf <span class="sc">~</span> nwifeinc <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> <span class="fu">I</span>(exper<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> age <span class="sc">+</span> kidslt6 <span class="sc">+</span> kidsge6,</span>
+<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> mroz)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><span class="math display">
 \begin{aligned} \widehat{inlf} &amp;=  \underset{\small (0.154)}{0.586} - \underset{\small (0.00145)}{0.00341}\,nwifeinc + \underset{\small (0.00738)}{0.0380}\,educ + \underset{\small (0.00567)}{0.0395}\,exper \\ &amp; - \underset{\small (0.000185)}{0.000596}\,exper^2 - \underset{\small (0.00248)}{0.0161}\,age - \underset{\small (0.0335)}{0.262}\,kidslt6 + \underset{\small (0.0132)}{0.0130}\,kidsge6 \\ &amp; n = 753,\quad R^2 = 0.264 \end{aligned}
 </span></p>
+<p>All coefficients have the expected signs. All are significant except <span class="math inline">kidsge6</span>.</p>
 </section>
-<section id="interpreting-the-lpm" class="slide level2 smaller">
+<section id="interpreting-the-lpm" class="slide level2">
 <h2>Interpreting the LPM</h2>
-<div class="columns">
-<div class="column" style="width:55%;">
 <ul>
 <li><strong>educ</strong>: one more year of schooling raises the participation probability by <strong>0.038</strong>, that is <strong>3.8 percentage points</strong>, <em>ceteris paribus</em>.</li>
-<li><strong>nwifeinc</strong> is in $1,000s: $10,000 more husband’s income lowers the probability by <span class="math inline">10 \times 0.0034 = 0.034</span>, i.e.&nbsp;3.4 pp.</li>
-<li><strong>kidslt6</strong>: one more young child lowers it by <strong>26.2 pp</strong>. <span class="math inline">kidsge6</span> is insignificant.</li>
+<li><strong>nwifeinc</strong> is in $1,000s: $10,000 more other income lowers the probability by <span class="math inline">10 \times 0.0034 = 0.034</span>, i.e.&nbsp;3.4 percentage points.</li>
+<li><strong>exper</strong> enters as a quadratic: each extra year of experience raises the probability by less.</li>
+<li><strong>kidslt6</strong>: one more child under six lowers the probability by <strong>26.2 percentage points</strong>.</li>
 </ul>
-</div><div class="column" style="width:45%;">
 <div title="Percentage points, not percent">
 <div class="callout callout-warning callout-titled callout-style-default">
 <div class="callout-body">
@@ -347,85 +420,129 @@ E(y \mid \mathbf x) = 1\cdot P(y = 1\mid \mathbf x) + 0\cdot P(y=0\mid \mathbf x
 </div>
 </div>
 </div>
-</div></div>
-<div class="numq" data-id="w10-pred" data-answer="0.262" data-tol="0.002">
-<p><strong>Two women differ only in that one has one more child under six. By how much does the model say their participation probabilities differ?</strong></p>
+</section>
+<section id="a-predicted-probability" class="slide level2">
+<h2>A predicted probability</h2>
+<p>A woman with <span class="math inline">nwifeinc = 20</span>, <span class="math inline">educ = 12</span>, <span class="math inline">exper = 10</span>, <span class="math inline">age = 35</span>, one child aged 6–18 and <strong>no</strong> child under six:</p>
+<p><span class="math display">
+\begin{aligned}
+\widehat{inlf} &amp;= 0.586 - 0.0034(20) + 0.038(12) + 0.0395(10) - 0.0006(100)\\
+&amp;\quad - 0.0161(35) - 0.262(0) + 0.013(1) = 0.758
+\end{aligned}
+</span></p>
+<p>The model gives her a <strong>75.8%</strong> probability of working.</p>
+<div class="numq" data-id="w10-pred" data-answer="49.6" data-tol="0.3">
+<p><strong>Same woman, but with one child under six. What is her predicted probability, in percent?</strong></p>
 <div class="explain">
-<p><span class="math inline">0.262</span>, i.e.&nbsp;26.2 percentage points. The model assumes this is the same whether the change is from 0 to 1 child or from 3 to 4, which is not realistic.</p>
+<p><span class="math inline">0.758 - 0.262 = 0.496</span>, i.e.&nbsp;<strong>49.6%</strong>. One young child lowers the predicted probability by 26.2 percentage points, from 75.8% to 49.6%.</p>
 </div>
 </div>
+</section>
+<section id="a-second-example-mortgage-denials" class="slide level2 smaller">
+<h2>A second example: mortgage denials</h2>
+<p><code>HMDA</code>: 2,380 mortgage applications in Boston, 1990. <span class="math inline">deny = 1</span> if the application was rejected (12% of them). <span class="math inline">P/I</span> = monthly loan payments / monthly income.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a>lpm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(deny <span class="sc">~</span> pirat, <span class="at">data =</span> hmda)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{deny} &amp;= - \underset{\small (0.0212)}{0.0799} + \underset{\small (0.0608)}{0.604}\,(P/I) \\ &amp; n = 2380,\quad R^2 = 0.0397 \end{aligned}
+</span></p>
+<ul>
+<li>If the P/I ratio rises by 0.01 (one percentage point), the denial probability rises by <span class="math inline">0.604 \times 0.01 = 0.006</span>: <strong>0.6 percentage points</strong>.</li>
+<li>If the P/I ratio rises by 0.1, it rises by 6 percentage points.</li>
+</ul>
+</section>
+<section id="the-lpm-is-a-straight-line-through-01-data" class="slide level2">
+<h2>The LPM is a straight line through 0/1 data</h2>
+
+<img data-src="10-binary-dependent-variable_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1650"><div class="tiny muted">
+<p>Blue dots: applications (jittered vertically). Orange: the LPM. In the shaded regions the “probability” is below 0 or above 1.</p>
+</div>
+</section>
+<section id="adding-a-dummy-race" class="slide level2">
+<h2>Adding a dummy: race</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>lpm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{deny} &amp;= - \underset{\small (0.0208)}{0.0905} + \underset{\small (0.0599)}{0.559}\,(P/I) + \underset{\small (0.0184)}{0.177}\,black \\ &amp; n = 2380,\quad R^2 = 0.0760 \end{aligned}
+</span></p>
+<ul>
+<li>For two applicants with the <strong>same</strong> P/I ratio, the denial probability is <strong>17.7 percentage points</strong> higher for a black applicant.</li>
+<li>The dummy shifts the line up, as in Topic 9: two <strong>parallel</strong> lines, one for each group.</li>
+</ul>
 </section></section>
 <section>
 <section id="three-problems" class="title-slide slide level1 section-slide center">
 <h1>Three problems</h1>
 <p>Impossible predictions, constant marginal effects, and unavoidable heteroskedasticity.</p>
 </section>
-<section id="problem-1-predictions-outside-0-1" class="slide level2 smaller">
+<section id="problem-1-predictions-outside-0-1" class="slide level2">
 <h2>Problem 1: predictions outside [0, 1]</h2>
-<div class="widget" data-widget="lpm-issues">
+<p>A straight line is not bounded, so fitted “probabilities” can be negative or larger than one.</p>
 
-</div>
-<aside class="notes">
-<p>Switch between the two panels. First: 16 women have negative predicted probabilities and 17 above one, out of 753. Second: the residual variance follows p(1-p) closely, so the LPM is always heteroskedastic.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<img data-src="10-binary-dependent-variable_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>In <code>mroz</code>, <strong>16</strong> women have <span class="math inline">\widehat{inlf} &lt; 0</span> and <strong>17</strong> have <span class="math inline">\widehat{inlf} &gt; 1</span>, out of 753. If they are few, we can read them as 0 and 1.</p>
 </section>
-<section id="problem-2-constant-marginal-effects" class="slide level2 smaller">
+<section id="problem-2-constant-marginal-effects" class="slide level2">
 <h2>Problem 2: constant marginal effects</h2>
-<p>The LPM forces the effect of <span class="math inline">x_j</span> to be the <strong>same everywhere</strong>:</p>
+<p>The more serious problem: a probability <strong>cannot</strong> be linear in <span class="math inline">x</span> for <strong>all</strong> values of <span class="math inline">x</span>.</p>
 <ul>
-<li>going from <strong>0 to 1</strong> young child lowers participation by 26.2 pp,</li>
-<li>and so does going from <strong>3 to 4</strong>.</li>
+<li>The LPM says: going from <strong>0 to 1</strong> child under six lowers the probability by 26.2 points,</li>
+<li>and so does going from <strong>1 to 2</strong>, and from <strong>2 to 3</strong>.</li>
+<li>It is more plausible that the first young child has a large effect and later children smaller ones.</li>
+<li>Push <span class="math inline">x</span> far enough and the line <strong>must</strong> leave <span class="math inline">[0, 1]</span>.</li>
 </ul>
-<p>It is far more plausible that the first child has a large effect and later children smaller ones. Push the model far enough and it must leave <span class="math inline">[0,1]</span>.</p>
-<div class="fragment">
-<div title="Why the LPM still survives">
-<div class="callout callout-tip callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>Why the LPM still survives</strong></p>
-</div>
-<div class="callout-content">
-<p>Near the <strong>middle of the data</strong> the straight line is often a good approximation. In <code>mroz</code>, 96% of the women have no child under six or exactly one, so the coefficient on <code>kidslt6</code> is mostly the effect of the <strong>first</strong> child. Just do not extrapolate.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
 </section>
-<section id="problem-3-heteroskedasticity" class="slide level2 smaller">
-<h2>Problem 3: heteroskedasticity</h2>
-<p>For a Bernoulli variable, the variance is determined by the mean:</p>
-<p><span class="math display">
-\text{Var}(y \mid \mathbf x) = \text{Var}(u\mid \mathbf x) = p(\mathbf x)\,[1 - p(\mathbf x)]
-</span></p>
-<p>Since <span class="math inline">p(\mathbf x)</span> changes with <span class="math inline">\mathbf x</span>, <strong>MLR.5 always fails</strong> in the LPM.</p>
-<ul>
-<li>OLS is still <strong>unbiased</strong> and consistent (MLR.1–4 can hold), but it is no longer BLUE.</li>
-<li>The usual standard errors are <strong>invalid</strong>: always use <strong>heteroskedasticity-robust</strong> standard errors (Week 12), or weighted least squares with <span class="math inline">\hat h_i = \hat y_i(1-\hat y_i)</span>.</li>
-</ul>
+<section id="why-the-lpm-is-still-widely-used" class="slide level2">
+<h2>Why the LPM is still widely used</h2>
+<p>The LPM usually works well <strong>near the averages</strong> of the <span class="math inline">x</span>’s.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(lpm, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(lpm, <span class="at">type =</span> <span class="st">"HC1"</span>))   <span class="co"># lmtest + sandwich</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(mroz<span class="sc">$</span>kidslt6)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;   0   1   2   3 
+#&gt; 606 118  26   3</code></pre>
 </div>
+</div>
+<ul>
+<li>96% of the women have <strong>no</strong> child under six or exactly <strong>one</strong>.</li>
+<li>So <span class="math inline">-0.262</span> is mostly the effect of the <strong>first</strong> young child. That is where the data are.</li>
+<li>Do not use it for a change from 3 to 4 children: there are only 3 women with three young children.</li>
+</ul>
+</section>
+<section id="problem-3-heteroskedasticity" class="slide level2">
+<h2>Problem 3: heteroskedasticity</h2>
+<p><span class="math inline">y</span> is a Bernoulli variable, so its variance is determined by its mean <span class="math inline">p(\mathbf x) = P(y = 1 \mid \mathbf x)</span>:</p>
+<p><span class="math display">
+\text{Var}(u\mid \mathbf x) = \text{Var}(y \mid \mathbf x) = p(\mathbf x)\,[1 - p(\mathbf x)]
+</span></p>
+<p>Since <span class="math inline">p(\mathbf x) = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k</span> changes with <span class="math inline">\mathbf x</span>, the variance changes too: <strong>MLR.5 fails</strong> in the LPM (unless no <span class="math inline">x</span> matters).</p>
+<ul>
+<li>OLS is still <strong>unbiased</strong> and <strong>consistent</strong> (MLR.1–MLR.4 can hold).</li>
+<li>But it is no longer BLUE, and the usual standard errors and <span class="math inline">t</span> tests are <strong>not valid</strong>.</li>
+</ul>
+</section>
+<section id="seeing-the-heteroskedasticity" class="slide level2">
+<h2>Seeing the heteroskedasticity</h2>
+
+<img data-src="10-binary-dependent-variable_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>Blue: the average <span class="math inline">\hat u^2</span> in each tenth of the fitted values. Orange: <span class="math inline">\hat p(1 - \hat p)</span>. The variance is largest at <span class="math inline">\hat p = 0.5</span> and smallest near 0 and 1.</p>
+</section>
+<section id="the-fix-robust-standard-errors" class="slide level2 smaller">
+<h2>The fix: robust standard errors</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>rob <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcovHC</span>(lpm, <span class="at">type =</span> <span class="st">"HC1"</span>)))     <span class="co"># heteroskedasticity-robust se</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{inlf} &amp;=  \underset{\small [0.152]}{\underset{\small (0.154)}{0.586}} - \underset{\small [0.00152]}{\underset{\small (0.00145)}{0.00341}}\,nwifeinc + \underset{\small [0.00727]}{\underset{\small (0.00738)}{0.0380}}\,educ + \underset{\small [0.00581]}{\underset{\small (0.00567)}{0.0395}}\,exper \\ &amp; - \underset{\small [0.000190]}{\underset{\small (0.000185)}{0.000596}}\,exper^2 - \underset{\small [0.00240]}{\underset{\small (0.00248)}{0.0161}}\,age - \underset{\small [0.0318]}{\underset{\small (0.0335)}{0.262}}\,kidslt6 + \underset{\small [0.0135]}{\underset{\small (0.0132)}{0.0130}}\,kidsge6 \\ &amp; n = 753,\quad R^2 = 0.264 \end{aligned}
+</span></p>
+<p>Usual standard errors in ( ), <strong>robust</strong> ones in [ ]. Here they are very close, so the conclusions do not change. With the LPM, always report the robust ones. Topic 11 explains them, and weighted least squares with <span class="math inline">\hat h_i = \hat y_i(1 - \hat y_i)</span>.</p>
 </section></section>
 <section>
 <section id="logit-and-probit" class="title-slide slide level1 section-slide center">
 <h1>Logit and probit</h1>
-<p>An S-shaped model, maximum likelihood, predicted probabilities, marginal effects and inference.</p>
+<p>An S-shaped model, predicted probabilities, maximum likelihood, marginal effects and inference.</p>
 </section>
-<section id="keeping-probabilities-between-0-and-1" class="slide level2 smaller">
+<section id="keeping-probabilities-between-0-and-1" class="slide level2">
 <h2>Keeping probabilities between 0 and 1</h2>
 <p>Replace the straight line by a function <span class="math inline">G(\cdot)</span> that always returns a number between 0 and 1:</p>
 <p><span class="math display">
@@ -445,104 +562,85 @@ P(y = 1 \mid \mathbf x) = G(\beta_0 + \beta_1x_1 + \dots + \beta_kx_k)
 <p>the <strong>standard normal</strong> cdf</p>
 </div>
 </div></div>
-<p>Both are <strong>S-shaped</strong> (sigmoid) and strictly increasing. They are estimated by <strong>maximum likelihood</strong>, not OLS. The two give very similar fitted probabilities.</p>
+<p>Both are <strong>S-shaped</strong> and strictly increasing: as <span class="math inline">z \to -\infty</span>, <span class="math inline">G \to 0</span>, and as <span class="math inline">z \to \infty</span>, <span class="math inline">G \to 1</span>.</p>
 </section>
-<section id="what-maximum-likelihood-does" class="slide level2 smaller">
-<h2>What maximum likelihood does</h2>
-<p>OLS minimizes the sum of squared residuals. That makes no sense here: the model does not predict <span class="math inline">y_i</span>, it assigns a <strong>probability</strong> to what we observe.</p>
-<p><span class="math display">
-f(y_i \mid \mathbf x_i;\boldsymbol\beta) =
-\underbrace{[G(\mathbf x_i\boldsymbol\beta)]^{y_i}}_{\text{used when } y_i = 1}
-\cdot
-\underbrace{[1 - G(\mathbf x_i\boldsymbol\beta)]^{1-y_i}}_{\text{used when } y_i = 0}
-</span></p>
-<div class="fragment">
-<p>Observations are independent, so the probability of the <strong>whole sample</strong> is the product of these terms. Taking logs turns it into a sum:</p>
-<p><span class="math display">
-\log L(\boldsymbol\beta) = \sum_{i=1}^n \Big\{ y_i \log G(\mathbf x_i\boldsymbol\beta) + (1-y_i)\log\big[1 - G(\mathbf x_i\boldsymbol\beta)\big] \Big\}
-</span></p>
-<p>The <strong>maximum likelihood estimator</strong> <span class="math inline">\hat{\boldsymbol\beta}</span> is the value that makes the data we actually observed <strong>as likely as possible</strong>. There is no formula for it: R maximizes <span class="math inline">\log L</span> numerically. Every term is a log of a probability, so <span class="math inline">\log L &lt; 0</span> and “bigger” means “less negative”.</p>
-</div>
-</section>
-<section id="interactive-what-the-likelihood-maximizes" class="slide level2 smaller">
-<h2>Interactive: what the likelihood maximizes</h2>
-<div class="widget" data-widget="ml-explorer">
+<section id="the-s-curve-in-the-mortgage-data" class="slide level2">
+<h2>The S-curve in the mortgage data</h2>
 
-</div>
-<aside class="notes">
-<p>Start away from the MLE and watch the two panels. Top: the curve is too flat or too steep and the denied application (red) gets a low probability. Bottom: log L as a function of beta1 with beta0 held fixed, a hill with a single peak. Press “jump to the MLE”: log L = -795.7 at beta0 = -4.13, beta1 = 5.37. Any other pair makes the observed 2,380 decisions less likely.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<img data-src="10-binary-dependent-variable_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1650"><p>Logit and probit bend and stay inside <span class="math inline">[0, 1]</span>, and they are close to each other. The LPM is a straight line.</p>
 </section>
-<section id="interactive-the-logit-curve" class="slide level2 smaller">
-<h2>Interactive: the logit curve</h2>
-<div class="widget" data-widget="logit-curve">
-
-</div>
-<aside class="notes">
-<p>Move beta1: the curve gets steeper, never leaving [0,1]. Move x: the marginal effect is largest at p = 0.5 and vanishes in the tails. This is why beta1 is not a marginal effect, and why we must say “at which x?” when reporting effects.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="example-mortgage-applications-hmda" class="slide level2 smaller">
-<h2>Example: mortgage applications (<code>HMDA</code>)</h2>
-<p>2,380 applications in Boston, 1990. <span class="math inline">deny = 1</span> if the application was rejected; <span class="math inline">P/I</span> ratio = payments / income.</p>
+<section id="logit-the-mortgage-example" class="slide level2">
+<h2>Logit: the mortgage example</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>lpm_h <span class="ot">&lt;-</span> <span class="fu">lm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda)</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a>logit_h <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>))</span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">LPM =</span> <span class="fu">coef</span>(lpm_h), <span class="at">logit =</span> <span class="fu">coef</span>(logit_h)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;                LPM  logit
-#&gt; (Intercept) -0.091 -4.126
-#&gt; pirat        0.559  5.370
-#&gt; black        0.177  1.273</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>logit_h <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
+<p><span class="math display">
+\begin{aligned} \widehat{P(deny = 1\mid \mathbf{x})} &amp;= \Lambda\left( - \underset{\small (0.268)}{4.13} + \underset{\small (0.728)}{5.37}\,(P/I) + \underset{\small (0.146)}{1.27}\,black \right) \end{aligned}
+</span></p>
 <ul>
-<li><strong>LPM:</strong> holding the P/I ratio fixed, being black raises the rejection probability by <strong>17.7 percentage points</strong>.</li>
-<li><strong>Logit:</strong> the coefficients are positive and significant, but <span class="math inline">1.27</span> is <strong>not</strong> a probability change. We must compute predicted probabilities.</li>
+<li>The coefficients are positive and significant: a higher P/I ratio and being black <strong>raise</strong> the denial probability.</li>
+<li>But <span class="math inline">1.27</span> is <strong>not</strong> a change in probability. To get probabilities, plug into <span class="math inline">\Lambda(z) = 1/(1 + e^{-z})</span>.</li>
 </ul>
 </section>
-<section id="predicted-probabilities" class="slide level2 smaller">
-<h2>Predicted probabilities</h2>
+<section id="predicted-probabilities-by-hand" class="slide level2">
+<h2>Predicted probabilities by hand</h2>
+<p><strong>White applicant</strong> with <span class="math inline">P/I = 0.3</span>:</p>
 <p><span class="math display">
-\begin{aligned} \widehat{P(deny = 1\mid \mathbf{x})} &amp;= \Lambda\left( - \underset{\small (0.268)}{4.13} + \underset{\small (0.728)}{5.37}\,pirat + \underset{\small (0.146)}{1.27}\,black \right) \end{aligned}
+z = -4.13 + 5.37(0.3) + 1.27(0) = -2.52, \qquad \Lambda(-2.52) = \frac{1}{1 + e^{2.52}} = 0.075
 </span></p>
+<p><strong>Black applicant</strong>, same <span class="math inline">P/I</span>:</p>
+<p><span class="math display">
+z = -4.13 + 5.37(0.3) + 1.27(1) = -1.25, \qquad \Lambda(-1.25) = \frac{1}{1 + e^{1.25}} = 0.224
+</span></p>
+<p>The difference is <strong>14.9 percentage points</strong> at <span class="math inline">P/I = 0.3</span>. Unlike in the LPM, this gap <strong>depends on the P/I ratio</strong>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>nd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">pirat =</span> <span class="fl">0.3</span>, <span class="at">black =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(logit_h, nd, <span class="at">type =</span> <span class="st">"response"</span>), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(logit_h, <span class="fu">data.frame</span>(<span class="at">pirat =</span> <span class="fl">0.3</span>, <span class="at">black =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)), <span class="at">type =</span> <span class="st">"response"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>#&gt;      1      2 
-#&gt; 0.0749 0.2241</code></pre>
+<pre><code>#&gt;          1          2 
+#&gt; 0.07485143 0.22414592</code></pre>
 </div>
 </div>
-<div class="columns">
-<div class="column" style="width:50%;">
-<ul>
-<li>White applicant with <span class="math inline">P/I = 0.3</span>: <span class="math inline">\;\Lambda(-4.13 + 5.37(0.3)) = 0.075</span>, i.e.&nbsp;<strong>7.5%</strong></li>
-<li>Black applicant, same ratio: <span class="math inline">\;\Lambda(-4.13 + 5.37(0.3) + 1.27) = 0.224</span>, i.e.&nbsp;<strong>22.4%</strong></li>
-</ul>
-</div><div class="column" style="width:50%;">
-<p>The estimated difference is <strong>14.9 percentage points</strong> at this P/I ratio. Note that, unlike in the LPM, the gap <strong>depends on the P/I ratio</strong>.</p>
-</div></div>
+</section>
+<section id="probit-the-same-question-different-scale" class="slide level2 smaller">
+<h2>Probit: the same question, different scale</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a>probit_h <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"probit"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{P(deny = 1\mid \mathbf{x})} &amp;= \Phi\left( - \underset{\small (0.137)}{2.26} + \underset{\small (0.380)}{2.74}\,(P/I) + \underset{\small (0.0834)}{0.708}\,black \right) \end{aligned}
+</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">logit</th>
+<th style="text-align: right;">probit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">coefficient on <span class="math inline">P/I</span></td>
+<td style="text-align: right;">5.37</td>
+<td style="text-align: right;">2.74</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">coefficient on <span class="math inline">black</span></td>
+<td style="text-align: right;">1.27</td>
+<td style="text-align: right;">0.71</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">P(deny = 1)</span>, white, <span class="math inline">P/I = 0.3</span></td>
+<td style="text-align: right;">7.5%</td>
+<td style="text-align: right;">7.5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">P(deny = 1)</span>, black, <span class="math inline">P/I = 0.3</span></td>
+<td style="text-align: right;">22.4%</td>
+<td style="text-align: right;">23.3%</td>
+</tr>
+</tbody>
+</table>
+<p>The coefficients differ by a factor of about 1.8–2, because <span class="math inline">\Lambda</span> and <span class="math inline">\Phi</span> have different scales. The <strong>probabilities</strong> are almost the same. Never compare logit and probit coefficients directly.</p>
 </section>
 <section id="interactive-three-models-one-data-set" class="slide level2 smaller">
 <h2>Interactive: three models, one data set</h2>
@@ -550,7 +648,7 @@ f(y_i \mid \mathbf x_i;\boldsymbol\beta) =
 
 </div>
 <aside class="notes">
-<p>Start with the LPM alone and move the P/I slider to a low value to get a negative probability. Then switch on logit and probit: the two curves are nearly indistinguishable. Turn on the black dummy and compare the predicted probabilities for the two groups at P/I = 0.3 (7.5% vs 22.4%).</p>
+<p>Start with the LPM alone and move the P/I slider to a low value to get a negative probability. Then switch on logit and probit: the two curves are nearly indistinguishable and never leave [0, 1].</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -563,66 +661,258 @@ f(y_i \mid \mathbf x_i;\boldsymbol\beta) =
           display:block!important;
       }</style></aside>
 </section>
-<section id="marginal-effects-in-logit-and-probit" class="slide level2 smaller">
-<h2>Marginal effects in logit and probit</h2>
+<section id="how-are-logit-and-probit-estimated" class="slide level2">
+<h2>How are logit and probit estimated?</h2>
+<p>OLS minimizes the sum of squared residuals. Here we use <strong>maximum likelihood (ML)</strong>: choose the curve that makes the outcomes we <strong>actually observed</strong> as likely as possible.</p>
+<p>A small example: four applications, and two candidate curves.</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">P/I</th>
+<th style="text-align: left;">outcome</th>
+<th style="text-align: right;">curve A: <span class="math inline">\hat p</span></th>
+<th style="text-align: right;">prob. of outcome</th>
+<th style="text-align: right;">curve B: <span class="math inline">\hat p</span></th>
+<th style="text-align: right;">prob. of outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">approved</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.982</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.30</td>
+<td style="text-align: left;">approved</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">0.953</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.45</td>
+<td style="text-align: left;">approved</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.182</td>
+<td style="text-align: right;">0.818</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.70</td>
+<td style="text-align: left;"><strong>denied</strong></td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.731</td>
+</tr>
+</tbody>
+</table>
+<p>For a denied application the probability of the outcome is <span class="math inline">\hat p</span>; for an approved one it is <span class="math inline">1 - \hat p</span>.</p>
+</section>
+<section id="which-curve-makes-the-data-more-likely" class="slide level2">
+<h2>Which curve makes the data more likely?</h2>
+<p>The applications are independent, so the probability of the <strong>whole sample</strong> is the product:</p>
 <p><span class="math display">
-\frac{\partial P(y=1\mid \mathbf x)}{\partial x_j} = g(\beta_0 + \beta_1x_1 + \dots + \beta_kx_k)\,\beta_j,
-\qquad g(z) = \frac{dG(z)}{dz}
+\begin{aligned}
+\text{curve A (flat, } \hat p = 0.25\text{):}\quad L_A &amp;= 0.75 \times 0.75 \times 0.75 \times 0.25 = 0.105\\
+\text{curve B (rising):}\quad L_B &amp;= 0.982 \times 0.953 \times 0.818 \times 0.731 = 0.559
+\end{aligned}
+</span></p>
+<div class="fragment">
+<p>Curve B makes the observed outcomes <strong>five times</strong> more likely: it gives high probabilities to what happened.</p>
+<p>In practice we take logs, which turns the product into a sum:</p>
+<p><span class="math display">
+\log L_A = -2.25, \qquad \log L_B = -0.58
+</span></p>
+<p>ML searches over <strong>all</strong> curves for the one with the largest <span class="math inline">\log L</span>.</p>
+</div>
+</section>
+<section id="the-log-likelihood" class="slide level2 smaller">
+<h2>The log-likelihood</h2>
+<p>For one observation, the probability of what we observed is</p>
+<p><span class="math display">
+f(y_i \mid \mathbf x_i;\boldsymbol\beta) =
+\underbrace{[G(\mathbf x_i\boldsymbol\beta)]^{y_i}}_{\text{used when } y_i = 1}
+\cdot
+\underbrace{[1 - G(\mathbf x_i\boldsymbol\beta)]^{1-y_i}}_{\text{used when } y_i = 0}
+</span></p>
+<p>Taking the log of the product over all <span class="math inline">n</span> observations:</p>
+<p><span class="math display">
+\log L(\boldsymbol\beta) = \sum_{i=1}^n \Big\{ y_i \log G(\mathbf x_i\boldsymbol\beta) + (1-y_i)\log\big[1 - G(\mathbf x_i\boldsymbol\beta)\big] \Big\}
 </span></p>
 <ul>
-<li>The effect depends on <strong>where</strong> it is evaluated: the same <span class="math inline">\beta_j</span> gives different effects at different <span class="math inline">\mathbf x</span>.</li>
-<li>Common choices: the effect <strong>at the sample means</strong>, or the <strong>average partial effect</strong> (the average of the individual effects).</li>
-<li>The <strong>sign</strong> of <span class="math inline">\beta_j</span> and the <span class="math inline">z</span> statistic can be read directly; the magnitude cannot.</li>
+<li>The <strong>maximum likelihood estimator</strong> <span class="math inline">\hat{\boldsymbol\beta}</span> maximizes <span class="math inline">\log L</span>. There is no formula: R maximizes it numerically.</li>
+<li>Every term is the log of a probability, so <span class="math inline">\log L &lt; 0</span>, and “bigger” means “less negative”.</li>
 </ul>
-<div class="fragment">
-<p>For <code>mroz</code>, the average partial effect of one more year of education is <strong>0.0395</strong> (logit) and <strong>0.0394</strong> (probit) — almost exactly the LPM coefficient, <strong>0.038</strong>. Near the center of the data the three models agree.</p>
-</div>
 </section>
-<section id="inference-z-statistics-and-the-lr-test" class="slide level2 smaller">
-<h2>Inference: <span class="math inline">z</span> statistics and the LR test</h2>
-<p>Maximum likelihood estimators are consistent and <strong>asymptotically normal</strong>, so inference works exactly as before, with the normal distribution in place of the <span class="math inline">t</span>:</p>
-<p><span class="math display">
-z = \frac{\hat\beta_j - a_j}{\text{se}(\hat\beta_j)} \;\stackrel{a}{\sim}\; N(0,1)
-\qquad
-|z| &gt; 1.96 \Rightarrow \text{reject at 5\%}
-</span></p>
-<p>R prints <code>z value</code> instead of <code>t value</code> for exactly this reason.</p>
-<div class="fragment">
-<p>For <strong><span class="math inline">q</span> restrictions at once</strong> there is no SSR to compare, so we compare <strong>log-likelihoods</strong> instead:</p>
-<p><span class="math display">
-LR = 2\,(\log L_{ur} - \log L_{r}) \;\stackrel{a}{\sim}\; \chi^2_q
-\qquad
-H_0: \text{the } q \text{ restrictions hold}
-</span></p>
-<p>Imposing restrictions can only <strong>lower</strong> the maximum, so <span class="math inline">LR \geq 0</span>. This is the likelihood-based counterpart of the <span class="math inline">F</span> test.</p>
+<section id="interactive-climbing-the-likelihood" class="slide level2 smaller">
+<h2>Interactive: climbing the likelihood</h2>
+<p>Logit of <span class="math inline">deny</span> on the P/I ratio, 2,380 applications. Move <span class="math inline">\beta_1</span> and watch <span class="math inline">\log L</span>.</p>
+<div class="widget" data-widget="ml-explorer">
+
 </div>
+<aside class="notes">
+<p>For each beta1 the widget sets beta0 to its best value, so the lower panel is a single hill. Flat curve (beta1 near 0): log L is low. The top is at beta0-hat = -4.03, beta1-hat = 5.88, log L = -830.1. Too steep: log L falls again.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
-<section id="example-are-children-jointly-significant" class="slide level2 smaller">
-<h2>Example: are children jointly significant?</h2>
+<section id="marginal-effects-in-logit-and-probit" class="slide level2">
+<h2>Marginal effects in logit and probit</h2>
+<p>In the LPM, <span class="math inline">\beta_j</span> is the effect of <span class="math inline">x_j</span> on the probability. Here, by the chain rule:</p>
+<p><span class="math display">
+\frac{\partial P(y=1\mid \mathbf x)}{\partial x_j} = g(\beta_0 + \beta_1x_1 + \dots + \beta_kx_k)\,\beta_j,
+\qquad g(z) = \frac{dG(z)}{dz} &gt; 0
+</span></p>
+<ul>
+<li>The <strong>sign</strong> of <span class="math inline">\beta_j</span> gives the direction of the effect. The <strong>size</strong> depends on <strong>where</strong> we evaluate it.</li>
+<li><span class="math inline">g(z)</span> is largest at <span class="math inline">z = 0</span>, where <span class="math inline">P = 0.5</span>, and goes to 0 in both tails.</li>
+<li>Common summaries: the effect <strong>at the sample means</strong>, or the <strong>average partial effect (APE)</strong>, the average of the individual effects.</li>
+</ul>
+</section>
+<section id="interactive-the-slope-of-the-s-curve" class="slide level2 smaller">
+<h2>Interactive: the slope of the S-curve</h2>
+<div class="widget" data-widget="logit-curve">
+
+</div>
+<aside class="notes">
+<p>Move x along the curve: the green tangent is steepest at p = 0.5 and flat in the tails. Then change beta1: a larger beta1 makes the curve steeper, but the effect still depends on x. This is why beta1 is not a marginal effect.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="logit-for-labor-force-participation" class="slide level2 smaller">
+<h2>Logit for labor force participation</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> inlf <span class="sc">~</span> nwifeinc <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> <span class="fu">I</span>(exper<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> age <span class="sc">+</span> kidslt6 <span class="sc">+</span> kidsge6</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>ur <span class="ot">&lt;-</span> <span class="fu">glm</span>(f, <span class="at">data =</span> mroz, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>))</span>
-<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>r  <span class="ot">&lt;-</span> <span class="fu">update</span>(ur, . <span class="sc">~</span> . <span class="sc">-</span> kidslt6 <span class="sc">-</span> kidsge6)          <span class="co"># H0: both coefficients are 0</span></span>
-<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">logL_ur =</span> <span class="fu">logLik</span>(ur), <span class="at">logL_r =</span> <span class="fu">logLik</span>(r))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a>f  <span class="ot">&lt;-</span> inlf <span class="sc">~</span> nwifeinc <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> <span class="fu">I</span>(exper<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> age <span class="sc">+</span> kidslt6 <span class="sc">+</span> kidsge6</span>
+<span id="cb15-2"><a aria-hidden="true" tabindex="-1"></a>ur <span class="ot">&lt;-</span> <span class="fu">glm</span>(f, <span class="at">data =</span> mroz, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{P(inlf = 1\mid \mathbf{x})} &amp;= \Lambda\left(  \underset{\small (0.860)}{0.425} - \underset{\small (0.00842)}{0.0213}\,nwifeinc + \underset{\small (0.0434)}{0.221}\,educ + \underset{\small (0.0321)}{0.206}\,exper \right. \\ &amp;\quad \left. - \underset{\small (0.00102)}{0.00315}\,exper^2 - \underset{\small (0.0146)}{0.0880}\,age - \underset{\small (0.204)}{1.44}\,kidslt6 + \underset{\small (0.0748)}{0.0601}\,kidsge6 \right) \\ &amp; n = 753,\quad \text{pseudo } R^2 = 0.220,\quad \log L = -401.77 \end{aligned}
+</span></p>
+<ul>
+<li>The signs and significance match the LPM.</li>
+<li>Average partial effect of <span class="math inline">educ</span>: <strong>0.0395</strong> (probit: 0.0394), almost exactly the LPM coefficient <strong>0.038</strong>. Near the center of the data the models agree.</li>
+</ul>
+</section>
+<section id="back-to-the-children-the-effects-now-taper-off" class="slide level2">
+<h2>Back to the children: the effects now taper off</h2>
+<p>Average predicted probability of working when every woman in the sample is given <span class="math inline">0, 1, 2, 3</span> children under six:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">children under six</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>logit</strong></td>
+<td style="text-align: right;">63.4%</td>
+<td style="text-align: right;">36.4%</td>
+<td style="text-align: right;">14.8%</td>
+<td style="text-align: right;">4.5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>LPM</strong></td>
+<td style="text-align: right;">63.1%</td>
+<td style="text-align: right;">36.9%</td>
+<td style="text-align: right;">10.7%</td>
+<td style="text-align: right;"><strong>−15.5%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Logit: the drops are <strong>27.0</strong>, <strong>21.6</strong> and <strong>10.4</strong> points: each extra child matters less, and the probability stays positive.</li>
+<li>LPM: the same <strong>26.2</strong> points every time, and the average probability becomes <strong>negative</strong> at three children.</li>
+<li>From 0 to 1 child, the two models almost agree: that is where the data are.</li>
+</ul>
+</section>
+<section id="inference-the-z-test" class="slide level2">
+<h2>Inference: the <span class="math inline">z</span> test</h2>
+<p>ML estimators are consistent and <strong>asymptotically normal</strong>, so tests work as before, with <span class="math inline">N(0,1)</span> instead of <span class="math inline">t</span>. R prints <code>z value</code>.</p>
+<p>Does race raise the denial probability, holding the P/I ratio fixed? In the logit model:</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \beta_{black} = 0\\
+H_1&amp;: \beta_{black} &gt; 0
+\end{aligned}
+</span></p>
+<ol type="1">
+<li>In large samples, under <span class="math inline">H_0</span>: <span class="math inline">\;z = \hat\beta_{black} / \text{se}(\hat\beta_{black}) \stackrel{a}{\sim} N(0, 1)</span>.</li>
+<li><span class="math inline">z = 1.273 / 0.146 = 8.71</span>.</li>
+<li>One-sided 5% critical value: 1.65. Since <span class="math inline">8.71 &gt; 1.65</span>, <strong>reject <span class="math inline">H_0</span></strong>.</li>
+</ol>
+</section>
+<section id="testing-several-restrictions-the-lr-test" class="slide level2">
+<h2>Testing several restrictions: the LR test</h2>
+<p>For <span class="math inline">q</span> restrictions at once there is no <span class="math inline">SSR</span> to compare, so we compare <strong>log-likelihoods</strong>:</p>
+<p><span class="math display">
+LR = 2\,(\log L_{ur} - \log L_{r}) \;\stackrel{a}{\sim}\; \chi^2_q \quad \text{under } H_0
+</span></p>
+<ul>
+<li><span class="math inline">\log L_{ur}</span>: the unrestricted model. <span class="math inline">\;\log L_r</span>: the model with the <span class="math inline">q</span> restrictions imposed.</li>
+<li>Imposing restrictions can only <strong>lower</strong> the maximum, so <span class="math inline">LR \geq 0</span>.</li>
+<li>A large <span class="math inline">LR</span> means the restrictions make the data much less likely: <strong>reject</strong>.</li>
+<li>This is the likelihood counterpart of the <span class="math inline">F</span> test.</li>
+</ul>
+</section>
+<section id="example-do-the-children-matter" class="slide level2 smaller">
+<h2>Example: do the children matter?</h2>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \beta_{kidslt6} = 0,\ \beta_{kidsge6} = 0\\
+H_1&amp;: \beta_{kidslt6} \neq 0 \;\text{ or }\; \beta_{kidsge6} \neq 0
+\end{aligned}
+</span></p>
+<ul>
+<li>Unrestricted: <span class="math inline">P(inlf = 1 \mid \mathbf x) = \Lambda(\beta_0 + \beta_1 nwifeinc + \dots + \beta_6 kidslt6 + \beta_7 kidsge6)</span>.</li>
+<li>Restricted: the same model without <span class="math inline">kidslt6</span> and <span class="math inline">kidsge6</span>. <span class="math inline">\;q = 2</span>.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">update</span>(ur, . <span class="sc">~</span> . <span class="sc">-</span> kidslt6 <span class="sc">-</span> kidsge6)</span>
+<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">logL_ur =</span> <span class="fu">logLik</span>(ur), <span class="at">logL_r =</span> <span class="fu">logLik</span>(r))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt;   logL_ur    logL_r 
 #&gt; -401.7652 -432.7764</code></pre>
 </div>
 </div>
-<p><span class="math display">
-LR = 2\,[-401.77 - (-432.78)] = 62.02 \;\sim\; \chi^2_2,
-\qquad c_{0.05} = 5.99,\qquad p &lt; 0.0001
-</span></p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">lrtest</span>(r, ur)[<span class="dv">2</span>, <span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>]     <span class="co"># the same test in one line</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;    Chisq Pr(&gt;Chisq)    
-#&gt; 2 62.023  3.404e-14 ***
-#&gt; ---
-#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
-</div>
-</div>
-<p><strong>Reject <span class="math inline">H_0</span>:</strong> the number of children matters. (<code>kidsge6</code> alone is insignificant, <span class="math inline">z = 0.80</span>; <code>kidslt6</code> carries the joint result.)</p>
+<ol type="1">
+<li><span class="math inline">LR = 2\,[-401.77 - (-432.78)] = 62.02</span>.</li>
+<li>Under <span class="math inline">H_0</span>, <span class="math inline">LR \stackrel{a}{\sim} \chi^2_2</span>: the 5% critical value is 5.99.</li>
+<li><span class="math inline">62.02 &gt; 5.99</span>: <strong>reject <span class="math inline">H_0</span></strong>. The number of children matters (<span class="math inline">kidslt6</span> carries the result: <span class="math inline">kidsge6</span> alone has <span class="math inline">z = 0.80</span>).</li>
+</ol>
 </section>
 <section id="goodness-of-fit" class="slide level2 smaller">
 <h2>Goodness of fit</h2>
@@ -649,7 +939,7 @@ LR = 2\,[-401.77 - (-432.78)] = 62.02 \;\sim\; \chi^2_2,
 <p><strong>Read the percentage with care</strong></p>
 </div>
 <div class="callout-content">
-<p>In the HMDA data only <strong>12%</strong> of applications are denied. A model that always predicts “approved” is right 88% of the time, and the logit gets <strong>88.3%</strong> — almost the same. Always compare with the share of the most common outcome.</p>
+<p>In the HMDA data only <strong>12%</strong> of applications are denied. A model that always predicts “approved” is right 88% of the time, and the logit gets <strong>88.3%</strong>, almost the same. Always compare with the share of the most common outcome.</p>
 </div>
 </div>
 </div>
@@ -706,16 +996,17 @@ LR = 2\,[-401.77 - (-432.78)] = 62.02 \;\sim\; \chi^2_2,
 <section id="r-toolkit-for-this-topic" class="slide level2 smaller">
 <h2>R toolkit for this topic</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>lpm <span class="ot">&lt;-</span> <span class="fu">lm</span>(inlf <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> kidslt6, <span class="at">data =</span> mroz)        <span class="co"># LPM</span></span>
-<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">coeftest</span>(lpm, <span class="at">vcov =</span> sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(lpm, <span class="st">"HC1"</span>))    <span class="co"># robust se (needed!)</span></span>
-<span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a aria-hidden="true" tabindex="-1"></a>lg <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>))</span>
-<span id="cb11-5"><a aria-hidden="true" tabindex="-1"></a>pr <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"probit"</span>))</span>
-<span id="cb11-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lg)</span>
-<span id="cb11-7"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(lg, <span class="fu">data.frame</span>(<span class="at">pirat =</span> <span class="fl">0.3</span>, <span class="at">black =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">"response"</span>)   <span class="co"># probability</span></span>
-<span id="cb11-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">dlogis</span>(<span class="fu">predict</span>(lg)) <span class="sc">*</span> <span class="fu">coef</span>(lg)[<span class="st">"pirat"</span>])                        <span class="co"># average partial effect</span></span>
-<span id="cb11-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">actual =</span> hmda<span class="sc">$</span>deny, <span class="at">predicted =</span> <span class="fu">as.numeric</span>(<span class="fu">fitted</span>(lg) <span class="sc">&gt;</span> <span class="fl">0.5</span>))  <span class="co"># classification</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-hidden="true" tabindex="-1"></a>lpm <span class="ot">&lt;-</span> <span class="fu">lm</span>(inlf <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> kidslt6, <span class="at">data =</span> mroz)        <span class="co"># LPM</span></span>
+<span id="cb18-2"><a aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">coeftest</span>(lpm, <span class="at">vcov =</span> sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(lpm, <span class="st">"HC1"</span>))    <span class="co"># robust se (needed!)</span></span>
+<span id="cb18-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a aria-hidden="true" tabindex="-1"></a>lg <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>))</span>
+<span id="cb18-5"><a aria-hidden="true" tabindex="-1"></a>pr <span class="ot">&lt;-</span> <span class="fu">glm</span>(deny <span class="sc">~</span> pirat <span class="sc">+</span> black, <span class="at">data =</span> hmda, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"probit"</span>))</span>
+<span id="cb18-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lg)</span>
+<span id="cb18-7"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(lg, <span class="fu">data.frame</span>(<span class="at">pirat =</span> <span class="fl">0.3</span>, <span class="at">black =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">"response"</span>)   <span class="co"># probability</span></span>
+<span id="cb18-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">dlogis</span>(<span class="fu">predict</span>(lg)) <span class="sc">*</span> <span class="fu">coef</span>(lg)[<span class="st">"pirat"</span>])                        <span class="co"># average partial effect</span></span>
+<span id="cb18-10"><a aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">lrtest</span>(restricted, unrestricted)                             <span class="co"># LR test</span></span>
+<span id="cb18-11"><a aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">actual =</span> hmda<span class="sc">$</span>deny, <span class="at">predicted =</span> <span class="fu">as.numeric</span>(<span class="fu">fitted</span>(lg) <span class="sc">&gt;</span> <span class="fl">0.5</span>))  <span class="co"># classification</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="key-takeaways" class="slide level2">
@@ -724,11 +1015,11 @@ LR = 2\,[-401.77 - (-432.78)] = 62.02 \;\sim\; \chi^2_2,
 <div class="column" style="width:60%;">
 <ol type="1">
 <li>With a binary <span class="math inline">y</span>, <span class="math inline">\;E(y\mid \mathbf x) = P(y = 1\mid \mathbf x)</span>.</li>
-<li>In the <strong>LPM</strong>, <span class="math inline">\beta_j</span> is the change in the <strong>probability</strong> in <strong>percentage points</strong>.</li>
-<li>Problems: predictions outside <span class="math inline">[0,1]</span>, constant marginal effects, and <strong>necessary heteroskedasticity</strong> → use robust standard errors.</li>
-<li><strong>Logit</strong> and <strong>probit</strong> keep the probability in <span class="math inline">(0,1)</span> with an S-shaped <span class="math inline">G(\cdot)</span>, estimated by maximum likelihood.</li>
-<li>Their coefficients are <strong>not</strong> marginal effects: compute <span class="math inline">g(\mathbf x\beta)\beta_j</span> or predicted probabilities.</li>
+<li>In the <strong>LPM</strong>, <span class="math inline">\beta_j</span> is the change in the <strong>probability</strong>, in <strong>percentage points</strong>.</li>
+<li>LPM problems: predictions outside <span class="math inline">[0,1]</span>, constant effects, <strong>heteroskedasticity</strong> → robust standard errors.</li>
 <li>Near the center of the data the LPM is often a good approximation.</li>
+<li><strong>Logit</strong> and <strong>probit</strong> keep the probability in <span class="math inline">(0,1)</span> and are estimated by maximum likelihood.</li>
+<li>Their coefficients are <strong>not</strong> marginal effects: compute probabilities or <span class="math inline">g(\mathbf x\boldsymbol\beta)\beta_j</span>.</li>
 </ol>
 </div><div class="column" style="width:40%;">
 <div class="card">

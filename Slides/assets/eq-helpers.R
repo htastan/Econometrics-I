@@ -64,7 +64,8 @@ eq_glm <- function(m, lhs, digits = 3, stats = TRUE, breaks = integer(0)) {
     if (names(cf)[j] != "(Intercept)") term <- paste0(term, "\\,", tex_name(names(cf)[j]))
     sign <- if (b < 0) "-" else if (j == 1) "" else "+"
     out <- c(out, paste(sign, term))
-    if ((j - 1) %in% breaks) out <- c(out, "\\\\ &\\quad")
+    # \left( ... \right) cannot span a line break: close and reopen with invisible delimiters
+    if ((j - 1) %in% breaks) out <- c(out, "\\right. \\\\ &\\quad \\left.")
   }
   res <- sprintf("\\widehat{%s} &= %s\\left( %s \\right)", lhs, G, paste(out, collapse = " "))
   if (stats) {
