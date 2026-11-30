@@ -218,7 +218,7 @@
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Qualitative Information in Regression</h1>
-  <p class="subtitle">Topic 9 · Dummy variables, multiple categories and interactions</p>
+  <p class="subtitle">Topic 9 · Dummy variables, multiple categories, interactions and the Chow test</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -243,14 +243,14 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 <li>describe qualitative information with <strong>dummy variables</strong></li>
 <li>interpret a dummy coefficient as a <strong>difference in intercepts</strong></li>
 <li>avoid the <strong>dummy variable trap</strong> and choose a <strong>base group</strong></li>
-<li>handle <strong>multiple categories</strong> and <strong>interactions between dummies</strong></li>
-<li>allow for <strong>different slopes</strong> across groups and test for them</li>
+<li>handle <strong>multiple categories</strong>, <strong>ordinal</strong> information and <strong>interactions</strong></li>
+<li>allow for <strong>different slopes</strong> and test whether two groups differ (<strong>Chow test</strong>)</li>
 </ul>
 </div>
 </div><div class="column" style="width:45%;">
 <div class="card">
 <p><span class="ct">Reading</span></p>
-<p><span class="tag weektag">Fall 2026 · Week 9</span></p>
+<p><span class="tag weektag">Fall 2026 · Week 10</span></p>
 <p><span class="tag">Wooldridge ch.&nbsp;7.1–7.4</span> <span class="tag">Heiss ch.&nbsp;7</span></p>
 </div>
 <div class="card">
@@ -281,143 +281,215 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 <h1>Describing qualitative information</h1>
 <p>Dummy variables: the base group, the dummy variable trap, and dummies with a log dependent variable.</p>
 </section>
-<section id="dummy-binary-variables" class="slide level2 smaller">
-<h2>Dummy (binary) variables</h2>
+<section id="qualitative-information" class="slide level2">
+<h2>Qualitative information</h2>
+<p>So far all regressors were <strong>quantitative</strong>: wages, years of education, number of rooms, GPA.</p>
 <p>Many important factors are <strong>qualitative</strong>: gender, marital status, region, industry, whether a country has a certain law, …</p>
+<p>We describe them with <strong>dummy variables</strong> (also called binary or indicator variables), which take only the values 0 and 1:</p>
 <p><span class="math display">
-female_i = \begin{cases} 1 &amp; \text{if person } i \text{ is female} \\ 0 &amp; \text{otherwise} \end{cases}
+female_i = \begin{cases} 1 &amp; \text{if person } i \text{ is female} \\ 0 &amp; \text{if person } i \text{ is male} \end{cases}
 </span></p>
+<p>It does not matter which category gets the 1, but we must <strong>know</strong> the coding to interpret the results.</p>
+</section>
+<section id="what-the-data-look-like" class="slide level2">
+<h2>What the data look like</h2>
 <div class="columns">
-<div class="column" style="width:52%;">
-<ul>
-<li>It does not matter which category gets the 1, but we must <strong>know</strong> the coding to interpret the results.</li>
-<li>The category coded <strong>0</strong> is the <strong>base</strong> (reference, benchmark) group.</li>
-<li>Names: dummy, binary or indicator variable.</li>
-</ul>
-</div><div class="column" style="width:48%;">
+<div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(wage1[, <span class="fu">c</span>(<span class="st">"wage"</span>, <span class="st">"educ"</span>, <span class="st">"female"</span>, <span class="st">"married"</span>)], <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(wage1[, <span class="fu">c</span>(<span class="st">"wage"</span>, <span class="st">"educ"</span>,</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>               <span class="st">"female"</span>, <span class="st">"married"</span>)], <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt;   wage educ female married
 #&gt; 1 3.10   11      1       0
 #&gt; 2 3.24   12      1       1
 #&gt; 3 3.00   11      0       0
 #&gt; 4 6.00    8      0       1
-#&gt; 5 5.30   12      0       1</code></pre>
+#&gt; 5 5.30   12      0       1
+#&gt; 6 8.75   16      0       1</code></pre>
 </div>
 </div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><span class="math inline">wage</span> and <span class="math inline">educ</span> are <strong>quantitative</strong>.</li>
+<li><span class="math inline">female</span> and <span class="math inline">married</span> are <strong>dummies</strong>: only 0 or 1.</li>
+<li>The mean of a dummy is the <strong>share</strong> of ones: <code>mean(wage1$female)</code> <span class="math inline">= 0.48</span>, so 48% of the sample are women.</li>
+</ul>
 </div></div>
 </section>
-<section id="a-single-dummy-variable" class="slide level2 smaller">
+<section id="a-single-dummy-variable" class="slide level2">
 <h2>A single dummy variable</h2>
 <p><span class="math display">
 wage = \beta_0 + \delta_0\, female + \beta_1\, educ + u
 </span></p>
-<p>Take conditional expectations for each group (with <span class="math inline">E(u\mid \cdot) = 0</span>):</p>
+<ul>
+<li><span class="math inline">female = 1</span> for women and <span class="math inline">0</span> for men. The group with <span class="math inline">female = 0</span> (<strong>men</strong>) is the <strong>base group</strong>: the group we compare against.</li>
+<li><span class="math inline">\delta_0</span> is the difference in hourly wage between women and men <strong>with the same education</strong> (and the same <span class="math inline">u</span>).</li>
+<li>Is there discrimination against women? If <span class="math inline">\delta_0 &lt; 0</span>, women earn less than men <strong>with the same education</strong>, on average.</li>
+</ul>
+</section>
+<section id="two-groups-two-intercepts" class="slide level2">
+<h2>Two groups, two intercepts</h2>
+<p>Under MLR.4, <span class="math inline">E(u \mid female, educ) = 0</span>. Write the expected wage for each group:</p>
 <p><span class="math display">
 \begin{aligned}
-E(wage \mid female = 1, educ) &amp;= (\beta_0 + \delta_0) + \beta_1 educ\\
-E(wage \mid female = 0, educ) &amp;= \beta_0 + \beta_1 educ
+\text{women } (female = 1):\quad E(wage \mid female = 1, educ) &amp;= (\beta_0 + \delta_0) + \beta_1\, educ\\
+\text{men } (female = 0):\quad E(wage \mid female = 0, educ) &amp;= \beta_0 + \beta_1\, educ
 \end{aligned}
 </span></p>
 <div class="fragment">
+<p>Subtract the second line from the first:</p>
 <p><span class="math display">
 \boxed{\;\delta_0 = E(wage\mid female=1, educ) - E(wage\mid female=0, educ)\;}
 </span></p>
-<p><strong><span class="math inline">\delta_0</span> is the difference in intercepts</strong>: the wage gap between women and men <strong>at the same level of education</strong>. The slope <span class="math inline">\beta_1</span> is the same for both groups, so the two lines are <strong>parallel</strong>.</p>
+<ul>
+<li>The intercept is <span class="math inline">\beta_0</span> for men and <span class="math inline">\beta_0 + \delta_0</span> for women: <strong><span class="math inline">\delta_0</span> is the difference in intercepts</strong>.</li>
+<li>The slope <span class="math inline">\beta_1</span> is the same, so the two lines are <strong>parallel</strong> and <span class="math inline">\delta_0</span> is the vertical distance between them.</li>
+</ul>
 </div>
 </section>
-<section id="interactive-what-the-dummy-does" class="slide level2 smaller">
-<h2>Interactive: what the dummy does</h2>
-<div class="widget" data-widget="dummy-lines">
+<section id="example-wage-gender-and-education" class="slide level2">
+<h2>Example: wage, gender and education</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> educ, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{wage} &amp;=  \underset{\small (0.673)}{0.623} - \underset{\small (0.279)}{2.27}\,female + \underset{\small (0.0504)}{0.506}\,educ \\ &amp; n = 526,\quad R^2 = 0.259 \end{aligned}
+</span></p>
+<p>Plug in <span class="math inline">female = 0</span> and <span class="math inline">female = 1</span>:</p>
+<p><span class="math display">
+\begin{aligned}
+\text{men:}\quad \widehat{wage} &amp;= 0.62 + 0.506\, educ\\
+\text{women:}\quad \widehat{wage} &amp;= (0.62 - 2.27) + 0.506\, educ = -1.65 + 0.506\, educ
+\end{aligned}
+</span></p>
+<p><strong>A woman earns, on average, $2.27 less per hour than a man with the same education.</strong></p>
+</section>
+<section id="seeing-the-two-parallel-lines" class="slide level2">
+<h2>Seeing the two parallel lines</h2>
+
+<img data-src="09-qualitative-variables_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>Intercepts (at <span class="math inline">educ = 0</span>): <span class="math inline">\hat\beta_0 = 0.62</span> for men, <span class="math inline">\hat\beta_0 + \hat\delta_0 = 0.62 - 2.27 = -1.65</span> for women. The gap is <span class="math inline">-2.27</span> at <strong>every</strong> <span class="math inline">educ</span>: parallel lines. A negative wage has no economic meaning; the intercept only positions the line.</p>
+</section>
+<section id="which-group-is-the-base" class="slide level2">
+<h2>Which group is the base?</h2>
+<p>We could just as well use a <span class="math inline">male</span> dummy, with <strong>women</strong> as the base group:</p>
+<p><span class="math display">
+\begin{aligned}
+\text{men as base:}\quad wage &amp;= \beta_0 + \delta_0\, female + \beta_1\, educ + u\\
+\text{women as base:}\quad wage &amp;= \alpha_0 + \gamma_0\, male + \beta_1\, educ + u
+\end{aligned}
+</span></p>
+<ul>
+<li>Intercept for women: <span class="math inline">\alpha_0 = \beta_0 + \delta_0</span>. Intercept for men: <span class="math inline">\alpha_0 + \gamma_0 = \beta_0</span>. So <span class="math inline">\gamma_0 = -\delta_0</span>.</li>
+<li>With the data: <span class="math inline">\widehat{wage} = -1.65 + 2.27\, male + 0.506\, educ</span>. The <strong>same two lines</strong>, described from the other group’s point of view.</li>
+<li>Only the <strong>interpretation</strong> changes: always state the base group.</li>
+</ul>
+</section>
+<section id="the-dummy-variable-trap" class="slide level2">
+<h2>The dummy variable trap</h2>
+<p>Why not include <strong>both</strong> <span class="math inline">female</span> and <span class="math inline">male</span>?</p>
+<ul>
+<li>Every worker is either female or male, so <span class="math inline">female + male = 1</span> for every observation.</li>
+<li>The intercept is also a column of ones: <span class="math inline">\;\text{intercept} = female + male</span>.</li>
+<li>One regressor is an exact linear function of the others: <strong>perfect collinearity</strong>. MLR.3 fails and OLS cannot be computed.</li>
+</ul>
+<div class="fragment">
+<p><strong>Rule:</strong> with <span class="math inline">g</span> categories, include <span class="math inline">g - 1</span> dummies plus an intercept. The omitted category is the base group.</p>
+<div class="tiny muted">
+<p>Alternative: drop the intercept and include both dummies. Then each coefficient is a group intercept, not a difference. We avoid this: the usual <span class="math inline">R^2</span> is not meaningful without an intercept, and testing for a gap is less direct.</p>
+</div>
+</div>
+</section>
+<section id="interactive-the-dummy-variable-trap" class="slide level2 smaller">
+<h2>Interactive: the dummy variable trap</h2>
+<p>Switch the intercept and the two dummies on and off. Which combinations can OLS estimate?</p>
+<div class="widget" data-widget="dummy-trap">
 
 </div>
-<aside class="notes">
-<p>Start with “one line for everybody”: the model cannot express any gap. Add the female dummy: two parallel lines, gap about -2.27 dollars at every education level. Add the interaction: the lines are almost parallel anyway, the difference in slopes is tiny and insignificant. Switch to log(wage) to read the gap in percent.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="adding-quantitative-variables" class="slide level2 smaller">
+<section id="adding-quantitative-variables" class="slide level2">
 <h2>Adding quantitative variables</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>w1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> tenure, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>w1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> tenure, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><span class="math display">
 \begin{aligned} \widehat{wage} &amp;= - \underset{\small (0.725)}{1.57} - \underset{\small (0.265)}{1.81}\,female + \underset{\small (0.0493)}{0.572}\,educ + \underset{\small (0.0116)}{0.0254}\,exper \\ &amp; + \underset{\small (0.0212)}{0.141}\,tenure \\ &amp; n = 526,\quad R^2 = 0.364 \end{aligned}
 </span></p>
 <ul>
-<li><strong>On average, women earn $1.81 less per hour than men with the same education, experience and tenure.</strong> The raw gap was $2.51, so part of it was due to differences in those characteristics.</li>
-<li>Testing for discrimination: <span class="math inline">H_0: \delta_0 = 0</span> vs.&nbsp;<span class="math inline">H_1: \delta_0 &lt; 0</span>, <span class="math inline">\;t = -1.81/0.265 = -6.83</span>: reject.</li>
+<li><strong>Women earn, on average, $1.81 less per hour than men with the same education, experience and tenure.</strong></li>
+<li>The raw gap was $2.51, $2.27 holding education fixed, and $1.81 holding all three fixed: part of the raw gap reflects differences in these characteristics.</li>
 <li>The intercept <span class="math inline">-1.57</span> is the predicted wage of a man with zero education, experience and tenure: not meaningful.</li>
 </ul>
 </section>
-<section id="the-dummy-variable-trap" class="slide level2 smaller">
-<h2>The dummy variable trap</h2>
-<p>If we include <strong>both</strong> <code>female</code> and <code>male</code> <strong>and</strong> an intercept, then <span class="math inline">\;intercept = female + male\;</span> exactly: <strong>perfect collinearity</strong> (MLR.3 fails).</p>
-<div class="widget" data-widget="dummy-trap">
-
-</div>
+<section id="testing-for-discrimination" class="slide level2">
+<h2>Testing for discrimination</h2>
+<p>In the model <span class="math inline">wage = \beta_0 + \delta_0\, female + \beta_1\, educ + \beta_2\, exper + \beta_3\, tenure + u</span>:</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_0 = 0 \quad \text{(no gap between comparable men and women)}\\
+H_1&amp;: \delta_0 &lt; 0 \quad \text{(women earn less than comparable men)}
+\end{aligned}
+</span></p>
+<ol type="1">
+<li>Under <span class="math inline">H_0</span> and MLR.1–MLR.6, <span class="math inline">t = \hat\delta_0 / \text{se}(\hat\delta_0) \sim t_{521}</span>, since <span class="math inline">n - k - 1 = 526 - 4 - 1 = 521</span>.</li>
+<li><span class="math inline">t = -1.81 / 0.265 = -6.83</span>.</li>
+<li>One-sided 5% critical value: <span class="math inline">-1.65</span>. Since <span class="math inline">-6.83 &lt; -1.65</span>, <strong>reject <span class="math inline">H_0</span></strong>.</li>
+</ol>
 <div class="tiny muted">
-<p>Rule: with <span class="math inline">g</span> categories, include <span class="math inline">g - 1</span> dummies plus the intercept.</p>
+<p>Rejecting <span class="math inline">H_0</span> shows a gap among workers with the same education, experience and tenure. It may still reflect factors we do not control for, such as occupation or hours.</p>
 </div>
 </section>
-<section id="dummies-without-any-other-regressor" class="slide level2 smaller">
+<section id="dummies-without-any-other-regressor" class="slide level2">
 <h2>Dummies without any other regressor</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">lm</span>(wage <span class="sc">~</span> female, <span class="at">data =</span> wage1)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;              Estimate Std. Error   t value      Pr(&gt;|t|)
-#&gt; (Intercept)  7.099489  0.2100082 33.805777 8.971839e-134
-#&gt; female      -2.511830  0.3034092 -8.278688  1.041764e-15</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(wage1<span class="sc">$</span>wage, wage1<span class="sc">$</span>female, mean)     <span class="co"># group means</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>w0 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female, <span class="at">data =</span> wage1)</span>
+<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(wage1<span class="sc">$</span>wage, wage1<span class="sc">$</span>female, mean)     <span class="co"># group means: men (0), women (1)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt;        0        1 
 #&gt; 7.099489 4.587659</code></pre>
 </div>
 </div>
+<p><span class="math display">
+\begin{aligned} \widehat{wage} &amp;=  \underset{\small (0.210)}{7.10} - \underset{\small (0.303)}{2.51}\,female \\ &amp; n = 526,\quad R^2 = 0.116 \end{aligned}
+</span></p>
 <ul>
-<li>The intercept is the <strong>mean wage of men</strong> (7.10) and <span class="math inline">\hat\delta_0</span> is the <strong>difference in group means</strong> (<span class="math inline">4.59 - 7.10 = -2.51</span>).</li>
-<li>The <span class="math inline">t</span> test on the dummy is exactly the <strong>comparison-of-means test</strong> (assuming equal variances).</li>
+<li>The intercept is the <strong>mean wage of men</strong> (7.10). <span class="math inline">\hat\delta_0</span> is the <strong>difference in group means</strong>: <span class="math inline">4.59 - 7.10 = -2.51</span>.</li>
+<li>The <span class="math inline">t</span> test on the dummy, <span class="math inline">t = -2.51/0.303 = -8.28</span>, is the <strong>comparison-of-means test</strong> (assuming equal variances in the two groups).</li>
 <li>This gap ignores education, experience and tenure, so it is <strong>not</strong> a <em>ceteris paribus</em> effect.</li>
 </ul>
 </section>
 <section id="a-logarithmic-dependent-variable" class="slide level2 smaller">
 <h2>A logarithmic dependent variable</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a>w2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span>
-<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(w2))[<span class="st">"female"</span>, ], <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) 
-#&gt;    -0.2965     0.0358    -8.2812     0.0000</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>w2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-<p>With <span class="math inline">\log(wage)</span>, the coefficient is a <strong>proportionate</strong> difference: women earn about <span class="math inline">100(0.297) = 29.7\%</span> less than comparable men.</p>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.0989)}{0.417} - \underset{\small (0.0358)}{0.297}\,female + \underset{\small (0.00676)}{0.0802}\,educ + \underset{\small (0.00498)}{0.0294}\,exper \\ &amp; - \underset{\small (0.000107)}{0.000583}\,exper^2 + \underset{\small (0.00685)}{0.0317}\,tenure - \underset{\small (0.000235)}{0.000585}\,tenure^2 \\ &amp; n = 526,\quad R^2 = 0.441 \end{aligned}
+</span></p>
+<p>With <span class="math inline">\log(wage)</span>, the coefficient on a dummy is a <strong>proportionate</strong> difference: women earn about <span class="math inline">100(0.297) = 29.7\%</span> less than men with the same education, experience and tenure.</p>
+</section>
+<section id="the-exact-percentage-difference" class="slide level2">
+<h2>The exact percentage difference</h2>
+<p>Holding the other regressors fixed, <span class="math inline">\;\log(\widehat{wage}_F) - \log(\widehat{wage}_M) = \hat\delta_0</span>, so</p>
+<p><span class="math display">
+\frac{\widehat{wage}_F - \widehat{wage}_M}{\widehat{wage}_M} = \exp(\hat\delta_0) - 1
+</span></p>
+<p>For a small <span class="math inline">\hat\delta_0</span>, <span class="math inline">100\,\hat\delta_0</span> is a good approximation. For a large one, use the exact formula.</p>
 <div class="numq" data-id="w9-exact" data-answer="-25.7" data-tol="0.3">
-<p><strong>For such a large coefficient, use the exact formula <span class="math inline">100[\exp(\hat\delta_0) - 1]</span>. What is the exact percentage difference?</strong></p>
+<p><strong>With <span class="math inline">\hat\delta_0 = -0.297</span>, what is the exact percentage difference <span class="math inline">100[\exp(\hat\delta_0) - 1]</span>?</strong></p>
 <div class="explain">
-<p><span class="math inline">100[\exp(-0.2965) - 1] = -25.7\%</span>. Women earn about <strong>25.7%</strong> less than comparable men, not 29.7%.</p>
+<p><span class="math inline">100[\exp(-0.297) - 1] = -25.7\%</span>. Women earn about <strong>25.7%</strong> less than comparable men, not 29.7%.</p>
 </div>
 </div>
 </section></section>
 <section>
 <section id="several-dummies" class="title-slide slide level1 section-slide center">
 <h1>Several dummies</h1>
-<p>Combining two dummies, letting them interact, and reading the model as four groups.</p>
+<p>Two dummies, their interaction, the same model as four groups, and ordinal information.</p>
 </section>
-<section id="two-dummies-gender-and-marital-status" class="slide level2 smaller">
+<section id="two-dummies-gender-and-marital-status" class="slide level2">
 <h2>Two dummies: gender and marital status</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>w3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> married, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a>w3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> married, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><span class="math display">
 \begin{aligned} \widehat{wage} &amp;=  \underset{\small (0.296)}{6.18} - \underset{\small (0.303)}{2.29}\,female + \underset{\small (0.310)}{1.34}\,married \\ &amp; n = 526,\quad R^2 = 0.146 \end{aligned}
@@ -428,66 +500,119 @@ E(wage \mid female = 0, educ) &amp;= \beta_0 + \beta_1 educ
 <li>This specification forces the <strong>marriage premium to be the same</strong> for men and women. Is that plausible?</li>
 </ul>
 </section>
-<section id="letting-the-effects-interact" class="slide level2 smaller">
+<section id="letting-the-effects-interact" class="slide level2">
 <h2>Letting the effects interact</h2>
+<p>Add the <strong>product</strong> of the two dummies, <span class="math inline">female \times married</span>: it equals 1 only for married women.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>w4 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">*</span> married, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a>w4 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">*</span> married, <span class="at">data =</span> wage1)   <span class="co"># female + married + female:married</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><span class="math display">
-\begin{aligned} \widehat{wage} &amp;=  \underset{\small (0.361)}{5.17} - \underset{\small (0.474)}{0.556}\,female + \underset{\small (0.436)}{2.82}\,married \\ &amp; - \underset{\small (0.608)}{2.86}\,female:married \\ &amp; n = 526,\quad R^2 = 0.181 \end{aligned}
+\begin{aligned} \widehat{wage} &amp;=  \underset{\small (0.361)}{5.17} - \underset{\small (0.474)}{0.556}\,female + \underset{\small (0.436)}{2.82}\,married \\ &amp; - \underset{\small (0.608)}{2.86}\,(female \times married) \\ &amp; n = 526,\quad R^2 = 0.181 \end{aligned}
 </span></p>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p>Group intercepts (= predicted mean wages):</p>
+<p>The interaction coefficient (<span class="math inline">-2.86</span>, <span class="math inline">t = -4.7</span>) says that the marriage premium <strong>differs by gender</strong>.</p>
+</section>
+<section id="reading-the-interaction-model" class="slide level2">
+<h2>Reading the interaction model</h2>
+<p>In <span class="math inline">\;wage = \beta_0 + \delta_1\, female + \delta_2\, married + \delta_3\, (female \times married) + u</span>, plug in the four combinations:</p>
 <table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;"></th>
-<th style="text-align: right;">single</th>
-<th style="text-align: right;">married</th>
+<th style="text-align: left;">group</th>
+<th style="text-align: center;"><span class="math inline">female</span></th>
+<th style="text-align: center;"><span class="math inline">married</span></th>
+<th style="text-align: left;">intercept</th>
+<th style="text-align: right;">estimate</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>men</strong></td>
+<td style="text-align: left;">single men (base)</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;"><span class="math inline">\beta_0</span></td>
 <td style="text-align: right;">5.17</td>
-<td style="text-align: right;">7.98</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>women</strong></td>
+<td style="text-align: left;">married men</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><span class="math inline">\beta_0 + \delta_2</span></td>
+<td style="text-align: right;">7.98</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">single women</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;"><span class="math inline">\beta_0 + \delta_1</span></td>
 <td style="text-align: right;">4.61</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">married women</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><span class="math inline">\beta_0 + \delta_1 + \delta_2 + \delta_3</span></td>
 <td style="text-align: right;">4.57</td>
 </tr>
 </tbody>
 </table>
-</div><div class="column" style="width:50%;">
 <ul>
 <li>Married <strong>men</strong> earn $2.82 more than single men.</li>
-<li>For <strong>women</strong> the marriage premium is <span class="math inline">2.815 - 2.861 = -0.05</span>: essentially zero.</li>
-<li>The interaction coefficient (<span class="math inline">-2.86</span>, <span class="math inline">t = -4.7</span>) says the premium differs sharply by gender.</li>
+<li>For <strong>women</strong> the marriage premium is <span class="math inline">\hat\delta_2 + \hat\delta_3 = 2.815 - 2.861 = -0.05</span>: essentially zero.</li>
+<li>With no other regressors, these are the four <strong>group means</strong>.</li>
 </ul>
-</div></div>
+</section>
+<section id="adding-controls-the-marriage-premium" class="slide level2 smaller">
+<h2>Adding controls: the marriage premium</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>wm <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">+</span> married <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.0989)}{0.418} - \underset{\small (0.0361)}{0.290}\,female + \underset{\small (0.0408)}{0.0529}\,married + \underset{\small (0.00680)}{0.0792}\,educ + \underset{\small (0.00533)}{0.0270}\,exper \\ &amp; - \underset{\small (0.000112)}{0.000540}\,exper^2 + \underset{\small (0.00685)}{0.0313}\,tenure - \underset{\small (0.000235)}{0.000574}\,tenure^2 \\ &amp; n = 526,\quad R^2 = 0.443 \end{aligned}
+</span></p>
+<ul>
+<li>Holding gender, education, experience and tenure fixed, married workers earn about 5.3% more, but <span class="math inline">t = 0.053/0.041 = 1.30</span>: <strong>not significant</strong>.</li>
+<li>But this model again assumes the <strong>same</strong> marriage premium for men and women.</li>
+</ul>
+</section>
+<section id="adding-controls-the-interaction" class="slide level2 smaller">
+<h2>Adding controls: the interaction</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>wi <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> married <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.100)}{0.321} - \underset{\small (0.0557)}{0.110}\,female + \underset{\small (0.0554)}{0.213}\,married + \underset{\small (0.00669)}{0.0789}\,educ \\ &amp; + \underset{\small (0.00524)}{0.0268}\,exper - \underset{\small (0.000110)}{0.000535}\,exper^2 + \underset{\small (0.00676)}{0.0291}\,tenure \\ &amp; - \underset{\small (0.000231)}{0.000533}\,tenure^2 - \underset{\small (0.0718)}{0.301}\,(female \times married) \\ &amp; n = 526,\quad R^2 = 0.461 \end{aligned}
+</span></p>
+<p>Does the marriage premium differ by gender? Test the coefficient on <span class="math inline">female \times married</span>:</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_3 = 0\\
+H_1&amp;: \delta_3 \neq 0
+\end{aligned}
+\qquad t = -0.301/0.072 = -4.19 \;\Rightarrow\; \text{reject } H_0 \text{ at the 1\% level}
+</span></p>
+<p>Married men earn about 21.3% more than single men. For women the premium is <span class="math inline">0.213 - 0.301 = -0.088</span>.</p>
 </section>
 <section id="the-same-model-as-four-groups" class="slide level2 smaller">
 <h2>The same model as four groups</h2>
-<p>Define four mutually exclusive dummies and <strong>omit one</strong>:</p>
+<p>Define one dummy per group as a <strong>product</strong> of <span class="math inline">female</span> and <span class="math inline">married</span>, and <strong>omit one</strong> (single men):</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a>wage1 <span class="ot">&lt;-</span> <span class="fu">transform</span>(wage1,</span>
 <span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">marrmale =</span> (<span class="dv">1</span> <span class="sc">-</span> female) <span class="sc">*</span> married, <span class="at">marrfem =</span> female <span class="sc">*</span> married,</span>
 <span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">singfem  =</span> female <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> married))</span>
 <span id="cb12-4"><a aria-hidden="true" tabindex="-1"></a>w5 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> marrmale <span class="sc">+</span> marrfem <span class="sc">+</span> singfem <span class="sc">+</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span></span>
-<span id="cb12-5"><a aria-hidden="true" tabindex="-1"></a>           tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span>
-<span id="cb12-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(w5)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt; (Intercept)    marrmale     marrfem     singfem 
-#&gt;      0.3214      0.2127     -0.1983     -0.1104</code></pre>
+<span id="cb12-5"><a aria-hidden="true" tabindex="-1"></a>           tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-<p>With <strong>single men</strong> as the base group and all controls included:</p>
-<ul>
-<li>married men earn about <strong>21%</strong> more than single men,</li>
-<li>married women about <strong>19.8% less</strong>, single women about <strong>11% less</strong>.</li>
-</ul>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.100)}{0.321} + \underset{\small (0.0554)}{0.213}\,marrmale - \underset{\small (0.0578)}{0.198}\,marrfem - \underset{\small (0.0557)}{0.110}\,singfem \\ &amp; + \underset{\small (0.00669)}{0.0789}\,educ + \underset{\small (0.00524)}{0.0268}\,exper - \underset{\small (0.000110)}{0.000535}\,exper^2 \\ &amp; + \underset{\small (0.00676)}{0.0291}\,tenure - \underset{\small (0.000231)}{0.000533}\,tenure^2 \\ &amp; n = 526,\quad R^2 = 0.461 \end{aligned}
+</span></p>
+<p>The <strong>same model</strong> as the interaction form: same fitted values, same <span class="math inline">R^2 = 0.461</span>. For example, married women vs.&nbsp;single men: <span class="math inline">-0.198 = -0.110 + 0.213 - 0.301</span>.</p>
 </section>
 <section id="interactive-the-base-group-is-only-a-reference" class="slide level2 smaller">
 <h2>Interactive: the base group is only a reference</h2>
@@ -519,110 +644,227 @@ E(wage \mid female = 0, educ) &amp;= \beta_0 + \beta_1 educ
 <p>Choosing the base group is a <strong>normalization</strong>. The estimated differences between any two groups, the fitted values and <span class="math inline">R^2</span> are unchanged; only which difference each coefficient reports changes.</p>
 </div>
 </div>
+</section>
+<section id="ordinal-information-law-school-rankings" class="slide level2">
+<h2>Ordinal information: law school rankings</h2>
+<p>Data on 156 US law schools in 1985 (<code>lawsch85</code>): median starting salary of graduates and the school’s <strong>rank</strong> (1 = best, 175 = worst).</p>
+<ul>
+<li>Putting <span class="math inline">rank</span> in the model as a number says that moving from rank 1 to rank 2 is worth the <strong>same</strong> as moving from 100 to 101. Hardly plausible.</li>
+<li>Instead, define <strong>dummies for groups of ranks</strong>:</li>
+</ul>
+<p><span class="math display">
+top10,\quad r11\_25,\quad r26\_40,\quad r41\_60,\quad r61\_100
+</span></p>
+<ul>
+<li>The base group is <strong>schools ranked below 100</strong>. Each coefficient is the salary difference with respect to that group: the effects can be different for each step.</li>
+</ul>
+</section>
+<section id="from-rank-to-rank-dummies" class="slide level2 smaller">
+<h2>From rank to rank dummies</h2>
+<p>Each school falls into exactly <strong>one</strong> rank group. Look at the schools on either side of each cutoff:</p>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  rank salary top10 r11_25 r26_40 r41_60 r61_100
+#&gt;     1  67815     1      0      0      0       0
+#&gt;    10  67500     1      0      0      0       0
+#&gt;    11  56200     0      1      0      0       0
+#&gt;    25  49000     0      1      0      0       0
+#&gt;    26  52000     0      0      1      0       0
+#&gt;    40  39500     0      0      1      0       0
+#&gt;    41  41500     0      0      0      1       0
+#&gt;    60  39800     0      0      0      1       0
+#&gt;    61  38750     0      0      0      0       1
+#&gt;   100  36000     0      0      0      0       1
+#&gt;   101  35500     0      0      0      0       0
+#&gt;   174  25000     0      0      0      0       0</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<ul>
+<li>Rank 10 is in <span class="math inline">top10</span>, rank 11 in <span class="math inline">r11\_25</span>: the dummy that equals 1 <strong>switches</strong> at each cutoff.</li>
+<li>In every row <strong>at most one</strong> dummy is 1.</li>
+<li>Ranks 101–175: <strong>all five dummies are 0</strong>. This is the <strong>base group</strong>.</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">ranks</th>
+<th style="text-align: right;">schools</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1–10</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">11–25</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">26–40</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">41–60</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">61–100</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">101–175 (base)</td>
+<td style="text-align: right;">62</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section id="law-schools-the-estimates" class="slide level2 smaller">
+<h2>Law schools: the estimates</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a>law <span class="ot">&lt;-</span> <span class="fu">transform</span>(lawsch85, <span class="at">r61_100 =</span> <span class="fu">as.integer</span>(rank <span class="sc">&gt;</span> <span class="dv">60</span> <span class="sc">&amp;</span> rank <span class="sc">&lt;=</span> <span class="dv">100</span>))</span>
+<span id="cb14-2"><a aria-hidden="true" tabindex="-1"></a>l1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lsalary <span class="sc">~</span> top10 <span class="sc">+</span> r11_25 <span class="sc">+</span> r26_40 <span class="sc">+</span> r41_60 <span class="sc">+</span> r61_100 <span class="sc">+</span></span>
+<span id="cb14-3"><a aria-hidden="true" tabindex="-1"></a>           LSAT <span class="sc">+</span> GPA <span class="sc">+</span> llibvol <span class="sc">+</span> lcost, <span class="at">data =</span> law)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(salary)} &amp;=  \underset{\small (0.411)}{9.17} + \underset{\small (0.0535)}{0.700}\,top10 + \underset{\small (0.0394)}{0.594}\,r11\_25 + \underset{\small (0.0341)}{0.375}\,r26\_40 \\ &amp; + \underset{\small (0.0280)}{0.263}\,r41\_60 + \underset{\small (0.0210)}{0.132}\,r61\_100 + \underset{\small (0.00306)}{0.00569}\,LSAT \\ &amp; + \underset{\small (0.0742)}{0.0137}\,GPA + \underset{\small (0.0260)}{0.0364}\,\log(libvol) + \underset{\small (0.0251)}{0.000841}\,\log(cost) \\ &amp; n = 136,\quad R^2 = 0.911 \end{aligned}
+</span></p>
+<p>Exact differences with respect to schools ranked below 100, holding LSAT, GPA, library size and cost fixed:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">top 10</th>
+<th style="text-align: right;">11–25</th>
+<th style="text-align: right;">26–40</th>
+<th style="text-align: right;">41–60</th>
+<th style="text-align: right;">61–100</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">100[\exp(\hat\delta) - 1]</span></td>
+<td style="text-align: right;">101.3%</td>
+<td style="text-align: right;">81.0%</td>
+<td style="text-align: right;">45.5%</td>
+<td style="text-align: right;">30.1%</td>
+<td style="text-align: right;">14.1%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="is-a-linear-effect-of-rank-enough" class="slide level2">
+<h2>Is a linear effect of rank enough?</h2>
+<p>Add <span class="math inline">rank</span> to the model with the five dummies. If the effect of rank were linear, the dummies would add nothing:</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_{top10} = \delta_{11\text{–}25} = \delta_{26\text{–}40} = \delta_{41\text{–}60} = \delta_{61\text{–}100} = 0\\
+H_1&amp;: \text{at least one } \delta \neq 0
+\end{aligned}
+</span></p>
+<ul>
+<li>Restricted model: <span class="math inline">rank</span> and the controls. Unrestricted: <span class="math inline">rank</span>, the five dummies and the controls. <span class="math inline">q = 5</span>.</li>
+<li><span class="math inline">F(5, 125) = 25.2</span>, p-value <span class="math inline">&lt; 0.0001</span>: <strong>reject <span class="math inline">H_0</span></strong>.</li>
+<li>The salary premium is much larger at the top of the ranking: a single <span class="math inline">rank</span> variable cannot capture this.</li>
+</ul>
 </section></section>
 <section>
 <section id="different-slopes" class="title-slide slide level1 section-slide center">
 <h1>Different slopes</h1>
-<p>Interacting a dummy with a quantitative variable, and testing whether the groups differ at all.</p>
+<p>Interacting a dummy with a quantitative variable, and testing whether two groups differ.</p>
 </section>
-<section id="interacting-a-dummy-with-a-quantitative-variable" class="slide level2 smaller">
+<section id="interacting-a-dummy-with-a-quantitative-variable" class="slide level2">
 <h2>Interacting a dummy with a quantitative variable</h2>
+<p>Let <strong>both</strong> the intercept and the slope depend on gender:</p>
 <p><span class="math display">
 \begin{aligned}
-\log(wage) &amp;= (\beta_0 + \delta_0\, female) + (\beta_1 + \delta_1\, female)\,educ + u\\
-&amp;= \beta_0 + \delta_0\, female + \beta_1\, educ + \delta_1\,(female \cdot educ) + u
+\log(wage) &amp;= (\beta_0 + \delta_0\, female) + (\beta_1 + \delta_1\, female)\, educ + u\\
+&amp;= \beta_0 + \delta_0\, female + \beta_1\, educ + \delta_1\, (female \times educ) + u
 \end{aligned}
 </span></p>
-<div class="columns">
-<div class="column" style="width:50%;">
-<ul>
-<li><span class="math inline">\delta_0</span>: difference in <strong>intercepts</strong></li>
-<li><span class="math inline">\delta_1</span>: difference in <strong>slopes</strong>, i.e.&nbsp;in the return to education</li>
-<li><span class="math inline">H_0: \delta_1 = 0</span>: the return to education is the same for men and women</li>
-<li><span class="math inline">H_0: \delta_0 = \delta_1 = 0</span>: wages are identical for men and women at every education level (<span class="math inline">F</span> test)</li>
-</ul>
-</div><div class="column" style="width:50%;">
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a>w6 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span></span>
-<span id="cb14-2"><a aria-hidden="true" tabindex="-1"></a>           tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span>
-<span id="cb14-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(w6))[<span class="fu">c</span>(<span class="st">"female"</span>, <span class="st">"female:educ"</span>), ], <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;             Estimate Std. Error t value Pr(&gt;|t|)
-#&gt; female       -0.2268     0.1675 -1.3536   0.1764
-#&gt; female:educ  -0.0056     0.0131 -0.4260   0.6703</code></pre>
-</div>
-</div>
-</div></div>
-<p>The return to education is 8.2% for men and <span class="math inline">8.2 - 0.56 = 7.6\%</span> for women. The difference is small and <strong>insignificant</strong> (<span class="math inline">t = -0.43</span>).</p>
+<p>The new regressor <span class="math inline">female \times educ</span> is <span class="math inline">0</span> for men and equals <span class="math inline">educ</span> for women.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">intercept</th>
+<th style="text-align: left;">slope (return to <span class="math inline">educ</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">men (<span class="math inline">female = 0</span>)</td>
+<td style="text-align: left;"><span class="math inline">\beta_0</span></td>
+<td style="text-align: left;"><span class="math inline">\beta_1</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">women (<span class="math inline">female = 1</span>)</td>
+<td style="text-align: left;"><span class="math inline">\beta_0 + \delta_0</span></td>
+<td style="text-align: left;"><span class="math inline">\beta_1 + \delta_1</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\delta_0</span>: difference in <strong>intercepts</strong>. <span class="math inline">\;\delta_1</span>: difference in <strong>slopes</strong>, i.e.&nbsp;in the return to education.</p>
 </section>
-<section id="why-is-the-female-coefficient-insignificant-here" class="slide level2 smaller">
+<section id="two-possible-pictures" class="slide level2">
+<h2>Two possible pictures</h2>
+
+<img data-src="09-qualitative-variables_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1650"><ul>
+<li><strong>(a)</strong> Women earn less at every education level, and the gap <strong>widens</strong> with education.</li>
+<li><strong>(b)</strong> The gap <strong>narrows</strong> with education, and the lines eventually cross.</li>
+</ul>
+</section>
+<section id="example-the-return-to-education-by-gender" class="slide level2 smaller">
+<h2>Example: the return to education by gender</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a>w6 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.119)}{0.389} - \underset{\small (0.168)}{0.227}\,female + \underset{\small (0.00847)}{0.0824}\,educ + \underset{\small (0.00498)}{0.0293}\,exper \\ &amp; - \underset{\small (0.000108)}{0.000580}\,exper^2 + \underset{\small (0.00686)}{0.0319}\,tenure - \underset{\small (0.000235)}{0.000590}\,tenure^2 \\ &amp; - \underset{\small (0.0131)}{0.00556}\,(female \times educ) \\ &amp; n = 526,\quad R^2 = 0.441 \end{aligned}
+</span></p>
+<p>Return to education: <strong>8.2%</strong> for men, $8.24 - 0.56 = $ <strong>7.7%</strong> for women. Is the difference significant?</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_1 = 0\\
+H_1&amp;: \delta_1 \neq 0
+\end{aligned}
+\qquad t = -0.0056/0.0131 = -0.43 \;\Rightarrow\; \text{fail to reject } H_0
+</span></p>
+<p>The difference in the return to education is small and insignificant.</p>
+</section>
+<section id="why-is-the-female-coefficient-insignificant-here" class="slide level2">
 <h2>Why is the female coefficient insignificant here?</h2>
-<p>In this model <span class="math inline">\hat\delta_0 = -0.227</span> with <span class="math inline">t = -1.35</span>, while the simple dummy model gave <span class="math inline">-0.297</span> with <span class="math inline">t = -8.3</span>. What happened?</p>
+<p>In this model <span class="math inline">\hat\delta_0 = -0.227</span> with <span class="math inline">t = -1.35</span>, while the model without the interaction gave <span class="math inline">-0.297</span> with <span class="math inline">t = -8.3</span>. What happened?</p>
 <div class="fragment">
-<p><span class="math inline">\hat\delta_0</span> is now the gap at <span class="math inline">educ = 0</span>, and <strong>nobody has zero education</strong>. Also, <span class="math inline">female</span> and <span class="math inline">female\cdot educ</span> are highly correlated, so both coefficients are imprecise.</p>
-<p><strong>Fix: center education at its mean</strong> (<span class="math inline">\overline{educ} = 12.56</span>) before interacting:</p>
+<ul>
+<li><span class="math inline">\hat\delta_0</span> is now the gap at <span class="math inline">educ = 0</span>, and only <strong>2 of 526</strong> workers have zero education.</li>
+<li><span class="math inline">female</span> and <span class="math inline">female \times educ</span> are highly correlated, so both coefficients are imprecise.</li>
+</ul>
+</div>
+</section>
+<section id="centering-education-before-interacting" class="slide level2 smaller">
+<h2>Centering education before interacting</h2>
+<p><strong>Fix:</strong> interact <span class="math inline">female</span> with <span class="math inline">educ - \overline{educ}</span>, where <span class="math inline">\overline{educ} = 12.56</span>:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a>wage1<span class="sc">$</span>educdev <span class="ot">&lt;-</span> wage1<span class="sc">$</span>educ <span class="sc">-</span> <span class="fu">mean</span>(wage1<span class="sc">$</span>educ)</span>
-<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a>w7 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educdev <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span>
-<span id="cb16-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(w7))[<span class="st">"female"</span>, ], <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) 
-#&gt;    -0.2967     0.0358    -8.2792     0.0000</code></pre>
-</div>
-</div>
-<p>Now the coefficient is the gender gap <strong>at the average education level</strong>: <span class="math inline">-0.297</span> with <span class="math inline">t = -8.3</span>, exactly as in the model without the interaction.</p>
-</div>
-</section>
-<section id="is-there-any-difference-between-men-and-women" class="slide level2 smaller">
-<h2>Is there <em>any</em> difference between men and women?</h2>
-<p>Neither <span class="math inline">\hat\delta_0</span> nor <span class="math inline">\hat\delta_1</span> is significant on its own, but that is a statement about <strong>each</strong> coefficient. The question “are wages the same for men and women at every education level?” is a <strong>joint</strong> hypothesis:</p>
-<p><span class="math display">
-H_0:\ \delta_0 = 0 \;\text{ and }\; \delta_1 = 0
-\qquad\text{vs.}\qquad
-H_1:\ \delta_0 \neq 0 \;\text{ or }\; \delta_1 \neq 0
-</span></p>
-<p>The restricted model simply drops <code>female</code> and <code>female:educ</code>, so this is an <span class="math inline">F</span> test with <span class="math inline">q = 2</span>:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">linearHypothesis</span>(w6, <span class="fu">c</span>(<span class="st">"female = 0"</span>, <span class="st">"female:educ = 0"</span>))[<span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"Df"</span>, <span class="st">"F"</span>, <span class="st">"Pr(&gt;F)"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;   Df      F    Pr(&gt;F)    
-#&gt; 2  2 34.325 1.002e-14 ***
-#&gt; ---
-#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
-</div>
-</div>
-<p><span class="math inline">F(2, 518) = 34.3</span>, p-value <span class="math inline">&lt; 0.0001</span>: <strong>reject <span class="math inline">H_0</span></strong>. Individually insignificant, <strong>jointly highly significant</strong> — exactly the collinearity story from Topic 6.</p>
-</section>
-<section id="the-chow-test-do-all-coefficients-differ" class="slide level2 smaller">
-<h2>The Chow test: do <em>all</em> coefficients differ?</h2>
-<p>Interact the dummy with <strong>every</strong> regressor, and the unrestricted model is the same as running <strong>separate regressions</strong> for men and women:</p>
-<p><span class="math display">
-H_0: \text{all } k+1 \text{ coefficients are the same for both groups}
-\qquad q = k + 1
-</span></p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a aria-hidden="true" tabindex="-1"></a>ur <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> (educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq), <span class="at">data =</span> wage1)</span>
-<span id="cb20-2"><a aria-hidden="true" tabindex="-1"></a>r  <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span>
-<span id="cb20-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(r, ur)[<span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"Df"</span>, <span class="st">"F"</span>, <span class="st">"Pr(&gt;F)"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;   Df      F    Pr(&gt;F)    
-#&gt; 2  6 14.997 7.654e-16 ***
-#&gt; ---
-#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
-</div>
+<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a>w7 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educdev <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><span class="math display">
-F = \frac{(93.911 - 79.920)/6}{79.920/514} = 15.0,\qquad p &lt; 0.0001
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.0440)}{1.42} - \underset{\small (0.0358)}{0.297}\,female + \underset{\small (0.00847)}{0.0824}\,(educ - 12.56) + \underset{\small (0.00498)}{0.0293}\,exper \\ &amp; - \underset{\small (0.000108)}{0.000580}\,exper^2 + \underset{\small (0.00686)}{0.0319}\,tenure - \underset{\small (0.000235)}{0.000590}\,tenure^2 \\ &amp; - \underset{\small (0.0131)}{0.00556}\,(female \times (educ - 12.56)) \\ &amp; n = 526,\quad R^2 = 0.441 \end{aligned}
 </span></p>
-<p><strong>Reject:</strong> the wage equation is not the same for the two groups. The Chow test says <em>that</em> they differ, not <em>which</em> coefficient differs.</p>
+<p>Now <span class="math inline">\hat\delta_0 = -0.297</span> (<span class="math inline">t = -8.3</span>) is the gap <strong>at the average education</strong>: almost the same as in the model without the interaction.</p>
 </section>
-<section id="interactive-the-same-two-lines-three-ways" class="slide level2 smaller">
-<h2>Interactive: the same two lines, three ways</h2>
+<section id="interactive-where-do-we-measure-the-gap" class="slide level2 smaller">
+<h2>Interactive: where do we measure the gap?</h2>
 <div class="widget" data-widget="dummy-lines">
 
 </div>
 <aside class="notes">
-<p>Switch to log(wage) and compare the “+ female dummy” and “+ female x educ” models. The picture barely changes: that is what an insignificant interaction looks like.</p>
+<p>At educ = 0 the gap equals delta0-hat = -0.227, the insignificant coefficient. At educ = 12 or 13 it is about -0.297, the coefficient in the centered model. With parallel lines the gap is the same everywhere. The lines are nearly parallel anyway: the interaction is small and insignificant.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -635,21 +877,136 @@ F = \frac{(93.911 - 79.920)/6}{79.920/514} = 15.0,\qquad p &lt; 0.0001
           display:block!important;
       }</style></aside>
 </section>
+<section id="is-there-any-difference-between-men-and-women" class="slide level2">
+<h2>Is there <em>any</em> difference between men and women?</h2>
+<p>Neither <span class="math inline">\hat\delta_0</span> nor <span class="math inline">\hat\delta_1</span> is significant on its own. But “same wages at every education level?” is a <strong>joint</strong> hypothesis:</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_0 = 0,\ \delta_1 = 0\\
+H_1&amp;: \delta_0 \neq 0 \;\text{ or }\; \delta_1 \neq 0
+\end{aligned}
+</span></p>
+<p>Unrestricted: <span class="math inline">SSR_{ur} = 82.922</span>, <span class="math inline">n - k - 1 = 518</span>. Restricted (drop both): <span class="math inline">SSR_r = 93.911</span>, <span class="math inline">q = 2</span>.</p>
+<p><span class="math display">
+F = \frac{(93.911 - 82.922)/2}{82.922/518} = 34.3, \qquad p &lt; 0.0001
+</span></p>
+<p><strong>Reject <span class="math inline">H_0</span>.</strong> Individually insignificant, <strong>jointly highly significant</strong>: the collinearity story again.</p>
+</section></section>
+<section>
+<section id="the-chow-test" class="title-slide slide level1 section-slide center">
+<h1>The Chow test</h1>
+<p>Is the whole regression the same for two groups? An <span class="math inline">F</span> test, built up from a simple case.</p>
+</section>
+<section id="a-simple-case-one-line-or-two" class="slide level2">
+<h2>A simple case: one line or two?</h2>
+<p>Run <span class="math inline">\log(wage)</span> on <span class="math inline">educ</span> separately for men and women, and once for everybody (<strong>pooled</strong>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-hidden="true" tabindex="-1"></a>p  <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ, <span class="at">data =</span> wage1)                       <span class="co"># pooled</span></span>
+<span id="cb17-2"><a aria-hidden="true" tabindex="-1"></a>m  <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ, <span class="at">data =</span> wage1, <span class="at">subset =</span> female <span class="sc">==</span> <span class="dv">0</span>) <span class="co"># men</span></span>
+<span id="cb17-3"><a aria-hidden="true" tabindex="-1"></a>fe <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ, <span class="at">data =</span> wage1, <span class="at">subset =</span> female <span class="sc">==</span> <span class="dv">1</span>) <span class="co"># women</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned}
+\text{men } (n = 274):\quad &amp;  \widehat{\log(wage)} =  \underset{\small (0.128)}{0.826} + \underset{\small (0.00973)}{0.0772}\,educ  &amp; SSR_1 &amp;= 63.40\\
+\text{women } (n = 252):\quad &amp;  \widehat{\log(wage)} =  \underset{\small (0.129)}{0.466} + \underset{\small (0.0103)}{0.0772}\,educ  &amp; SSR_2 &amp;= 40.40\\
+\text{pooled } (n = 526):\quad &amp;  \widehat{\log(wage)} =  \underset{\small (0.0973)}{0.584} + \underset{\small (0.00757)}{0.0827}\,educ  &amp; SSR_P &amp;= 120.77
+\end{aligned}
+</span></p>
+<p><strong>Question:</strong> are the two lines the same? That is two restrictions: the same intercept <strong>and</strong> the same slope.</p>
+</section>
+<section id="one-regression-with-an-interaction-does-the-same-job" class="slide level2 smaller">
+<h2>One regression with an interaction does the same job</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-hidden="true" tabindex="-1"></a>ui <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\widehat{\log(wage)} = \underset{\small (0.1181)}{0.8260} - \underset{\small (0.1854)}{0.3601}\, female + \underset{\small (0.00899)}{0.07723}\, educ - \underset{\small (0.01450)}{0.00006}\, (female \times educ)
+</span></p>
+<p><span class="math display">
+\begin{aligned}
+\text{men } (female = 0):\quad \widehat{\log(wage)} &amp;= 0.8260 + 0.0772\, educ\\
+\text{women } (female = 1):\quad \widehat{\log(wage)} &amp;= (0.8260 - 0.3601) + (0.07723 - 0.00006)\, educ\\
+&amp;= 0.4659 + 0.0772\, educ
+\end{aligned}
+</span></p>
+<p>Exactly the two <strong>separate</strong> regressions, so <span class="math inline">SSR = SSR_1 + SSR_2 = 103.80</span>. The <strong>pooled</strong> regression is this model with <span class="math inline">\delta_0 = \delta_1 = 0</span>.</p>
+</section>
+<section id="the-chow-test-is-an-f-test" class="slide level2">
+<h2>The Chow test is an <span class="math inline">F</span> test</h2>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_0 = 0,\ \delta_1 = 0 \quad \text{(one line for both groups)}\\
+H_1&amp;: \delta_0 \neq 0 \;\text{ or }\; \delta_1 \neq 0
+\end{aligned}
+</span></p>
+<ul>
+<li>Restricted model = <strong>pooled</strong> regression: <span class="math inline">SSR_r = SSR_P = 120.77</span>.</li>
+<li>Unrestricted model = <strong>separate</strong> regressions: <span class="math inline">SSR_{ur} = SSR_1 + SSR_2 = 103.80</span>, with <span class="math inline">n - 4 = 522</span> degrees of freedom.</li>
+</ul>
+<p><span class="math display">
+F = \frac{(SSR_P - (SSR_1 + SSR_2))/2}{(SSR_1 + SSR_2)/522} = \frac{(120.77 - 103.80)/2}{103.80/522} = 42.7
+</span></p>
+<p>The 5% critical value of <span class="math inline">F_{2,522}</span> is 3.01: <strong>reject <span class="math inline">H_0</span></strong>. Here the slopes are almost identical; the difference is in the intercepts.</p>
+</section>
+<section id="the-general-chow-statistic" class="slide level2">
+<h2>The general Chow statistic</h2>
+<p>With <span class="math inline">k</span> regressors, the unrestricted model lets <strong>all <span class="math inline">k + 1</span> coefficients</strong> differ between the two groups:</p>
+<p><span class="math display">
+F = \frac{SSR_P - (SSR_1 + SSR_2)}{SSR_1 + SSR_2} \cdot \frac{n - 2(k+1)}{k + 1}
+\qquad q = k + 1
+</span></p>
+<p>Our wage equation with <span class="math inline">educ</span>, <span class="math inline">exper</span>, <span class="math inline">exper^2</span>, <span class="math inline">tenure</span>, <span class="math inline">tenure^2</span> (<span class="math inline">k = 5</span>):</p>
+<p><span class="math display">
+SSR_P = 93.911, \quad SSR_1 + SSR_2 = 43.245 + 36.675 = 79.920
+</span></p>
+<p><span class="math display">
+F = \frac{93.911 - 79.920}{79.920} \cdot \frac{526 - 12}{6} = 15.0, \qquad p &lt; 0.0001
+</span></p>
+<p><strong>Reject:</strong> the wage equation is not the same for men and women.</p>
+</section>
+<section id="the-chow-test-in-r-and-a-variant" class="slide level2 smaller">
+<h2>The Chow test in R, and a variant</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a aria-hidden="true" tabindex="-1"></a>r  <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span>
+<span id="cb19-2"><a aria-hidden="true" tabindex="-1"></a>ur <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> (educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq), <span class="at">data =</span> wage1)</span>
+<span id="cb19-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(r, ur)[<span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"Df"</span>, <span class="st">"F"</span>, <span class="st">"Pr(&gt;F)"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;   Df      F    Pr(&gt;F)    
+#&gt; 2  6 14.997 7.654e-16 ***
+#&gt; ---
+#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p><strong>Variant:</strong> often we accept that the intercepts differ and ask only whether the <strong>slopes</strong> differ. Keep <span class="math inline">female</span> in the restricted model, so <span class="math inline">q = k = 5</span>:</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \text{all five interaction coefficients are } 0\\
+H_1&amp;: \text{at least one is not } 0
+\end{aligned}
+\qquad F(5, 514) = 3.90,\; p = 0.002
+</span></p>
+<ul>
+<li>The Chow test says <em>that</em> the groups differ, not <em>which</em> coefficient differs.</li>
+<li>It assumes the <strong>same error variance</strong> in both groups (MLR.5). Topic 11 shows what to do when this fails.</li>
+</ul>
+</section>
 <section id="r-toolkit-for-this-topic" class="slide level2 smaller">
 <h2>R toolkit for this topic</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> educ, <span class="at">data =</span> wage1)          <span class="co"># dummy = difference in intercepts</span></span>
-<span id="cb22-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">*</span> married, <span class="at">data =</span> wage1)       <span class="co"># both dummies + their interaction</span></span>
-<span id="cb22-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ, <span class="at">data =</span> wage1)         <span class="co"># different intercepts and slopes</span></span>
-<span id="cb22-4"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-5"><a aria-hidden="true" tabindex="-1"></a><span class="co"># factors: R creates the dummies and picks a base group for you</span></span>
-<span id="cb22-6"><a aria-hidden="true" tabindex="-1"></a>wage1<span class="sc">$</span>group <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(wage1<span class="sc">$</span>female <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"female"</span>, <span class="st">"male"</span>))</span>
-<span id="cb22-7"><a aria-hidden="true" tabindex="-1"></a>wage1<span class="sc">$</span>group <span class="ot">&lt;-</span> <span class="fu">relevel</span>(wage1<span class="sc">$</span>group, <span class="at">ref =</span> <span class="st">"male"</span>)     <span class="co"># choose the base group</span></span>
-<span id="cb22-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(wage <span class="sc">~</span> group <span class="sc">+</span> educ, <span class="at">data =</span> wage1)</span>
-<span id="cb22-9"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-10"><a aria-hidden="true" tabindex="-1"></a><span class="co"># joint test: are men and women identical in intercept and slope?</span></span>
-<span id="cb22-11"><a aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">linearHypothesis</span>(<span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ, <span class="at">data =</span> wage1),</span>
-<span id="cb22-12"><a aria-hidden="true" tabindex="-1"></a>                      <span class="fu">c</span>(<span class="st">"female = 0"</span>, <span class="st">"female:educ = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> educ, <span class="at">data =</span> wage1)          <span class="co"># dummy = difference in intercepts</span></span>
+<span id="cb21-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">*</span> married, <span class="at">data =</span> wage1)       <span class="co"># both dummies + their product</span></span>
+<span id="cb21-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ, <span class="at">data =</span> wage1)         <span class="co"># different intercepts and slopes</span></span>
+<span id="cb21-4"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a aria-hidden="true" tabindex="-1"></a><span class="co"># factors: R creates the dummies and picks a base group for you</span></span>
+<span id="cb21-6"><a aria-hidden="true" tabindex="-1"></a>wage1<span class="sc">$</span>group <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(wage1<span class="sc">$</span>female <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"female"</span>, <span class="st">"male"</span>))</span>
+<span id="cb21-7"><a aria-hidden="true" tabindex="-1"></a>wage1<span class="sc">$</span>group <span class="ot">&lt;-</span> <span class="fu">relevel</span>(wage1<span class="sc">$</span>group, <span class="at">ref =</span> <span class="st">"male"</span>)     <span class="co"># choose the base group</span></span>
+<span id="cb21-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(wage <span class="sc">~</span> group <span class="sc">+</span> educ, <span class="at">data =</span> wage1)</span>
+<span id="cb21-9"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a aria-hidden="true" tabindex="-1"></a><span class="co"># joint test: are men and women identical in intercept and slope?</span></span>
+<span id="cb21-11"><a aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">linearHypothesis</span>(<span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ, <span class="at">data =</span> wage1),</span>
+<span id="cb21-12"><a aria-hidden="true" tabindex="-1"></a>                      <span class="fu">c</span>(<span class="st">"female = 0"</span>, <span class="st">"female:educ = 0"</span>))</span>
+<span id="cb21-13"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Chow test: pooled (restricted) vs. fully interacted (unrestricted)</span></span>
+<span id="cb21-14"><a aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(<span class="fu">lm</span>(lwage <span class="sc">~</span> educ, <span class="at">data =</span> wage1), <span class="fu">lm</span>(lwage <span class="sc">~</span> female <span class="sc">*</span> educ, <span class="at">data =</span> wage1))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="key-takeaways" class="slide level2">
@@ -657,12 +1014,12 @@ F = \frac{(93.911 - 79.920)/6}{79.920/514} = 15.0,\qquad p &lt; 0.0001
 <div class="columns">
 <div class="column" style="width:60%;">
 <ol type="1">
-<li>A <strong>dummy</strong> turns qualitative information into a number: its coefficient is a <strong>difference in intercepts</strong>.</li>
-<li>With <span class="math inline">g</span> categories use <span class="math inline">g-1</span> dummies plus an intercept, otherwise you fall into the <strong>dummy variable trap</strong>.</li>
-<li>The <strong>base group</strong> is a normalization: coefficients change with it, fitted values and <span class="math inline">R^2</span> do not.</li>
-<li><strong>Interacting two dummies</strong> lets each group have its own intercept (e.g.&nbsp;the marriage premium differs by gender).</li>
-<li><strong>Interacting a dummy with a quantitative variable</strong> gives different <strong>slopes</strong>; center the variable to make the dummy coefficient interpretable.</li>
-<li>With <span class="math inline">\log(y)</span>, use <span class="math inline">100[\exp(\hat\delta_0)-1]</span> for large gaps.</li>
+<li>A <strong>dummy</strong> coefficient is a <strong>difference in intercepts</strong> from the base group.</li>
+<li><span class="math inline">g</span> categories: <span class="math inline">g-1</span> dummies plus an intercept (<strong>dummy variable trap</strong>).</li>
+<li>The <strong>base group</strong> is a normalization: fitted values and <span class="math inline">R^2</span> do not change.</li>
+<li><strong>Products of dummies</strong>: each group gets its own intercept. <strong>Ordinal</strong> dummies: each step its own effect.</li>
+<li><strong>Dummy × quantitative variable</strong>: different <strong>slopes</strong>. Center to interpret the dummy.</li>
+<li><strong>Chow test</strong>: <span class="math inline">F</span> test of pooled vs.&nbsp;separate regressions.</li>
 </ol>
 </div><div class="column" style="width:40%;">
 <div class="card">

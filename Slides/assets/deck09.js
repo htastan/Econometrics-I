@@ -5,42 +5,45 @@
   const BLUE = 'rgba(31,95,168,.55)', ORANGE = 'rgba(217,98,43,.6)';
 
   /* ------------------------------------------------------------------
-     One dummy: same line, shifted intercept, or different slopes too
+     Parallel lines vs. different slopes: where is the gender gap measured?
+     log(wage) on female (× educ), educ, exper, exper², tenure, tenure²
      ------------------------------------------------------------------ */
   UI.widget('dummy-lines', host => {
     const S = UI.scaffold(host);
-    let model = 'shift', logy = false, x0 = 12;
+    let model = 'slope', x0 = 0;
+    const y = d.wage.map(ln);
+    const base = { educ: d.educ, exper: d.exper, expersq: d.exper.map(v => v * v), tenure: d.tenure, tenursq: d.tenure.map(v => v * v) };
+    const mE = E.mean(d.exper), mT = E.mean(d.tenure), mEduc = E.mean(d.educ);
     const bar = UI.el('div'); S.controls.appendChild(bar);
-    UI.segmented(bar, { label: 'Model', options: [{ value: 'pooled', label: 'one line for everybody' }, { value: 'shift', label: '+ female dummy' }, { value: 'slope', label: '+ female × educ' }], value: model, onChange: v => { model = v; draw(); } });
-    UI.toggle(S.controls, { label: 'use \\(\\log(wage)\\) instead of \\(wage\\)', value: false, onChange: v => { logy = v; draw(); } });
-    UI.slider(S.controls, { label: 'compare at educ =', min: 0, max: 18, step: 1, value: x0, fmt: v => v, onInput: v => { x0 = v; draw(); } });
+    UI.segmented(bar, { label: 'Model', options: [{ value: 'shift', label: 'parallel lines' }, { value: 'slope', label: 'different slopes' }], value: model, onChange: v => { model = v; draw(); } });
+    UI.slider(S.controls, { label: 'measure the gap at educ =', min: 0, max: 18, step: 1, value: x0, fmt: v => v, onInput: v => { x0 = v; draw(); } });
     const out = UI.readout(S.out);
     function draw() {
-      const y = logy ? d.wage.map(ln) : d.wage;
-      const X = { educ: d.educ, exper: d.exper, tenure: d.tenure };
-      if (model !== 'pooled') X.female = d.female;
+      const X = Object.assign({ female: d.female }, base);
       if (model === 'slope') X.femaleEduc = d.female.map((f, i) => f * d.educ[i]);
       const f = E.ols(y, X);
       const b = n => f.coef[f.names.indexOf(n)] || 0;
-      const mE = E.mean(d.exper), mT = E.mean(d.tenure);
-      const line = (fem, e) => b('(Intercept)') + b('educ') * e + b('female') * fem + b('femaleEduc') * fem * e + b('exper') * mE + b('tenure') * mT;
+      const line = (fem, e) => b('(Intercept)') + b('educ') * e + b('female') * fem + b('femaleEduc') * fem * e +
+        b('exper') * mE + b('expersq') * mE * mE + b('tenure') * mT + b('tenursq') * mT * mT;
       S.plotHost.innerHTML = '';
-      const P = new UI.Plot(S.plotHost, { w: 640, h: 330, xlim: [-0.5, 18.6], ylim: logy ? [0, 3.4] : [0, 26], xlab: 'educ', ylab: logy ? 'log(wage)' : 'wage' });
+      const P = new UI.Plot(S.plotHost, { w: 640, h: 330, xlim: [-0.5, 18.6], ylim: [-0.2, 3.4], xlab: 'educ', ylab: 'log(wage)' });
       const g = UI.svg('g'); P.gData.appendChild(g);
       d.educ.forEach((e, i) => g.appendChild(UI.svg('circle', { cx: P.X(e + (d.female[i] ? 0.16 : -0.16)), cy: P.Y(y[i]), r: 2.8, fill: d.female[i] ? ORANGE : BLUE, stroke: 'none' })));
       P.fn(e => line(0, e), { color: C.blue, width: 3.4, from: 0, to: 18.5 });
       P.fn(e => line(1, e), { color: C.orange, width: 3.4, from: 0, to: 18.5 });
       const gap = line(1, x0) - line(0, x0);
-      P.line(x0, line(0, x0), x0, line(1, x0), { color: C.green, width: 3, top: true });
-      const pct = logy ? 100 * (Math.exp(gap) - 1) : null;
-      const eq = model === 'pooled' ? `one intercept for everybody`
-        : model === 'shift' ? `\\(\\hat\\delta_0 = ${E.fmt(b('female'), 4)}\\) (se ${E.fmt(f.se[f.names.indexOf('female')], 4)}, t = ${E.fmt(f.t[f.names.indexOf('female')], 2)})`
-          : `\\(\\hat\\delta_0 = ${E.fmt(b('female'), 3)}\\), \\(\\hat\\delta_1 = ${E.fmt(b('femaleEduc'), 4)}\\) (t = ${E.fmt(f.t[f.names.indexOf('femaleEduc')], 2)})`;
-      out.innerHTML = `<span style="color:${C.blue}">●</span> men &nbsp; <span style="color:${C.orange}">●</span> women &nbsp; <span class="muted small">(exper and tenure held at their means)</span><br><br>${eq}<br><br>` +
-        `<b>Predicted gap at educ = ${x0}:</b> <span class="big">${E.fmt(gap, 3)}</span>` + (logy ? ` log points ≈ <b>${E.fmt(pct, 1)}%</b>` : ` dollars per hour`) + `<br>` +
-        (model === 'pooled' ? `<span class="bad">Without a dummy the model forces the same line on both groups: the gap is 0 by construction.</span>`
-          : model === 'shift' ? `<span class="muted small">Parallel lines: the same gap at every level of education. The intercept for women is \\(\\hat\\beta_0 + \\hat\\delta_0\\).</span>`
-            : `<span class="muted small">Different slopes: the return to education is ${E.fmt(b('educ'), 4)} for men and ${E.fmt(b('educ') + b('femaleEduc'), 4)} for women. The difference is small and insignificant, so the lines are nearly parallel.</span>`);
+      P.line(x0, line(0, x0), x0, line(1, x0), { color: C.green, width: 4, top: true });
+      const d0 = b('female'), d1 = b('femaleEduc');
+      const eq = model === 'shift'
+        ? `gap \\(= \\hat\\delta_0 = ${E.fmt(d0, 3)}\\) at <b>every</b> level of educ`
+        : `gap \\(= \\hat\\delta_0 + \\hat\\delta_1\\, educ = ${E.fmt(d0, 3)} ${d1 < 0 ? '-' : '+'} ${E.fmt(Math.abs(d1), 4)}\\,(${x0})\\)`;
+      const note = model === 'shift'
+        ? `Parallel lines: one gap, measured anywhere.`
+        : x0 === 0 ? `At \\(educ = 0\\) the gap <b>is</b> \\(\\hat\\delta_0\\), the coefficient on female. Only 2 of 526 workers have zero education.`
+          : x0 >= 12 && x0 <= 13 ? `Near the average (\\(\\overline{educ} = ${E.fmt(mEduc, 2)}\\)) the gap is about \\(-0.297\\): the coefficient in the centered model.`
+            : `The returns to education are ${E.fmt(100 * b('educ'), 1)}% (men) and ${E.fmt(100 * (b('educ') + d1), 1)}% (women): the lines are nearly parallel.`;
+      out.innerHTML = `<span style="color:${C.blue}">●</span> men &nbsp; <span style="color:${C.orange}">●</span> women &nbsp; <span class="muted small">(exper and tenure at their means)</span><br><br>${eq}<br><br>` +
+        `<b>Gap at educ = ${x0}:</b> <span class="big">${E.fmt(gap, 3)}</span> ≈ <b>${E.fmt(100 * (Math.exp(gap) - 1), 1)}%</b><br><br><span class="muted small">${note}</span>`;
       UI.renderMath(out);
     }
     draw();

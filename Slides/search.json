@@ -186,7 +186,7 @@
     "href": "09-qualitative-variables.html#todays-roadmap",
     "title": "Qualitative Information in Regression",
     "section": "Today’s roadmap",
-    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\ndescribe qualitative information with dummy variables\ninterpret a dummy coefficient as a difference in intercepts\navoid the dummy variable trap and choose a base group\nhandle multiple categories and interactions between dummies\nallow for different slopes across groups and test for them\n\n\n\n\nReading\nFall 2026 · Week 9\nWooldridge ch. 7.1–7.4 Heiss ch. 7\n\n\nLab\nDummy variables in R. See Lab 10 on the course page.\n\n\nPreviously\nFunctional form, interactions between quantitative variables, and prediction."
+    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\ndescribe qualitative information with dummy variables\ninterpret a dummy coefficient as a difference in intercepts\navoid the dummy variable trap and choose a base group\nhandle multiple categories, ordinal information and interactions\nallow for different slopes and test whether two groups differ (Chow test)\n\n\n\n\nReading\nFall 2026 · Week 10\nWooldridge ch. 7.1–7.4 Heiss ch. 7\n\n\nLab\nDummy variables in R. See Lab 10 on the course page.\n\n\nPreviously\nFunctional form, interactions between quantitative variables, and prediction."
   },
   {
     "objectID": "09-qualitative-variables.html#warm-up-is-this-discrimination",
@@ -207,7 +207,7 @@
     "href": "09-qualitative-variables.html#a-single-dummy-variable",
     "title": "Qualitative Information in Regression",
     "section": "A single dummy variable",
-    "text": "A single dummy variable\n\nwage = \\beta_0 + \\delta_0\\, female + \\beta_1\\, educ + u\n\nTake conditional expectations for each group (with E(u\\mid \\cdot) = 0):\n\n\\begin{aligned}\nE(wage \\mid female = 1, educ) &= (\\beta_0 + \\delta_0) + \\beta_1 educ\\\\\nE(wage \\mid female = 0, educ) &= \\beta_0 + \\beta_1 educ\n\\end{aligned}\n\n\n\n\\boxed{\\;\\delta_0 = E(wage\\mid female=1, educ) - E(wage\\mid female=0, educ)\\;}\n\n\\delta_0 is the difference in intercepts: the wage gap between women and men at the same level of education. The slope \\beta_1 is the same for both groups, so the two lines are parallel."
+    "text": "A single dummy variable\n\nwage = \\beta_0 + \\delta_0\\, female + \\beta_1\\, educ + u\n\n\nfemale = 1 for women and 0 for men. The group with female = 0 (men) is the base group: the group we compare against.\n\\delta_0 is the difference in hourly wage between women and men with the same education (and the same u).\nIs there discrimination against women? If \\delta_0 &lt; 0, women earn less than men with the same education, on average."
   },
   {
     "objectID": "09-qualitative-variables.html#interactive-what-the-dummy-does",
@@ -221,28 +221,28 @@
     "href": "09-qualitative-variables.html#adding-quantitative-variables",
     "title": "Qualitative Information in Regression",
     "section": "Adding quantitative variables",
-    "text": "Adding quantitative variables\n\nw1 &lt;- lm(wage ~ female + educ + exper + tenure, data = wage1)\n\n\n\\begin{aligned} \\widehat{wage} &= - \\underset{\\small (0.725)}{1.57} - \\underset{\\small (0.265)}{1.81}\\,female + \\underset{\\small (0.0493)}{0.572}\\,educ + \\underset{\\small (0.0116)}{0.0254}\\,exper \\\\ & + \\underset{\\small (0.0212)}{0.141}\\,tenure \\\\ & n = 526,\\quad R^2 = 0.364 \\end{aligned}\n\n\nOn average, women earn $1.81 less per hour than men with the same education, experience and tenure. The raw gap was $2.51, so part of it was due to differences in those characteristics.\nTesting for discrimination: H_0: \\delta_0 = 0 vs. H_1: \\delta_0 &lt; 0, \\;t = -1.81/0.265 = -6.83: reject.\nThe intercept -1.57 is the predicted wage of a man with zero education, experience and tenure: not meaningful."
+    "text": "Adding quantitative variables\n\nw1 &lt;- lm(wage ~ female + educ + exper + tenure, data = wage1)\n\n\n\\begin{aligned} \\widehat{wage} &= - \\underset{\\small (0.725)}{1.57} - \\underset{\\small (0.265)}{1.81}\\,female + \\underset{\\small (0.0493)}{0.572}\\,educ + \\underset{\\small (0.0116)}{0.0254}\\,exper \\\\ & + \\underset{\\small (0.0212)}{0.141}\\,tenure \\\\ & n = 526,\\quad R^2 = 0.364 \\end{aligned}\n\n\nWomen earn, on average, $1.81 less per hour than men with the same education, experience and tenure.\nThe raw gap was $2.51, $2.27 holding education fixed, and $1.81 holding all three fixed: part of the raw gap reflects differences in these characteristics.\nThe intercept -1.57 is the predicted wage of a man with zero education, experience and tenure: not meaningful."
   },
   {
     "objectID": "09-qualitative-variables.html#the-dummy-variable-trap",
     "href": "09-qualitative-variables.html#the-dummy-variable-trap",
     "title": "Qualitative Information in Regression",
     "section": "The dummy variable trap",
-    "text": "The dummy variable trap\nIf we include both female and male and an intercept, then \\;intercept = female + male\\; exactly: perfect collinearity (MLR.3 fails).\n\n\n\n\nRule: with g categories, include g - 1 dummies plus the intercept."
+    "text": "The dummy variable trap\nWhy not include both female and male?\n\nEvery worker is either female or male, so female + male = 1 for every observation.\nThe intercept is also a column of ones: \\;\\text{intercept} = female + male.\nOne regressor is an exact linear function of the others: perfect collinearity. MLR.3 fails and OLS cannot be computed.\n\n\nRule: with g categories, include g - 1 dummies plus an intercept. The omitted category is the base group.\n\nAlternative: drop the intercept and include both dummies. Then each coefficient is a group intercept, not a difference. We avoid this: the usual R^2 is not meaningful without an intercept, and testing for a gap is less direct."
   },
   {
     "objectID": "09-qualitative-variables.html#dummies-without-any-other-regressor",
     "href": "09-qualitative-variables.html#dummies-without-any-other-regressor",
     "title": "Qualitative Information in Regression",
     "section": "Dummies without any other regressor",
-    "text": "Dummies without any other regressor\n\ncoef(summary(lm(wage ~ female, data = wage1)))\n\n#&gt;              Estimate Std. Error   t value      Pr(&gt;|t|)\n#&gt; (Intercept)  7.099489  0.2100082 33.805777 8.971839e-134\n#&gt; female      -2.511830  0.3034092 -8.278688  1.041764e-15\n\ntapply(wage1$wage, wage1$female, mean)     # group means\n\n#&gt;        0        1 \n#&gt; 7.099489 4.587659\n\n\n\nThe intercept is the mean wage of men (7.10) and \\hat\\delta_0 is the difference in group means (4.59 - 7.10 = -2.51).\nThe t test on the dummy is exactly the comparison-of-means test (assuming equal variances).\nThis gap ignores education, experience and tenure, so it is not a ceteris paribus effect."
+    "text": "Dummies without any other regressor\n\nw0 &lt;- lm(wage ~ female, data = wage1)\ntapply(wage1$wage, wage1$female, mean)     # group means: men (0), women (1)\n\n#&gt;        0        1 \n#&gt; 7.099489 4.587659\n\n\n\n\\begin{aligned} \\widehat{wage} &=  \\underset{\\small (0.210)}{7.10} - \\underset{\\small (0.303)}{2.51}\\,female \\\\ & n = 526,\\quad R^2 = 0.116 \\end{aligned}\n\n\nThe intercept is the mean wage of men (7.10). \\hat\\delta_0 is the difference in group means: 4.59 - 7.10 = -2.51.\nThe t test on the dummy, t = -2.51/0.303 = -8.28, is the comparison-of-means test (assuming equal variances in the two groups).\nThis gap ignores education, experience and tenure, so it is not a ceteris paribus effect."
   },
   {
     "objectID": "09-qualitative-variables.html#a-logarithmic-dependent-variable",
     "href": "09-qualitative-variables.html#a-logarithmic-dependent-variable",
     "title": "Qualitative Information in Regression",
     "section": "A logarithmic dependent variable",
-    "text": "A logarithmic dependent variable\n\nw2 &lt;- lm(lwage ~ female + educ + exper + expersq + tenure + tenursq, data = wage1)\nround(coef(summary(w2))[\"female\", ], 4)\n\n#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) \n#&gt;    -0.2965     0.0358    -8.2812     0.0000\n\n\nWith \\log(wage), the coefficient is a proportionate difference: women earn about 100(0.297) = 29.7\\% less than comparable men.\n\nFor such a large coefficient, use the exact formula 100[\\exp(\\hat\\delta_0) - 1]. What is the exact percentage difference?\n\n100[\\exp(-0.2965) - 1] = -25.7\\%. Women earn about 25.7% less than comparable men, not 29.7%."
+    "text": "A logarithmic dependent variable\n\nw2 &lt;- lm(lwage ~ female + educ + exper + expersq + tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.0989)}{0.417} - \\underset{\\small (0.0358)}{0.297}\\,female + \\underset{\\small (0.00676)}{0.0802}\\,educ + \\underset{\\small (0.00498)}{0.0294}\\,exper \\\\ & - \\underset{\\small (0.000107)}{0.000583}\\,exper^2 + \\underset{\\small (0.00685)}{0.0317}\\,tenure - \\underset{\\small (0.000235)}{0.000585}\\,tenure^2 \\\\ & n = 526,\\quad R^2 = 0.441 \\end{aligned}\n\nWith \\log(wage), the coefficient on a dummy is a proportionate difference: women earn about 100(0.297) = 29.7\\% less than men with the same education, experience and tenure."
   },
   {
     "objectID": "09-qualitative-variables.html#two-dummies-gender-and-marital-status",
@@ -256,14 +256,14 @@
     "href": "09-qualitative-variables.html#letting-the-effects-interact",
     "title": "Qualitative Information in Regression",
     "section": "Letting the effects interact",
-    "text": "Letting the effects interact\n\nw4 &lt;- lm(wage ~ female * married, data = wage1)\n\n\n\\begin{aligned} \\widehat{wage} &=  \\underset{\\small (0.361)}{5.17} - \\underset{\\small (0.474)}{0.556}\\,female + \\underset{\\small (0.436)}{2.82}\\,married \\\\ & - \\underset{\\small (0.608)}{2.86}\\,female:married \\\\ & n = 526,\\quad R^2 = 0.181 \\end{aligned}\n\n\n\nGroup intercepts (= predicted mean wages):\n\n\n\n\nsingle\nmarried\n\n\n\n\nmen\n5.17\n7.98\n\n\nwomen\n4.61\n4.57\n\n\n\n\n\nMarried men earn $2.82 more than single men.\nFor women the marriage premium is 2.815 - 2.861 = -0.05: essentially zero.\nThe interaction coefficient (-2.86, t = -4.7) says the premium differs sharply by gender."
+    "text": "Letting the effects interact\nAdd the product of the two dummies, female \\times married: it equals 1 only for married women.\n\nw4 &lt;- lm(wage ~ female * married, data = wage1)   # female + married + female:married\n\n\n\\begin{aligned} \\widehat{wage} &=  \\underset{\\small (0.361)}{5.17} - \\underset{\\small (0.474)}{0.556}\\,female + \\underset{\\small (0.436)}{2.82}\\,married \\\\ & - \\underset{\\small (0.608)}{2.86}\\,(female \\times married) \\\\ & n = 526,\\quad R^2 = 0.181 \\end{aligned}\n\nThe interaction coefficient (-2.86, t = -4.7) says that the marriage premium differs by gender."
   },
   {
     "objectID": "09-qualitative-variables.html#the-same-model-as-four-groups",
     "href": "09-qualitative-variables.html#the-same-model-as-four-groups",
     "title": "Qualitative Information in Regression",
     "section": "The same model as four groups",
-    "text": "The same model as four groups\nDefine four mutually exclusive dummies and omit one:\n\nwage1 &lt;- transform(wage1,\n  marrmale = (1 - female) * married, marrfem = female * married,\n  singfem  = female * (1 - married))\nw5 &lt;- lm(lwage ~ marrmale + marrfem + singfem + educ + exper + expersq +\n           tenure + tenursq, data = wage1)\nround(coef(w5)[1:4], 4)\n\n#&gt; (Intercept)    marrmale     marrfem     singfem \n#&gt;      0.3214      0.2127     -0.1983     -0.1104\n\n\nWith single men as the base group and all controls included:\n\nmarried men earn about 21% more than single men,\nmarried women about 19.8% less, single women about 11% less."
+    "text": "The same model as four groups\nDefine one dummy per group as a product of female and married, and omit one (single men):\n\nwage1 &lt;- transform(wage1,\n  marrmale = (1 - female) * married, marrfem = female * married,\n  singfem  = female * (1 - married))\nw5 &lt;- lm(lwage ~ marrmale + marrfem + singfem + educ + exper + expersq +\n           tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.100)}{0.321} + \\underset{\\small (0.0554)}{0.213}\\,marrmale - \\underset{\\small (0.0578)}{0.198}\\,marrfem - \\underset{\\small (0.0557)}{0.110}\\,singfem \\\\ & + \\underset{\\small (0.00669)}{0.0789}\\,educ + \\underset{\\small (0.00524)}{0.0268}\\,exper - \\underset{\\small (0.000110)}{0.000535}\\,exper^2 \\\\ & + \\underset{\\small (0.00676)}{0.0291}\\,tenure - \\underset{\\small (0.000231)}{0.000533}\\,tenure^2 \\\\ & n = 526,\\quad R^2 = 0.461 \\end{aligned}\n\nThe same model as the interaction form: same fitted values, same R^2 = 0.461. For example, married women vs. single men: -0.198 = -0.110 + 0.213 - 0.301."
   },
   {
     "objectID": "09-qualitative-variables.html#interactive-the-base-group-is-only-a-reference",
@@ -284,21 +284,21 @@
     "href": "09-qualitative-variables.html#interacting-a-dummy-with-a-quantitative-variable",
     "title": "Qualitative Information in Regression",
     "section": "Interacting a dummy with a quantitative variable",
-    "text": "Interacting a dummy with a quantitative variable\n\n\\begin{aligned}\n\\log(wage) &= (\\beta_0 + \\delta_0\\, female) + (\\beta_1 + \\delta_1\\, female)\\,educ + u\\\\\n&= \\beta_0 + \\delta_0\\, female + \\beta_1\\, educ + \\delta_1\\,(female \\cdot educ) + u\n\\end{aligned}\n\n\n\n\n\\delta_0: difference in intercepts\n\\delta_1: difference in slopes, i.e. in the return to education\nH_0: \\delta_1 = 0: the return to education is the same for men and women\nH_0: \\delta_0 = \\delta_1 = 0: wages are identical for men and women at every education level (F test)\n\n\n\nw6 &lt;- lm(lwage ~ female * educ + exper + expersq +\n           tenure + tenursq, data = wage1)\nround(coef(summary(w6))[c(\"female\", \"female:educ\"), ], 4)\n\n#&gt;             Estimate Std. Error t value Pr(&gt;|t|)\n#&gt; female       -0.2268     0.1675 -1.3536   0.1764\n#&gt; female:educ  -0.0056     0.0131 -0.4260   0.6703\n\n\n\nThe return to education is 8.2% for men and 8.2 - 0.56 = 7.6\\% for women. The difference is small and insignificant (t = -0.43)."
+    "text": "Interacting a dummy with a quantitative variable\nLet both the intercept and the slope depend on gender:\n\n\\begin{aligned}\n\\log(wage) &= (\\beta_0 + \\delta_0\\, female) + (\\beta_1 + \\delta_1\\, female)\\, educ + u\\\\\n&= \\beta_0 + \\delta_0\\, female + \\beta_1\\, educ + \\delta_1\\, (female \\times educ) + u\n\\end{aligned}\n\nThe new regressor female \\times educ is 0 for men and equals educ for women.\n\n\n\n\nintercept\nslope (return to educ)\n\n\n\n\nmen (female = 0)\n\\beta_0\n\\beta_1\n\n\nwomen (female = 1)\n\\beta_0 + \\delta_0\n\\beta_1 + \\delta_1\n\n\n\n\\delta_0: difference in intercepts. \\;\\delta_1: difference in slopes, i.e. in the return to education."
   },
   {
     "objectID": "09-qualitative-variables.html#why-is-the-female-coefficient-insignificant-here",
     "href": "09-qualitative-variables.html#why-is-the-female-coefficient-insignificant-here",
     "title": "Qualitative Information in Regression",
     "section": "Why is the female coefficient insignificant here?",
-    "text": "Why is the female coefficient insignificant here?\nIn this model \\hat\\delta_0 = -0.227 with t = -1.35, while the simple dummy model gave -0.297 with t = -8.3. What happened?\n\n\\hat\\delta_0 is now the gap at educ = 0, and nobody has zero education. Also, female and female\\cdot educ are highly correlated, so both coefficients are imprecise.\nFix: center education at its mean (\\overline{educ} = 12.56) before interacting:\n\nwage1$educdev &lt;- wage1$educ - mean(wage1$educ)\nw7 &lt;- lm(lwage ~ female * educdev + exper + expersq + tenure + tenursq, data = wage1)\nround(coef(summary(w7))[\"female\", ], 4)\n\n#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) \n#&gt;    -0.2967     0.0358    -8.2792     0.0000\n\n\nNow the coefficient is the gender gap at the average education level: -0.297 with t = -8.3, exactly as in the model without the interaction."
+    "text": "Why is the female coefficient insignificant here?\nIn this model \\hat\\delta_0 = -0.227 with t = -1.35, while the model without the interaction gave -0.297 with t = -8.3. What happened?\n\n\n\\hat\\delta_0 is now the gap at educ = 0, and only 2 of 526 workers have zero education.\nfemale and female \\times educ are highly correlated, so both coefficients are imprecise."
   },
   {
     "objectID": "09-qualitative-variables.html#is-there-any-difference-between-men-and-women",
     "href": "09-qualitative-variables.html#is-there-any-difference-between-men-and-women",
     "title": "Qualitative Information in Regression",
     "section": "Is there any difference between men and women?",
-    "text": "Is there any difference between men and women?\nNeither \\hat\\delta_0 nor \\hat\\delta_1 is significant on its own, but that is a statement about each coefficient. The question “are wages the same for men and women at every education level?” is a joint hypothesis:\n\nH_0:\\ \\delta_0 = 0 \\;\\text{ and }\\; \\delta_1 = 0\n\\qquad\\text{vs.}\\qquad\nH_1:\\ \\delta_0 \\neq 0 \\;\\text{ or }\\; \\delta_1 \\neq 0\n\nThe restricted model simply drops female and female:educ, so this is an F test with q = 2:\n\ncar::linearHypothesis(w6, c(\"female = 0\", \"female:educ = 0\"))[2, c(\"Df\", \"F\", \"Pr(&gt;F)\")]\n\n#&gt;   Df      F    Pr(&gt;F)    \n#&gt; 2  2 34.325 1.002e-14 ***\n#&gt; ---\n#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nF(2, 518) = 34.3, p-value &lt; 0.0001: reject H_0. Individually insignificant, jointly highly significant — exactly the collinearity story from Topic 6."
+    "text": "Is there any difference between men and women?\nNeither \\hat\\delta_0 nor \\hat\\delta_1 is significant on its own. But “same wages at every education level?” is a joint hypothesis:\n\n\\begin{aligned}\nH_0&: \\delta_0 = 0,\\ \\delta_1 = 0\\\\\nH_1&: \\delta_0 \\neq 0 \\;\\text{ or }\\; \\delta_1 \\neq 0\n\\end{aligned}\n\nUnrestricted: SSR_{ur} = 82.922, n - k - 1 = 518. Restricted (drop both): SSR_r = 93.911, q = 2.\n\nF = \\frac{(93.911 - 82.922)/2}{82.922/518} = 34.3, \\qquad p &lt; 0.0001\n\nReject H_0. Individually insignificant, jointly highly significant: the collinearity story again."
   },
   {
     "objectID": "09-qualitative-variables.html#the-chow-test-do-all-coefficients-differ",
@@ -319,14 +319,14 @@
     "href": "09-qualitative-variables.html#r-toolkit-for-this-topic",
     "title": "Qualitative Information in Regression",
     "section": "R toolkit for this topic",
-    "text": "R toolkit for this topic\n\nlm(wage ~ female + educ, data = wage1)          # dummy = difference in intercepts\nlm(wage ~ female * married, data = wage1)       # both dummies + their interaction\nlm(lwage ~ female * educ, data = wage1)         # different intercepts and slopes\n\n# factors: R creates the dummies and picks a base group for you\nwage1$group &lt;- factor(ifelse(wage1$female == 1, \"female\", \"male\"))\nwage1$group &lt;- relevel(wage1$group, ref = \"male\")     # choose the base group\nlm(wage ~ group + educ, data = wage1)\n\n# joint test: are men and women identical in intercept and slope?\ncar::linearHypothesis(lm(lwage ~ female * educ, data = wage1),\n                      c(\"female = 0\", \"female:educ = 0\"))"
+    "text": "R toolkit for this topic\n\nlm(wage ~ female + educ, data = wage1)          # dummy = difference in intercepts\nlm(wage ~ female * married, data = wage1)       # both dummies + their product\nlm(lwage ~ female * educ, data = wage1)         # different intercepts and slopes\n\n# factors: R creates the dummies and picks a base group for you\nwage1$group &lt;- factor(ifelse(wage1$female == 1, \"female\", \"male\"))\nwage1$group &lt;- relevel(wage1$group, ref = \"male\")     # choose the base group\nlm(wage ~ group + educ, data = wage1)\n\n# joint test: are men and women identical in intercept and slope?\ncar::linearHypothesis(lm(lwage ~ female * educ, data = wage1),\n                      c(\"female = 0\", \"female:educ = 0\"))\n# Chow test: pooled (restricted) vs. fully interacted (unrestricted)\nanova(lm(lwage ~ educ, data = wage1), lm(lwage ~ female * educ, data = wage1))"
   },
   {
     "objectID": "09-qualitative-variables.html#key-takeaways",
     "href": "09-qualitative-variables.html#key-takeaways",
     "title": "Qualitative Information in Regression",
     "section": "Key takeaways",
-    "text": "Key takeaways\n\n\n\nA dummy turns qualitative information into a number: its coefficient is a difference in intercepts.\nWith g categories use g-1 dummies plus an intercept, otherwise you fall into the dummy variable trap.\nThe base group is a normalization: coefficients change with it, fitted values and R^2 do not.\nInteracting two dummies lets each group have its own intercept (e.g. the marriage premium differs by gender).\nInteracting a dummy with a quantitative variable gives different slopes; center the variable to make the dummy coefficient interpretable.\nWith \\log(y), use 100[\\exp(\\hat\\delta_0)-1] for large gaps.\n\n\n\nNext topic\nBinary dependent variables: the linear probability model and an introduction to logit.\nWooldridge ch. 7.5 Heiss ch. 7"
+    "text": "Key takeaways\n\n\n\nA dummy coefficient is a difference in intercepts from the base group.\ng categories: g-1 dummies plus an intercept (dummy variable trap).\nThe base group is a normalization: fitted values and R^2 do not change.\nProducts of dummies: each group gets its own intercept. Ordinal dummies: each step its own effect.\nDummy × quantitative variable: different slopes. Center to interpret the dummy.\nChow test: F test of pooled vs. separate regressions.\n\n\n\nNext topic\nBinary dependent variables: the linear probability model and an introduction to logit.\nWooldridge ch. 7.5 Heiss ch. 7"
   },
   {
     "objectID": "07-asymptotics.html#todays-roadmap",
@@ -1754,7 +1754,7 @@
     "href": "10-binary-dependent-variable.html#todays-roadmap",
     "title": "Binary Dependent Variables",
     "section": "Today’s roadmap",
-    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\ninterpret a regression when y is a 0/1 variable\nestimate and interpret the linear probability model (LPM)\nexplain the three problems of the LPM\ndescribe logit and probit and why they are used\ncompute predicted probabilities and marginal effects\n\n\n\n\nReading\nFall 2026 · Week 10\nWooldridge ch. 7.5 Heiss ch. 7 Stock & Watson ch. 11\n\n\nLab\nR applications. See Lab 11 on the course page.\n\n\nPreviously\nDummies as explanatory variables. Today one moves to the left-hand side."
+    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\ninterpret a regression when y is a 0/1 variable\nestimate and interpret the linear probability model (LPM)\nexplain the three problems of the LPM\ndescribe logit and probit and why they are used\ncompute predicted probabilities and marginal effects\n\n\n\n\nReading\nFall 2026 · Week 11\nWooldridge ch. 7.5 Heiss ch. 7 Stock & Watson ch. 11\n\n\nLab\nR applications. See Lab 11 on the course page.\n\n\nPreviously\nDummies as explanatory variables. Today one moves to the left-hand side."
   },
   {
     "objectID": "10-binary-dependent-variable.html#warm-up-a-strange-prediction",
@@ -2448,5 +2448,180 @@
     "title": "Further Topics in Regression Analysis",
     "section": "Seeing the residuals",
     "text": "Seeing the residuals\n\nGrey line: actual = predicted. Red: the three largest negative and positive residuals."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#qualitative-information",
+    "href": "09-qualitative-variables.html#qualitative-information",
+    "title": "Qualitative Information in Regression",
+    "section": "Qualitative information",
+    "text": "Qualitative information\nSo far all regressors were quantitative: wages, years of education, number of rooms, GPA.\nMany important factors are qualitative: gender, marital status, region, industry, whether a country has a certain law, …\nWe describe them with dummy variables (also called binary or indicator variables), which take only the values 0 and 1:\n\nfemale_i = \\begin{cases} 1 & \\text{if person } i \\text{ is female} \\\\ 0 & \\text{if person } i \\text{ is male} \\end{cases}\n\nIt does not matter which category gets the 1, but we must know the coding to interpret the results."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#what-the-data-look-like",
+    "href": "09-qualitative-variables.html#what-the-data-look-like",
+    "title": "Qualitative Information in Regression",
+    "section": "What the data look like",
+    "text": "What the data look like\n\n\n\nhead(wage1[, c(\"wage\", \"educ\",\n               \"female\", \"married\")], 6)\n\n#&gt;   wage educ female married\n#&gt; 1 3.10   11      1       0\n#&gt; 2 3.24   12      1       1\n#&gt; 3 3.00   11      0       0\n#&gt; 4 6.00    8      0       1\n#&gt; 5 5.30   12      0       1\n#&gt; 6 8.75   16      0       1\n\n\n\n\nwage and educ are quantitative.\nfemale and married are dummies: only 0 or 1.\nThe mean of a dummy is the share of ones: mean(wage1$female) = 0.48, so 48% of the sample are women."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#two-groups-two-intercepts",
+    "href": "09-qualitative-variables.html#two-groups-two-intercepts",
+    "title": "Qualitative Information in Regression",
+    "section": "Two groups, two intercepts",
+    "text": "Two groups, two intercepts\nUnder MLR.4, E(u \\mid female, educ) = 0. Write the expected wage for each group:\n\n\\begin{aligned}\n\\text{women } (female = 1):\\quad E(wage \\mid female = 1, educ) &= (\\beta_0 + \\delta_0) + \\beta_1\\, educ\\\\\n\\text{men } (female = 0):\\quad E(wage \\mid female = 0, educ) &= \\beta_0 + \\beta_1\\, educ\n\\end{aligned}\n\n\nSubtract the second line from the first:\n\n\\boxed{\\;\\delta_0 = E(wage\\mid female=1, educ) - E(wage\\mid female=0, educ)\\;}\n\n\nThe intercept is \\beta_0 for men and \\beta_0 + \\delta_0 for women: \\delta_0 is the difference in intercepts.\nThe slope \\beta_1 is the same, so the two lines are parallel and \\delta_0 is the vertical distance between them."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#example-wage-gender-and-education",
+    "href": "09-qualitative-variables.html#example-wage-gender-and-education",
+    "title": "Qualitative Information in Regression",
+    "section": "Example: wage, gender and education",
+    "text": "Example: wage, gender and education\n\na &lt;- lm(wage ~ female + educ, data = wage1)\n\n\n\\begin{aligned} \\widehat{wage} &=  \\underset{\\small (0.673)}{0.623} - \\underset{\\small (0.279)}{2.27}\\,female + \\underset{\\small (0.0504)}{0.506}\\,educ \\\\ & n = 526,\\quad R^2 = 0.259 \\end{aligned}\n\nPlug in female = 0 and female = 1:\n\n\\begin{aligned}\n\\text{men:}\\quad \\widehat{wage} &= 0.62 + 0.506\\, educ\\\\\n\\text{women:}\\quad \\widehat{wage} &= (0.62 - 2.27) + 0.506\\, educ = -1.65 + 0.506\\, educ\n\\end{aligned}\n\nA woman earns, on average, $2.27 less per hour than a man with the same education."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#seeing-the-two-parallel-lines",
+    "href": "09-qualitative-variables.html#seeing-the-two-parallel-lines",
+    "title": "Qualitative Information in Regression",
+    "section": "Seeing the two parallel lines",
+    "text": "Seeing the two parallel lines\n\nIntercepts (at educ = 0): \\hat\\beta_0 = 0.62 for men, \\hat\\beta_0 + \\hat\\delta_0 = 0.62 - 2.27 = -1.65 for women. The gap is -2.27 at every educ: parallel lines. A negative wage has no economic meaning; the intercept only positions the line."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#which-group-is-the-base",
+    "href": "09-qualitative-variables.html#which-group-is-the-base",
+    "title": "Qualitative Information in Regression",
+    "section": "Which group is the base?",
+    "text": "Which group is the base?\nWe could just as well use a male dummy, with women as the base group:\n\n\\begin{aligned}\n\\text{men as base:}\\quad wage &= \\beta_0 + \\delta_0\\, female + \\beta_1\\, educ + u\\\\\n\\text{women as base:}\\quad wage &= \\alpha_0 + \\gamma_0\\, male + \\beta_1\\, educ + u\n\\end{aligned}\n\n\nIntercept for women: \\alpha_0 = \\beta_0 + \\delta_0. Intercept for men: \\alpha_0 + \\gamma_0 = \\beta_0. So \\gamma_0 = -\\delta_0.\nWith the data: \\widehat{wage} = -1.65 + 2.27\\, male + 0.506\\, educ. The same two lines, described from the other group’s point of view.\nOnly the interpretation changes: always state the base group."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#interactive-the-dummy-variable-trap",
+    "href": "09-qualitative-variables.html#interactive-the-dummy-variable-trap",
+    "title": "Qualitative Information in Regression",
+    "section": "Interactive: the dummy variable trap",
+    "text": "Interactive: the dummy variable trap\nSwitch the intercept and the two dummies on and off. Which combinations can OLS estimate?"
+  },
+  {
+    "objectID": "09-qualitative-variables.html#testing-for-discrimination",
+    "href": "09-qualitative-variables.html#testing-for-discrimination",
+    "title": "Qualitative Information in Regression",
+    "section": "Testing for discrimination",
+    "text": "Testing for discrimination\nIn the model wage = \\beta_0 + \\delta_0\\, female + \\beta_1\\, educ + \\beta_2\\, exper + \\beta_3\\, tenure + u:\n\n\\begin{aligned}\nH_0&: \\delta_0 = 0 \\quad \\text{(no gap between comparable men and women)}\\\\\nH_1&: \\delta_0 &lt; 0 \\quad \\text{(women earn less than comparable men)}\n\\end{aligned}\n\n\nUnder H_0 and MLR.1–MLR.6, t = \\hat\\delta_0 / \\text{se}(\\hat\\delta_0) \\sim t_{521}, since n - k - 1 = 526 - 4 - 1 = 521.\nt = -1.81 / 0.265 = -6.83.\nOne-sided 5% critical value: -1.65. Since -6.83 &lt; -1.65, reject H_0.\n\n\nRejecting H_0 shows a gap among workers with the same education, experience and tenure. It may still reflect factors we do not control for, such as occupation or hours."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#the-exact-percentage-difference",
+    "href": "09-qualitative-variables.html#the-exact-percentage-difference",
+    "title": "Qualitative Information in Regression",
+    "section": "The exact percentage difference",
+    "text": "The exact percentage difference\nHolding the other regressors fixed, \\;\\log(\\widehat{wage}_F) - \\log(\\widehat{wage}_M) = \\hat\\delta_0, so\n\n\\frac{\\widehat{wage}_F - \\widehat{wage}_M}{\\widehat{wage}_M} = \\exp(\\hat\\delta_0) - 1\n\nFor a small \\hat\\delta_0, 100\\,\\hat\\delta_0 is a good approximation. For a large one, use the exact formula.\n\nWith \\hat\\delta_0 = -0.297, what is the exact percentage difference 100[\\exp(\\hat\\delta_0) - 1]?\n\n100[\\exp(-0.297) - 1] = -25.7\\%. Women earn about 25.7% less than comparable men, not 29.7%."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#reading-the-interaction-model",
+    "href": "09-qualitative-variables.html#reading-the-interaction-model",
+    "title": "Qualitative Information in Regression",
+    "section": "Reading the interaction model",
+    "text": "Reading the interaction model\nIn \\;wage = \\beta_0 + \\delta_1\\, female + \\delta_2\\, married + \\delta_3\\, (female \\times married) + u, plug in the four combinations:\n\n\n\n\n\n\n\n\n\n\ngroup\nfemale\nmarried\nintercept\nestimate\n\n\n\n\nsingle men (base)\n0\n0\n\\beta_0\n5.17\n\n\nmarried men\n0\n1\n\\beta_0 + \\delta_2\n7.98\n\n\nsingle women\n1\n0\n\\beta_0 + \\delta_1\n4.61\n\n\nmarried women\n1\n1\n\\beta_0 + \\delta_1 + \\delta_2 + \\delta_3\n4.57\n\n\n\n\nMarried men earn $2.82 more than single men.\nFor women the marriage premium is \\hat\\delta_2 + \\hat\\delta_3 = 2.815 - 2.861 = -0.05: essentially zero.\nWith no other regressors, these are the four group means."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#adding-controls-the-marriage-premium",
+    "href": "09-qualitative-variables.html#adding-controls-the-marriage-premium",
+    "title": "Qualitative Information in Regression",
+    "section": "Adding controls: the marriage premium",
+    "text": "Adding controls: the marriage premium\n\nwm &lt;- lm(lwage ~ female + married + educ + exper + expersq + tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.0989)}{0.418} - \\underset{\\small (0.0361)}{0.290}\\,female + \\underset{\\small (0.0408)}{0.0529}\\,married + \\underset{\\small (0.00680)}{0.0792}\\,educ + \\underset{\\small (0.00533)}{0.0270}\\,exper \\\\ & - \\underset{\\small (0.000112)}{0.000540}\\,exper^2 + \\underset{\\small (0.00685)}{0.0313}\\,tenure - \\underset{\\small (0.000235)}{0.000574}\\,tenure^2 \\\\ & n = 526,\\quad R^2 = 0.443 \\end{aligned}\n\n\nHolding gender, education, experience and tenure fixed, married workers earn about 5.3% more, but t = 0.053/0.041 = 1.30: not significant.\nBut this model again assumes the same marriage premium for men and women."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#adding-controls-the-interaction",
+    "href": "09-qualitative-variables.html#adding-controls-the-interaction",
+    "title": "Qualitative Information in Regression",
+    "section": "Adding controls: the interaction",
+    "text": "Adding controls: the interaction\n\nwi &lt;- lm(lwage ~ female * married + educ + exper + expersq + tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.100)}{0.321} - \\underset{\\small (0.0557)}{0.110}\\,female + \\underset{\\small (0.0554)}{0.213}\\,married + \\underset{\\small (0.00669)}{0.0789}\\,educ \\\\ & + \\underset{\\small (0.00524)}{0.0268}\\,exper - \\underset{\\small (0.000110)}{0.000535}\\,exper^2 + \\underset{\\small (0.00676)}{0.0291}\\,tenure \\\\ & - \\underset{\\small (0.000231)}{0.000533}\\,tenure^2 - \\underset{\\small (0.0718)}{0.301}\\,(female \\times married) \\\\ & n = 526,\\quad R^2 = 0.461 \\end{aligned}\n\nDoes the marriage premium differ by gender? Test the coefficient on female \\times married:\n\n\\begin{aligned}\nH_0&: \\delta_3 = 0\\\\\nH_1&: \\delta_3 \\neq 0\n\\end{aligned}\n\\qquad t = -0.301/0.072 = -4.19 \\;\\Rightarrow\\; \\text{reject } H_0 \\text{ at the 1\\% level}\n\nMarried men earn about 21.3% more than single men. For women the premium is 0.213 - 0.301 = -0.088."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#ordinal-information-law-school-rankings",
+    "href": "09-qualitative-variables.html#ordinal-information-law-school-rankings",
+    "title": "Qualitative Information in Regression",
+    "section": "Ordinal information: law school rankings",
+    "text": "Ordinal information: law school rankings\nData on 156 US law schools in 1985 (lawsch85): median starting salary of graduates and the school’s rank (1 = best, 175 = worst).\n\nPutting rank in the model as a number says that moving from rank 1 to rank 2 is worth the same as moving from 100 to 101. Hardly plausible.\nInstead, define dummies for groups of ranks:\n\n\ntop10,\\quad r11\\_25,\\quad r26\\_40,\\quad r41\\_60,\\quad r61\\_100\n\n\nThe base group is schools ranked below 100. Each coefficient is the salary difference with respect to that group: the effects can be different for each step."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#law-schools-the-estimates",
+    "href": "09-qualitative-variables.html#law-schools-the-estimates",
+    "title": "Qualitative Information in Regression",
+    "section": "Law schools: the estimates",
+    "text": "Law schools: the estimates\n\nlaw &lt;- transform(lawsch85, r61_100 = as.integer(rank &gt; 60 & rank &lt;= 100))\nl1 &lt;- lm(lsalary ~ top10 + r11_25 + r26_40 + r41_60 + r61_100 +\n           LSAT + GPA + llibvol + lcost, data = law)\n\n\n\\begin{aligned} \\widehat{\\log(salary)} &=  \\underset{\\small (0.411)}{9.17} + \\underset{\\small (0.0535)}{0.700}\\,top10 + \\underset{\\small (0.0394)}{0.594}\\,r11\\_25 + \\underset{\\small (0.0341)}{0.375}\\,r26\\_40 \\\\ & + \\underset{\\small (0.0280)}{0.263}\\,r41\\_60 + \\underset{\\small (0.0210)}{0.132}\\,r61\\_100 + \\underset{\\small (0.00306)}{0.00569}\\,LSAT \\\\ & + \\underset{\\small (0.0742)}{0.0137}\\,GPA + \\underset{\\small (0.0260)}{0.0364}\\,\\log(libvol) + \\underset{\\small (0.0251)}{0.000841}\\,\\log(cost) \\\\ & n = 136,\\quad R^2 = 0.911 \\end{aligned}\n\nExact differences with respect to schools ranked below 100, holding LSAT, GPA, library size and cost fixed:\n\n\n\n\ntop 10\n11–25\n26–40\n41–60\n61–100\n\n\n\n\n100[\\exp(\\hat\\delta) - 1]\n101.3%\n81.0%\n45.5%\n30.1%\n14.1%"
+  },
+  {
+    "objectID": "09-qualitative-variables.html#is-a-linear-effect-of-rank-enough",
+    "href": "09-qualitative-variables.html#is-a-linear-effect-of-rank-enough",
+    "title": "Qualitative Information in Regression",
+    "section": "Is a linear effect of rank enough?",
+    "text": "Is a linear effect of rank enough?\nAdd rank to the model with the five dummies. If the effect of rank were linear, the dummies would add nothing:\n\n\\begin{aligned}\nH_0&: \\delta_{top10} = \\delta_{11\\text{–}25} = \\delta_{26\\text{–}40} = \\delta_{41\\text{–}60} = \\delta_{61\\text{–}100} = 0\\\\\nH_1&: \\text{at least one } \\delta \\neq 0\n\\end{aligned}\n\n\nRestricted model: rank and the controls. Unrestricted: rank, the five dummies and the controls. q = 5.\nF(5, 125) = 25.2, p-value &lt; 0.0001: reject H_0.\nThe salary premium is much larger at the top of the ranking: a single rank variable cannot capture this."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#two-possible-pictures",
+    "href": "09-qualitative-variables.html#two-possible-pictures",
+    "title": "Qualitative Information in Regression",
+    "section": "Two possible pictures",
+    "text": "Two possible pictures\n\n\n(a) Women earn less at every education level, and the gap widens with education.\n(b) The gap narrows with education, and the lines eventually cross."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#example-the-return-to-education-by-gender",
+    "href": "09-qualitative-variables.html#example-the-return-to-education-by-gender",
+    "title": "Qualitative Information in Regression",
+    "section": "Example: the return to education by gender",
+    "text": "Example: the return to education by gender\n\nw6 &lt;- lm(lwage ~ female * educ + exper + expersq + tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.119)}{0.389} - \\underset{\\small (0.168)}{0.227}\\,female + \\underset{\\small (0.00847)}{0.0824}\\,educ + \\underset{\\small (0.00498)}{0.0293}\\,exper \\\\ & - \\underset{\\small (0.000108)}{0.000580}\\,exper^2 + \\underset{\\small (0.00686)}{0.0319}\\,tenure - \\underset{\\small (0.000235)}{0.000590}\\,tenure^2 \\\\ & - \\underset{\\small (0.0131)}{0.00556}\\,(female \\times educ) \\\\ & n = 526,\\quad R^2 = 0.441 \\end{aligned}\n\nReturn to education: 8.2% for men, $8.24 - 0.56 = $ 7.7% for women. Is the difference significant?\n\n\\begin{aligned}\nH_0&: \\delta_1 = 0\\\\\nH_1&: \\delta_1 \\neq 0\n\\end{aligned}\n\\qquad t = -0.0056/0.0131 = -0.43 \\;\\Rightarrow\\; \\text{fail to reject } H_0\n\nThe difference in the return to education is small and insignificant."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#interactive-where-do-we-measure-the-gap",
+    "href": "09-qualitative-variables.html#interactive-where-do-we-measure-the-gap",
+    "title": "Qualitative Information in Regression",
+    "section": "Interactive: where do we measure the gap?",
+    "text": "Interactive: where do we measure the gap?\n\n\n\n\nAt educ = 0 the gap equals delta0-hat = -0.227, the insignificant coefficient. At educ = 12 or 13 it is about -0.297, the coefficient in the centered model. With parallel lines the gap is the same everywhere. The lines are nearly parallel anyway: the interaction is small and insignificant."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#a-simple-case-one-line-or-two",
+    "href": "09-qualitative-variables.html#a-simple-case-one-line-or-two",
+    "title": "Qualitative Information in Regression",
+    "section": "A simple case: one line or two?",
+    "text": "A simple case: one line or two?\nRun \\log(wage) on educ separately for men and women, and once for everybody (pooled):\n\np  &lt;- lm(lwage ~ educ, data = wage1)                       # pooled\nm  &lt;- lm(lwage ~ educ, data = wage1, subset = female == 0) # men\nfe &lt;- lm(lwage ~ educ, data = wage1, subset = female == 1) # women\n\n\n\\begin{aligned}\n\\text{men } (n = 274):\\quad &  \\widehat{\\log(wage)} =  \\underset{\\small (0.128)}{0.826} + \\underset{\\small (0.00973)}{0.0772}\\,educ  & SSR_1 &= 63.40\\\\\n\\text{women } (n = 252):\\quad &  \\widehat{\\log(wage)} =  \\underset{\\small (0.129)}{0.466} + \\underset{\\small (0.0103)}{0.0772}\\,educ  & SSR_2 &= 40.40\\\\\n\\text{pooled } (n = 526):\\quad &  \\widehat{\\log(wage)} =  \\underset{\\small (0.0973)}{0.584} + \\underset{\\small (0.00757)}{0.0827}\\,educ  & SSR_P &= 120.77\n\\end{aligned}\n\nQuestion: are the two lines the same? That is two restrictions: the same intercept and the same slope."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#one-regression-with-an-interaction-does-the-same-job",
+    "href": "09-qualitative-variables.html#one-regression-with-an-interaction-does-the-same-job",
+    "title": "Qualitative Information in Regression",
+    "section": "One regression with an interaction does the same job",
+    "text": "One regression with an interaction does the same job\n\nui &lt;- lm(lwage ~ female * educ, data = wage1)\n\n\n\\widehat{\\log(wage)} = \\underset{\\small (0.1181)}{0.8260} - \\underset{\\small (0.1854)}{0.3601}\\, female + \\underset{\\small (0.00899)}{0.07723}\\, educ - \\underset{\\small (0.01450)}{0.00006}\\, (female \\times educ)\n\n\n\\begin{aligned}\n\\text{men } (female = 0):\\quad \\widehat{\\log(wage)} &= 0.8260 + 0.0772\\, educ\\\\\n\\text{women } (female = 1):\\quad \\widehat{\\log(wage)} &= (0.8260 - 0.3601) + (0.07723 - 0.00006)\\, educ\\\\\n&= 0.4659 + 0.0772\\, educ\n\\end{aligned}\n\nExactly the two separate regressions, so SSR = SSR_1 + SSR_2 = 103.80. The pooled regression is this model with \\delta_0 = \\delta_1 = 0."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#the-chow-test-is-an-f-test",
+    "href": "09-qualitative-variables.html#the-chow-test-is-an-f-test",
+    "title": "Qualitative Information in Regression",
+    "section": "The Chow test is an F test",
+    "text": "The Chow test is an F test\n\n\\begin{aligned}\nH_0&: \\delta_0 = 0,\\ \\delta_1 = 0 \\quad \\text{(one line for both groups)}\\\\\nH_1&: \\delta_0 \\neq 0 \\;\\text{ or }\\; \\delta_1 \\neq 0\n\\end{aligned}\n\n\nRestricted model = pooled regression: SSR_r = SSR_P = 120.77.\nUnrestricted model = separate regressions: SSR_{ur} = SSR_1 + SSR_2 = 103.80, with n - 4 = 522 degrees of freedom.\n\n\nF = \\frac{(SSR_P - (SSR_1 + SSR_2))/2}{(SSR_1 + SSR_2)/522} = \\frac{(120.77 - 103.80)/2}{103.80/522} = 42.7\n\nThe 5% critical value of F_{2,522} is 3.01: reject H_0. Here the slopes are almost identical; the difference is in the intercepts."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#the-general-chow-statistic",
+    "href": "09-qualitative-variables.html#the-general-chow-statistic",
+    "title": "Qualitative Information in Regression",
+    "section": "The general Chow statistic",
+    "text": "The general Chow statistic\nWith k regressors, the unrestricted model lets all k + 1 coefficients differ between the two groups:\n\nF = \\frac{SSR_P - (SSR_1 + SSR_2)}{SSR_1 + SSR_2} \\cdot \\frac{n - 2(k+1)}{k + 1}\n\\qquad q = k + 1\n\nOur wage equation with educ, exper, exper^2, tenure, tenure^2 (k = 5):\n\nSSR_P = 93.911, \\quad SSR_1 + SSR_2 = 43.245 + 36.675 = 79.920\n\n\nF = \\frac{93.911 - 79.920}{79.920} \\cdot \\frac{526 - 12}{6} = 15.0, \\qquad p &lt; 0.0001\n\nReject: the wage equation is not the same for men and women."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#the-chow-test-in-r-and-a-variant",
+    "href": "09-qualitative-variables.html#the-chow-test-in-r-and-a-variant",
+    "title": "Qualitative Information in Regression",
+    "section": "The Chow test in R, and a variant",
+    "text": "The Chow test in R, and a variant\n\nr  &lt;- lm(lwage ~ educ + exper + expersq + tenure + tenursq, data = wage1)\nur &lt;- lm(lwage ~ female * (educ + exper + expersq + tenure + tenursq), data = wage1)\nanova(r, ur)[2, c(\"Df\", \"F\", \"Pr(&gt;F)\")]\n\n#&gt;   Df      F    Pr(&gt;F)    \n#&gt; 2  6 14.997 7.654e-16 ***\n#&gt; ---\n#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nVariant: often we accept that the intercepts differ and ask only whether the slopes differ. Keep female in the restricted model, so q = k = 5:\n\n\\begin{aligned}\nH_0&: \\text{all five interaction coefficients are } 0\\\\\nH_1&: \\text{at least one is not } 0\n\\end{aligned}\n\\qquad F(5, 514) = 3.90,\\; p = 0.002\n\n\nThe Chow test says that the groups differ, not which coefficient differs.\nIt assumes the same error variance in both groups (MLR.5). Topic 11 shows what to do when this fails."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#centering-education-before-interacting",
+    "href": "09-qualitative-variables.html#centering-education-before-interacting",
+    "title": "Qualitative Information in Regression",
+    "section": "Centering education before interacting",
+    "text": "Centering education before interacting\nFix: interact female with educ - \\overline{educ}, where \\overline{educ} = 12.56:\n\nwage1$educdev &lt;- wage1$educ - mean(wage1$educ)\nw7 &lt;- lm(lwage ~ female * educdev + exper + expersq + tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.0440)}{1.42} - \\underset{\\small (0.0358)}{0.297}\\,female + \\underset{\\small (0.00847)}{0.0824}\\,(educ - 12.56) + \\underset{\\small (0.00498)}{0.0293}\\,exper \\\\ & - \\underset{\\small (0.000108)}{0.000580}\\,exper^2 + \\underset{\\small (0.00686)}{0.0319}\\,tenure - \\underset{\\small (0.000235)}{0.000590}\\,tenure^2 \\\\ & - \\underset{\\small (0.0131)}{0.00556}\\,(female \\times (educ - 12.56)) \\\\ & n = 526,\\quad R^2 = 0.441 \\end{aligned}\n\nNow \\hat\\delta_0 = -0.297 (t = -8.3) is the gap at the average education: almost the same as in the model without the interaction."
+  },
+  {
+    "objectID": "09-qualitative-variables.html#from-rank-to-rank-dummies",
+    "href": "09-qualitative-variables.html#from-rank-to-rank-dummies",
+    "title": "Qualitative Information in Regression",
+    "section": "From rank to rank dummies",
+    "text": "From rank to rank dummies\nEach school falls into exactly one rank group. Look at the schools on either side of each cutoff:\n\n\n\n\n#&gt;  rank salary top10 r11_25 r26_40 r41_60 r61_100\n#&gt;     1  67815     1      0      0      0       0\n#&gt;    10  67500     1      0      0      0       0\n#&gt;    11  56200     0      1      0      0       0\n#&gt;    25  49000     0      1      0      0       0\n#&gt;    26  52000     0      0      1      0       0\n#&gt;    40  39500     0      0      1      0       0\n#&gt;    41  41500     0      0      0      1       0\n#&gt;    60  39800     0      0      0      1       0\n#&gt;    61  38750     0      0      0      0       1\n#&gt;   100  36000     0      0      0      0       1\n#&gt;   101  35500     0      0      0      0       0\n#&gt;   174  25000     0      0      0      0       0\n\n\n\n\nRank 10 is in top10, rank 11 in r11\\_25: the dummy that equals 1 switches at each cutoff.\nIn every row at most one dummy is 1.\nRanks 101–175: all five dummies are 0. This is the base group.\n\n\n\n\nranks\nschools\n\n\n\n\n1–10\n10\n\n\n11–25\n16\n\n\n26–40\n13\n\n\n41–60\n18\n\n\n61–100\n37\n\n\n101–175 (base)\n62"
   }
 ]
