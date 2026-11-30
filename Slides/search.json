@@ -1915,7 +1915,7 @@
     "href": "12-misspecification.html#todays-roadmap",
     "title": "Misspecification and Data Problems",
     "section": "Today’s roadmap",
-    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\ndetect functional form misspecification with the RESET test\nuse proxy variables to reduce omitted variable bias\nexplain the consequences of measurement error in y and in x\nrecognize problems caused by missing data, nonrandom samples and outliers\n\n\n\n\nReading\nFall 2026 · Week 13\nWooldridge ch. 9 Heiss ch. 9\n\n\nLab\nR applications and solutions to selected problems. See Lab 13 on the course page.\n\n\nPreviously\nHeteroskedasticity broke MLR.5 but left the estimates unbiased. Today we attack MLR.4."
+    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\ndetect functional form misspecification with F tests and the RESET test\ncompare non-nested models\nuse proxy variables to reduce omitted variable bias\nexplain the consequences of measurement error in y and in x\nrecognize problems caused by missing data, nonrandom samples and outliers, and know what LAD does\n\n\n\n\nReading\nFall 2026 · Week 13\nWooldridge ch. 9 Heiss ch. 9\n\n\nLab\nR applications and solutions to selected problems. See Lab 13 on the course page.\n\n\nPreviously\nHeteroskedasticity broke MLR.5 but left the estimates unbiased. Today we look at problems that break MLR.4."
   },
   {
     "objectID": "12-misspecification.html#warm-up-which-problem-is-the-most-serious",
@@ -1929,35 +1929,35 @@
     "href": "12-misspecification.html#what-counts-as-misspecification",
     "title": "Misspecification and Data Problems",
     "section": "What counts as misspecification?",
-    "text": "What counts as misspecification?\nA model is misspecified in functional form when it does not capture the relationship between y and the observed regressors. Examples:\n\nfitting a level-level model when a log model is correct,\nleaving out a quadratic term that belongs in the model,\nleaving out an interaction such as female\\cdot educ.\n\n\nThis is a special kind of omitted variable problem: the omitted variable is a function of the included regressors, so it is correlated with them and MLR.4 fails.\n\n\n\n\n\n\n\nSimple remedies first\n\n\nUse F tests for joint significance of squares and interactions, and try logs for strictly positive variables. Both usually solve the problem."
+    "text": "What counts as misspecification?\nA model is misspecified in functional form when it does not correctly capture the relationship between y and the observed regressors. Examples:\n\nfitting a level-level model when a log model is correct,\nleaving out a quadratic term that belongs in the model,\nleaving out an interaction such as female \\times educ.\n\n\nThis is a special kind of omitted variable problem: the omitted variable is a function of the included regressors, so it is correlated with them and MLR.4 fails."
   },
   {
     "objectID": "12-misspecification.html#ramseys-reset-test-the-idea",
     "href": "12-misspecification.html#ramseys-reset-test-the-idea",
     "title": "Misspecification and Data Problems",
     "section": "Ramsey’s RESET test: the idea",
-    "text": "Ramsey’s RESET test: the idea\nIf the model is correctly specified, then no nonlinear function of the regressors should help explain y once the linear terms are in.\nWe could add every square and cross product, but that costs many degrees of freedom. RESET uses a shortcut. The fitted value\n\n\\hat y_i = \\hat\\beta_0 + \\hat\\beta_1 x_{i1} + \\dots + \\hat\\beta_k x_{ik}\n\nis a single index that combines all the regressors. Therefore\n\n\\hat y_i^2 = \\big(\\hat\\beta_0 + \\hat\\beta_1x_{i1} + \\dots\\big)^2 = \\dots + \\hat\\beta_1^2x_{i1}^2 + 2\\hat\\beta_1\\hat\\beta_2x_{i1}x_{i2} + \\dots\n\nalready contains all the squares and cross products of the x_j, in one variable. Adding \\hat y^2 and \\hat y^3 therefore tests for neglected nonlinearity using only 2 degrees of freedom."
+    "text": "Ramsey’s RESET test: the idea\nIf the model is correctly specified, then no nonlinear function of the regressors should help explain y once the linear terms are in.\nWe could add every square and cross product, but that costs many degrees of freedom. RESET uses a shortcut. The fitted value\n\n\\hat y_i = \\hat\\beta_0 + \\hat\\beta_1 x_{i1} + \\dots + \\hat\\beta_k x_{ik}\n\nis a single index that combines all the regressors. Therefore\n\n\\hat y_i^2 = \\big(\\hat\\beta_0 + \\hat\\beta_1x_{i1} + \\dots\\big)^2 = \\dots + \\hat\\beta_1^2x_{i1}^2 + 2\\hat\\beta_1\\hat\\beta_2x_{i1}x_{i2} + \\dots\n\nalready contains all the squares and cross products of the x_j, in one variable. Adding \\hat y^2 and \\hat y^3 tests for neglected nonlinearity using only 2 degrees of freedom."
   },
   {
     "objectID": "12-misspecification.html#reset-step-by-step",
     "href": "12-misspecification.html#reset-step-by-step",
     "title": "Misspecification and Data Problems",
     "section": "RESET step by step",
-    "text": "RESET step by step\n\nStep 1 — estimate the original model and save the fitted values\n\\hat y_i = \\hat\\beta_0 + \\hat\\beta_1x_{i1} + \\dots + \\hat\\beta_kx_{ik}, \\qquad \\text{SSR}_r = \\textstyle\\sum_i \\hat u_i^2\n\n\nStep 2 — re-estimate with \\hat y^2 and \\hat y^3 added as two new regressors\ny = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k + \\textcolor{#d9622b}{\\gamma_1\\hat y^2} + \\textcolor{#c0392b}{\\gamma_2\\hat y^3} + error, \\qquad \\text{SSR}_{ur}\n\n\nStep 3 — test the two added terms jointly with an F test\nThe original model is the restricted model: it is what we get by setting \\textcolor{#d9622b}{\\gamma_1} = \\textcolor{#c0392b}{\\gamma_2} = 0."
+    "text": "RESET step by step\n\nStep 1: estimate the original model and save the fitted values\n\\hat y_i = \\hat\\beta_0 + \\hat\\beta_1x_{i1} + \\dots + \\hat\\beta_kx_{ik}, \\qquad R^2_r\n\n\nStep 2: re-estimate with \\hat y^2 and \\hat y^3 added as two new regressors\ny = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k + \\textcolor{#d9622b}{\\gamma_1\\hat y^2} + \\textcolor{#c0392b}{\\gamma_2\\hat y^3} + error, \\qquad R^2_{ur}\n\n\nStep 3: test the two added terms jointly with an F test\nThe original model is the restricted model: it is what we get by setting \\textcolor{#d9622b}{\\gamma_1} = \\textcolor{#c0392b}{\\gamma_2} = 0."
   },
   {
     "objectID": "12-misspecification.html#reset-hypotheses-and-the-test-statistic",
     "href": "12-misspecification.html#reset-hypotheses-and-the-test-statistic",
     "title": "Misspecification and Data Problems",
     "section": "RESET: hypotheses and the test statistic",
-    "text": "RESET: hypotheses and the test statistic\n\nH_0: \\textcolor{#d9622b}{\\gamma_1} = \\textcolor{#c0392b}{\\gamma_2} = 0 \\qquad\\text{(the functional form is correct)}\n\n\nH_1: \\textcolor{#d9622b}{\\gamma_1} \\neq 0 \\;\\text{ or }\\; \\textcolor{#c0392b}{\\gamma_2} \\neq 0 \\qquad\\text{(neglected nonlinearity: the model is misspecified)}\n\n\nWith q = 2 restrictions and k+2 regressors in the unrestricted model:\n\nF = \\frac{(\\text{SSR}_r - \\text{SSR}_{ur})/2}{\\text{SSR}_{ur}/(n-k-3)} \\;=\\; \\frac{(R^2_{ur} - R^2_{r})/2}{(1-R^2_{ur})/(n-k-3)} \\;\\stackrel{H_0}{\\sim}\\; F_{2,\\,n-k-3}\n\nA large F (small p-value) is evidence against the functional form. Note H_1 does not say which form is right."
+    "text": "RESET: hypotheses and the test statistic\n\n\\begin{aligned}\nH_0&: \\textcolor{#d9622b}{\\gamma_1} = 0,\\ \\textcolor{#c0392b}{\\gamma_2} = 0 && \\text{(the functional form is correct)}\\\\\nH_1&: \\textcolor{#d9622b}{\\gamma_1} \\neq 0 \\;\\text{ or }\\; \\textcolor{#c0392b}{\\gamma_2} \\neq 0 && \\text{(neglected nonlinearity)}\n\\end{aligned}\n\nWith q = 2 restrictions and k + 2 regressors in the unrestricted model:\n\nF = \\frac{(R^2_{ur} - R^2_{r})/2}{(1-R^2_{ur})/(n-k-3)} \\;\\stackrel{H_0}{\\sim}\\; F_{2,\\,n-k-3}\n\nA large F is evidence against the functional form. H_1 does not say which form is right."
   },
   {
     "objectID": "12-misspecification.html#interactive-reset-on-house-prices",
     "href": "12-misspecification.html#interactive-reset-on-house-prices",
     "title": "Misspecification and Data Problems",
     "section": "Interactive: RESET on house prices",
-    "text": "Interactive: RESET on house prices\n\n\n\n\nWalk through the three steps with the segmented control. Step 1: y against yhat, the 45-degree line shows what the model predicts. Step 2: the residuals still curve with yhat, so yhat^2 and yhat^3 pick something up. Step 3: the F statistic falls in the rejection region for the level-level model but not for the log-log model."
+    "text": "Interactive: RESET on house prices\n\n\n\n\nA recap of the two examples. Walk through the three steps with the segmented control. Step 1: y against yhat. Step 2: the residuals still curve with yhat, so yhat^2 and yhat^3 pick something up. Step 3: the F statistic falls in the rejection region for the level-level model but not for the log-log model."
   },
   {
     "objectID": "12-misspecification.html#reset-in-r",
@@ -1971,21 +1971,21 @@
     "href": "12-misspecification.html#what-reset-can-and-cannot-do",
     "title": "Misspecification and Data Problems",
     "section": "What RESET can and cannot do",
-    "text": "What RESET can and cannot do\n\n\nCan\n\ndetect neglected nonlinearities in the included regressors\nwork with any k, using only 2 degrees of freedom\n\n\nCannot\n\ntell you how to fix the model\ndetect an omitted variable that enters linearly\nsubstitute for a test of heteroskedasticity\n\n\n\nNon-nested models, e.g. y = \\beta_0+\\beta_1x_1+\\beta_2x_2+u vs. y = \\beta_0+\\beta_1\\log x_1+\\beta_2\\log x_2+u, cannot be compared with an F test. Options: the Mizon–Richard approach (nest both in a larger model) or the Davidson–MacKinnon test (add the fitted values of one model to the other). Both can reject both models, or neither."
+    "text": "What RESET can and cannot do\n\n\n\nCan\n\ndetect neglected nonlinearities in the included regressors\nwork with any k, using only 2 degrees of freedom\n\n\n\n\nCannot\n\ntell you how to fix the model\ndetect an omitted variable that enters linearly\nreplace a test for heteroskedasticity"
   },
   {
     "objectID": "12-misspecification.html#using-a-proxy-for-something-unobserved",
     "href": "12-misspecification.html#using-a-proxy-for-something-unobserved",
     "title": "Misspecification and Data Problems",
     "section": "Using a proxy for something unobserved",
-    "text": "Using a proxy for something unobserved\n\n\\log(wage) = \\beta_0 + \\beta_1 educ + \\beta_2 exper + \\beta_3\\,\\underbrace{abil}_{\\text{unobserved}} + u\n\nOmitting ability biases \\hat\\beta_1 upward. A proxy $abil^* $ (e.g. an IQ score) can help if\n\nit is correlated with ability: \\;abil = \\delta_0 + \\delta_3\\,abil^* + v_3 with \\delta_3 \\neq 0,\nonce the proxy is included, the unobservable is no longer correlated with the regressors: E(abil \\mid educ, exper, abil^*) = E(abil\\mid abil^*)\n\nThen the plug-in solution (just add the proxy to the regression) gives consistent estimates of \\beta_1 and \\beta_2."
+    "text": "Using a proxy for something unobserved\n\n\\log(wage) = \\beta_0 + \\beta_1 educ + \\beta_2 exper + \\beta_3\\,\\underbrace{abil}_{\\text{unobserved}} + u\n\nOmitting ability biases \\hat\\beta_1, probably upward. A proxy for ability, e.g. an IQ score, can help if\n\nit is related to ability: \\;abil = \\delta_0 + \\delta_3\\,IQ + v_3 with \\delta_3 \\neq 0,\nonce IQ is known, ability is no longer related to the other regressors:\n\n\nE(abil \\mid educ, exper, IQ) = E(abil \\mid IQ) = \\delta_0 + \\delta_3\\, IQ\n\nThen the plug-in solution, simply adding the proxy to the regression, gives consistent estimates of \\beta_1 and \\beta_2."
   },
   {
     "objectID": "12-misspecification.html#example-iq-as-a-proxy-for-ability-wage2",
     "href": "12-misspecification.html#example-iq-as-a-proxy-for-ability-wage2",
     "title": "Misspecification and Data Problems",
     "section": "Example: IQ as a proxy for ability (wage2)",
-    "text": "Example: IQ as a proxy for ability (wage2)\n\np0 &lt;- lm(lwage ~ educ + exper + tenure + married + south + urban + black, data = wage2)\np1 &lt;- update(p0, . ~ . + IQ)\nround(cbind(without_IQ = coef(p0), with_IQ = coef(p1)[names(coef(p0))]), 4)\n\n#&gt;             without_IQ with_IQ\n#&gt; (Intercept)     5.3955  5.1764\n#&gt; educ            0.0654  0.0544\n#&gt; exper           0.0140  0.0141\n#&gt; tenure          0.0117  0.0114\n#&gt; married         0.1994  0.1998\n#&gt; south          -0.0909 -0.0802\n#&gt; urban           0.1839  0.1819\n#&gt; black          -0.1883 -0.1431\n\n\n\nThe return to education falls from 6.5% to 5.4% once IQ is controlled for: part of what looked like a return to schooling was ability.\nThe coefficient on black also shrinks in absolute value (from -0.188 to -0.143).\nIQ itself: \\hat\\beta_{IQ} = 0.0036 (t = 3.6), i.e. 10 more IQ points are associated with 3.6% higher wages."
+    "text": "Example: IQ as a proxy for ability (wage2)\n\np0 &lt;- lm(lwage ~ educ + exper + tenure + married + south + urban + black, data = wage2)\np1 &lt;- update(p0, . ~ . + IQ)\n\nWithout a proxy for ability:\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.113)}{5.40} + \\underset{\\small (0.00625)}{0.0654}\\,educ + \\underset{\\small (0.00319)}{0.0140}\\,exper + \\underset{\\small (0.00245)}{0.0117}\\,tenure + \\underset{\\small (0.0391)}{0.199}\\,married \\\\ & - \\underset{\\small (0.0262)}{0.0909}\\,south + \\underset{\\small (0.0270)}{0.184}\\,urban - \\underset{\\small (0.0377)}{0.188}\\,black \\\\ & n = 935,\\quad R^2 = 0.253 \\end{aligned}"
   },
   {
     "objectID": "12-misspecification.html#a-lagged-dependent-variable-as-a-proxy",
@@ -2013,21 +2013,21 @@
     "href": "12-misspecification.html#measurement-error-in-the-dependent-variable",
     "title": "Misspecification and Data Problems",
     "section": "Measurement error in the dependent variable",
-    "text": "Measurement error in the dependent variable\nLet y be the true variable and y^* the one we observe (reported savings, reported hours). The measurement error is e_0 = y^* - y, and the model we care about is y = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k + u. Substituting y = y^* - e_0:\n\ny^* = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k + \\underbrace{(u + e_0)}_{\\text{new error}}\n\n\n\nIf E(e_0) = 0 and e_0 is uncorrelated with the regressors, all Gauss–Markov assumptions still hold: OLS on the observed y^* is unbiased and consistent.\nThe only cost is precision: \\text{Var}(u + e_0) = \\sigma_u^2 + \\sigma_{e_0}^2 &gt; \\sigma_u^2, so standard errors are larger.\nIf instead e_0 is correlated with an x_j (e.g. the highly educated under-report income), MLR.4 fails and OLS is biased."
+    "text": "Measurement error in the dependent variable\nLet y^* be the true variable we want to explain (e.g. actual household saving), with\n\ny^* = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k + u\n\nWe only observe y, the reported value. The measurement error is e_0 = y - y^*. Substituting y^* = y - e_0:\n\ny = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k + \\underbrace{(u + e_0)}_{\\text{new error}}\n\n\n\nIf E(e_0) = 0 and e_0 is uncorrelated with the regressors, MLR.1–MLR.4 still hold: OLS on the observed y is unbiased and consistent.\nThe only cost is precision: \\text{Var}(u + e_0) = \\sigma_u^2 + \\sigma_{e_0}^2 &gt; \\sigma_u^2, so standard errors are larger.\nIf instead e_0 is correlated with an x_j (e.g. the highly educated under-report income), MLR.4 fails and OLS is biased."
   },
   {
     "objectID": "12-misspecification.html#measurement-error-in-an-explanatory-variable",
     "href": "12-misspecification.html#measurement-error-in-an-explanatory-variable",
     "title": "Misspecification and Data Problems",
     "section": "Measurement error in an explanatory variable",
-    "text": "Measurement error in an explanatory variable\nNow x_1 is measured with error: we observe x_1^* = x_1 + e_1 and run the regression with x_1^*. Everything depends on what e_1 is uncorrelated with.\n\n\n\nCase 1: \\text{Cov}(x_1^*, e_1) = 0\nThe error is unrelated to the measure we actually use. Then x_1^* is uncorrelated with the composite error and OLS is consistent; only \\sigma^2 and the standard errors grow.\n\n\n\nCase 2: \\text{Cov}(x_1, e_1) = 0 (CEV)\nThe classical errors-in-variables assumption: the error is unrelated to the true value. This is the usual case, and now OLS is inconsistent.\n\n\n\nThe two cases cannot both hold (unless \\sigma_{e_1}^2 = 0): under CEV, \\text{Cov}(x_1^*, e_1) = \\text{Cov}(x_1 + e_1, e_1) = \\sigma_{e_1}^2 \\neq 0."
+    "text": "Measurement error in an explanatory variable\nThe true model is \\;y = \\beta_0 + \\beta_1x_1^* + u, where x_1^* is the true value (e.g. actual family income). We only observe x_1, a mismeasured value, with measurement error e_1 = x_1 - x_1^*, and we run the regression with x_1. Everything depends on what e_1 is uncorrelated with.\n\n\n\nCase 1: \\text{Cov}(x_1, e_1) = 0\nThe error is unrelated to the observed measure we actually use. Then x_1 is uncorrelated with the composite error and OLS is consistent; only the error variance and the standard errors grow.\n\n\n\nCase 2: \\text{Cov}(x_1^*, e_1) = 0 (CEV)\nThe classical errors-in-variables assumption: the error is unrelated to the true value. This is the usual case, and now OLS is inconsistent.\n\n\n\nThe two cases cannot both hold (unless \\sigma_{e_1}^2 = 0): under CEV, x_1 = x_1^* + e_1, so \\text{Cov}(x_1, e_1) = \\text{Cov}(x_1^* + e_1, e_1) = \\sigma_{e_1}^2 \\neq 0."
   },
   {
     "objectID": "12-misspecification.html#where-attenuation-bias-comes-from",
     "href": "12-misspecification.html#where-attenuation-bias-comes-from",
     "title": "Misspecification and Data Problems",
     "section": "Where attenuation bias comes from",
-    "text": "Where attenuation bias comes from\nWrite the true model in terms of the variable we observe, x_1 = x_1^* - e_1:\n\ny = \\beta_0 + \\beta_1x_1 + u = \\beta_0 + \\beta_1x_1^* + \\underbrace{(u - \\beta_1 e_1)}_{\\text{new error}}\n\nThe regressor and the error now move together, and under CEV the covariance is\n\n\\text{Cov}(x_1^*,\\, u - \\beta_1e_1) = -\\beta_1\\text{Cov}(x_1 + e_1,\\, e_1) = -\\beta_1\\sigma_{e_1}^2\n\n\n\n\\text{plim}\\,\\hat\\beta_1 = \\beta_1 + \\frac{-\\beta_1\\sigma_{e_1}^2}{\\sigma_{x_1}^2 + \\sigma_{e_1}^2} = \\beta_1\\,\\underbrace{\\frac{\\sigma_{x_1}^2}{\\sigma_{x_1}^2+\\sigma_{e_1}^2}}_{\\text{between 0 and 1}}\n\nThe multiplying factor is always less than one: the estimate shrinks toward zero. This is attenuation bias, and a larger sample does not remove it."
+    "text": "Where attenuation bias comes from\nWrite the true model in terms of the variable we observe, using x_1^* = x_1 - e_1:\n\ny = \\beta_0 + \\beta_1x_1^* + u = \\beta_0 + \\beta_1x_1 + \\underbrace{(u - \\beta_1 e_1)}_{\\text{new error}}\n\nThe regressor and the error now move together, and under CEV the covariance is\n\n\\text{Cov}(x_1,\\, u - \\beta_1e_1) = -\\beta_1\\text{Cov}(x_1^* + e_1,\\, e_1) = -\\beta_1\\sigma_{e_1}^2\n\n\n\n\\text{plim}\\,\\hat\\beta_1 = \\beta_1 + \\frac{-\\beta_1\\sigma_{e_1}^2}{\\sigma_{x_1^*}^2 + \\sigma_{e_1}^2} = \\beta_1\\,\\underbrace{\\frac{\\sigma_{x_1^*}^2}{\\sigma_{x_1^*}^2+\\sigma_{e_1}^2}}_{\\text{between 0 and 1}}\n\nThe multiplying factor is always less than one: the estimate shrinks toward zero. This is attenuation bias, and a larger sample does not remove it."
   },
   {
     "objectID": "12-misspecification.html#interactive-attenuation-bias",
@@ -2048,14 +2048,14 @@
     "href": "12-misspecification.html#outliers-and-influential-observations",
     "title": "Misspecification and Data Problems",
     "section": "Outliers and influential observations",
-    "text": "Outliers and influential observations\nAn observation is influential if dropping it changes the estimates by a lot. OLS is sensitive because it minimizes squared residuals.\n\n\n\n\nClick the red dot (sales of $39.7 billion, about twice the next largest firm): the coefficient on sales goes from 0.00005 (t = 1.2) to 0.00019 (t = 2.2). Then switch to the log-log model and drop the same firm: the elasticity hardly moves, 1.084 vs 1.088. Logs shrink the range of the data, so they are much less sensitive."
+    "text": "Outliers and influential observations\nAn observation is influential if dropping it changes the estimates a lot. OLS is sensitive because it minimizes squared residuals: one large residual can dominate.\n\nrdchem, 32 chemical firms. One firm has sales of $39.7 billion, twice those of the next largest ($19.8 billion)."
   },
   {
     "objectID": "12-misspecification.html#what-to-do-about-outliers",
     "href": "12-misspecification.html#what-to-do-about-outliers",
     "title": "Misspecification and Data Problems",
     "section": "What to do about outliers",
-    "text": "What to do about outliers\n\nr_all  &lt;- lm(rdintens ~ sales + profmarg, data = rdchem)\nr_drop &lt;- lm(rdintens ~ sales + profmarg, data = rdchem[-which.max(rdchem$sales), ])\nround(cbind(all = coef(r_all), without_largest = coef(r_drop)), 5)\n\n#&gt;                 all without_largest\n#&gt; (Intercept) 2.62526         2.29685\n#&gt; sales       0.00005         0.00019\n#&gt; profmarg    0.04462         0.04784\n\n\n\n\n\nFirst check whether it is a data entry error (a misplaced decimal point, an extra zero).\nIf it is a genuine feature of the distribution, do not delete it silently.\nReport the results with and without the observation.\nConsider a log transformation, which narrows the range and often removes the problem.\n\n\n\n\n\n\n\n\n\nOutliers can be informative\n\n\nAn extreme value also adds variation in x, which lowers the standard errors. The goal is transparency, not removal."
+    "text": "What to do about outliers\n\nFirst check whether it is a data entry error (a misplaced decimal point, an extra zero).\nIf it is a genuine observation, do not delete it silently.\nReport the results with and without the observation.\nConsider a log transformation: in the log-log model of R&D spending, the elasticity with respect to sales is 1.084 with all firms and 1.088 without the largest one.\n\n\n\n\n\n\n\n\nOutliers can be informative\n\n\nAn extreme value also adds variation in x, which lowers the standard errors. The goal is transparency, not removal."
   },
   {
     "objectID": "12-misspecification.html#check-your-understanding",
@@ -2069,14 +2069,14 @@
     "href": "12-misspecification.html#r-toolkit-for-this-topic",
     "title": "Misspecification and Data Problems",
     "section": "R toolkit for this topic",
-    "text": "R toolkit for this topic\n\nlibrary(lmtest)\nresettest(m, power = 2:3, type = \"fitted\")      # RESET\n\n# proxy variable: just add it\nupdate(m, . ~ . + IQ)\n\n# influence diagnostics\nplot(m, which = 4)            # Cook's distance\ninfluence.measures(m)         # dfbeta, dffits, hat values\nm2 &lt;- update(m, data = df[-which.max(df$sales), ])   # refit without one observation\n\nsummary(m)$df[2]              # degrees of freedom: how many observations were kept\ncolSums(is.na(df))            # where are the missing values?"
+    "text": "R toolkit for this topic\n\nlibrary(lmtest)\nresettest(m, power = 2:3, type = \"fitted\")          # RESET\ncoef(summary(update(A, . ~ . + fitted(B))))         # Davidson-MacKinnon: test of model A\n\nupdate(m, . ~ . + IQ)                               # proxy variable: just add it\n\ncolSums(is.na(df)); nobs(m)                         # missing values, observations used\n\nplot(m, which = 4)                                  # Cook's distance\ninfluence.measures(m)                               # dfbeta, dffits, hat values\nupdate(m, data = df[-which.max(df$sales), ])        # refit without one observation\n\nquantreg::rq(y ~ x1 + x2, data = df)                # least absolute deviations"
   },
   {
     "objectID": "12-misspecification.html#key-takeaways",
     "href": "12-misspecification.html#key-takeaways",
     "title": "Misspecification and Data Problems",
     "section": "Key takeaways",
-    "text": "Key takeaways\n\n\n\nWrong functional form is an omitted variable problem: use logs, quadratics, interactions and the RESET test.\nA proxy variable can cut omitted variable bias: with IQ in the model, the return to education falls from 6.5% to 5.4%.\nMeasurement error in y: harmless on average. In x: attenuation bias and inconsistency.\nMissing data and nonrandom samples are harmless only if unrelated to y given the regressors.\nOutliers: investigate, report with and without, and consider logs.\n\n\n\nWhere this course ends\nThe remaining problems (endogeneity, simultaneity) need instrumental variables and 2SLS: Econometrics II.\nWooldridge ch. 15"
+    "text": "Key takeaways\n\n\n\nWrong functional form is an omitted variable problem: use F tests for squares, logs, and the RESET test. Non-nested models: Davidson–MacKinnon.\nA proxy variable can cut omitted variable bias: with IQ, the return to education falls from 6.5% to 5.4%.\nMeasurement error in y: harmless on average. In x: attenuation bias and inconsistency.\nMissing data and nonrandom samples are harmless only if unrelated to y given the regressors.\nOutliers: investigate, report with and without, consider logs. LAD resists outlying y values.\n\n\n\nWhere this course ends\nThe remaining problems (endogeneity, simultaneity) need instrumental variables and 2SLS: Econometrics II.\nWooldridge ch. 15"
   },
   {
     "objectID": "04-mlr-estimation.html#omitted-variables-with-more-regressors",
@@ -2952,5 +2952,131 @@
     "title": "Heteroskedasticity",
     "section": "Computer ownership: OLS vs. WLS",
     "text": "Computer ownership: OLS vs. WLS\nOLS, usual se in ( ), robust se in [ ]:\n\n\\begin{aligned} \\widehat{PC} &= - \\underset{\\small [0.496]}{\\underset{\\small (0.491)}{0.000432}} + \\underset{\\small [0.141]}{\\underset{\\small (0.137)}{0.0654}}\\,hsGPA + \\underset{\\small [0.0161]}{\\underset{\\small (0.0155)}{0.000565}}\\,ACT + \\underset{\\small [0.0880]}{\\underset{\\small (0.0930)}{0.221}}\\,parcoll \\end{aligned}\n\nWLS with \\hat h_i = \\hat y_i(1 - \\hat y_i):\n\n\\begin{aligned} \\widehat{PC} &=  \\underset{\\small (0.477)}{0.0262} + \\underset{\\small (0.130)}{0.0327}\\,hsGPA + \\underset{\\small (0.0155)}{0.00427}\\,ACT + \\underset{\\small (0.0863)}{0.215}\\,parcoll \\end{aligned}\n\nHaving a college-educated parent raises the probability of owning a PC by about 22 percentage points in both. The usual, robust and WLS standard errors are very close here."
+  },
+  {
+    "objectID": "12-misspecification.html#warm-up-a-missing-square",
+    "href": "12-misspecification.html#warm-up-a-missing-square",
+    "title": "Misspecification and Data Problems",
+    "section": "Warm-up: a missing square",
+    "text": "Warm-up: a missing square\nThe true model is \\;\\log(wage) = \\beta_0 + \\beta_1 educ + \\beta_2 exper + \\beta_3 exper^2 + u\\; with \\beta_3 \\neq 0, and MLR.1–MLR.4 hold. We estimate it without exper^2.\n\nWhat happens to the OLS estimates?\nA) Only the standard errors are affected, as with heteroskedasticity\nB) They are generally biased: exper^2 moves into the error, and it is correlated with exper\nC) Nothing: exper is already in the model\n\nThis is the omitted variable problem from Topic 4: an omitted variable that affects y and is correlated with an included regressor biases OLS. Here the omitted variable is a function of an included one: that is functional form misspecification."
+  },
+  {
+    "objectID": "12-misspecification.html#seeing-it-wages-and-experience",
+    "href": "12-misspecification.html#seeing-it-wages-and-experience",
+    "title": "Misspecification and Data Problems",
+    "section": "Seeing it: wages and experience",
+    "text": "Seeing it: wages and experience\n\nDots: the average \\log(wage) of workers with similar experience (3-year groups; larger dots = more workers). The quadratic (blue) follows the rise and the flattening, with a peak at about 24 years. The straight line (red) cannot bend: it is too high for new workers and for the most experienced ones."
+  },
+  {
+    "objectID": "12-misspecification.html#simple-remedies-first-test-the-squares",
+    "href": "12-misspecification.html#simple-remedies-first-test-the-squares",
+    "title": "Misspecification and Data Problems",
+    "section": "Simple remedies first: test the squares",
+    "text": "Simple remedies first: test the squares\nAdd squares (or interactions) and test them jointly with an F test:\n\nw0 &lt;- lm(lwage ~ educ + exper + tenure, data = wage1)\nw1 &lt;- lm(lwage ~ educ + exper + expersq + tenure + tenursq, data = wage1)\n\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.101)}{0.202} + \\underset{\\small (0.00716)}{0.0845}\\,educ + \\underset{\\small (0.00529)}{0.0293}\\,exper - \\underset{\\small (0.000114)}{0.000592}\\,exper^2 \\\\ & + \\underset{\\small (0.00724)}{0.0371}\\,tenure - \\underset{\\small (0.000249)}{0.000616}\\,tenure^2 \\\\ & n = 526,\\quad R^2 = 0.367 \\end{aligned}\n\n\n\\begin{aligned}\nH_0&: \\beta_{exper^2} = 0,\\ \\beta_{tenure^2} = 0\\\\\nH_1&: \\beta_{exper^2} \\neq 0 \\;\\text{ or }\\; \\beta_{tenure^2} \\neq 0\n\\end{aligned}\n\\qquad\nF = \\frac{(101.456 - 93.911)/2}{93.911/520} = 20.9\n\nThe 5% critical value of F_{2,520} is 3.01: reject. The squares belong in the model."
+  },
+  {
+    "objectID": "12-misspecification.html#example-reset-for-house-prices",
+    "href": "12-misspecification.html#example-reset-for-house-prices",
+    "title": "Misspecification and Data Problems",
+    "section": "Example: RESET for house prices",
+    "text": "Example: RESET for house prices\nprice = \\beta_0 + \\beta_1 lotsize + \\beta_2 sqrft + \\beta_3 bdrms + u, \\;n = 88, \\;k = 3:\n\nOriginal model: R^2_r = 0.672.\nWith \\hat y^2 and \\hat y^3 added: R^2_{ur} = 0.706.\nF = \\dfrac{(0.706 - 0.672)/2}{(1 - 0.706)/82} = 4.67. The 5% critical value of F_{2,82} is 3.11, \\;p = 0.012.\nReject H_0: the level-level model is misspecified.\n\n\nh1 &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\nresettest(h1, power = 2:3, type = \"fitted\")\n\n#&gt; \n#&gt;  RESET test\n#&gt; \n#&gt; data:  h1\n#&gt; RESET = 4.6682, df1 = 2, df2 = 82, p-value = 0.01202"
+  },
+  {
+    "objectID": "12-misspecification.html#the-log-log-model-passes",
+    "href": "12-misspecification.html#the-log-log-model-passes",
+    "title": "Misspecification and Data Problems",
+    "section": "The log-log model passes",
+    "text": "The log-log model passes\n\\log(price) = \\beta_0 + \\beta_1 \\log(lotsize) + \\beta_2 \\log(sqrft) + \\beta_3 bdrms + u:\n\nh2 &lt;- lm(lprice ~ llotsize + lsqrft + bdrms, data = hprice1)\nresettest(h2, power = 2:3, type = \"fitted\")\n\n#&gt; \n#&gt;  RESET test\n#&gt; \n#&gt; data:  h2\n#&gt; RESET = 2.565, df1 = 2, df2 = 82, p-value = 0.08308\n\n\n\nR^2_r = 0.643, \\;R^2_{ur} = 0.664, \\;F = 2.57, \\;p = 0.083: fail to reject at 5%.\nNo evidence of neglected nonlinearity in the log-log model: we prefer it. (Topic 11: it also showed no heteroskedasticity.)"
+  },
+  {
+    "objectID": "12-misspecification.html#non-nested-models",
+    "href": "12-misspecification.html#non-nested-models",
+    "title": "Misspecification and Data Problems",
+    "section": "Non-nested models",
+    "text": "Non-nested models\nTwo models are non-nested when neither is a special case of the other:\n\n\\begin{aligned}\n\\text{(A)}\\quad y &= \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + u\\\\\n\\text{(B)}\\quad y &= \\beta_0 + \\beta_1 \\log(x_1) + \\beta_2 \\log(x_2) + u\n\\end{aligned}\n\nNo restriction on (A) gives (B), so the F test cannot compare them. Two approaches:\n\nMizon–Richard: nest both in one larger model, y = \\gamma_0 + \\gamma_1 x_1 + \\gamma_2 x_2 + \\gamma_3 \\log(x_1) + \\gamma_4 \\log(x_2) + u, and test \\gamma_3 = \\gamma_4 = 0 (for A) and \\gamma_1 = \\gamma_2 = 0 (for B) with F tests.\nDavidson–MacKinnon: add the fitted values of (B), \\check y, to model (A). If (A) is correct, \\check y should not matter: a t test on its coefficient. Then do the same the other way round."
+  },
+  {
+    "objectID": "12-misspecification.html#example-davidsonmackinnon-for-house-prices",
+    "href": "12-misspecification.html#example-davidsonmackinnon-for-house-prices",
+    "title": "Misspecification and Data Problems",
+    "section": "Example: Davidson–MacKinnon for house prices",
+    "text": "Example: Davidson–MacKinnon for house prices\n\nprice on lotsize, sqrft, bdrms; \\; (B) price on \\log(lotsize), \\log(sqrft), bdrms.\n\n\nA &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\nB &lt;- lm(price ~ log(lotsize) + log(sqrft) + bdrms, data = hprice1)\ncoef(summary(update(A, . ~ . + fitted(B))))[\"fitted(B)\", ]   # test of model A\n\n#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) \n#&gt; 0.61227087 0.31593842 1.93794373 0.05603024\n\ncoef(summary(update(B, . ~ . + fitted(A))))[\"fitted(A)\", ]   # test of model B\n\n#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) \n#&gt; 0.71089209 0.38672834 1.83822082 0.06960721\n\n\n\nTesting (A): t = 1.94, p = 0.056. Testing (B): t = 1.84, p = 0.070.\nAt 5%, neither model is rejected; at 10%, both are. The test does not always pick a winner.\nWhen both pass (or both fail), choose on other grounds: \\bar R^2, economic sense, how the model will be used."
+  },
+  {
+    "objectID": "12-misspecification.html#why-the-plug-in-solution-works",
+    "href": "12-misspecification.html#why-the-plug-in-solution-works",
+    "title": "Misspecification and Data Problems",
+    "section": "Why the plug-in solution works",
+    "text": "Why the plug-in solution works\nSubstitute abil = \\delta_0 + \\delta_3 IQ + v_3 into the model:\n\n\\log(wage) = (\\beta_0 + \\beta_3\\delta_0) + \\beta_1 educ + \\beta_2 exper + (\\beta_3\\delta_3)\\, IQ + (u + \\beta_3 v_3)\n\n\nUnder condition 2, the new error u + \\beta_3 v_3 is uncorrelated with educ, exper and IQ: OLS estimates \\beta_1 and \\beta_2 consistently.\nThe intercept and the coefficient on IQ are not \\beta_0 and \\beta_3: we cannot recover the effect of ability itself.\n\n\nIf condition 2 fails, for example abil = \\delta_0 + \\delta_1 educ + \\delta_3 IQ + v_3, then \\text{plim}\\,\\hat\\beta_1 = \\beta_1 + \\beta_3\\delta_1. Still biased, but usually less than without the proxy, because IQ takes over much of the correlation."
+  },
+  {
+    "objectID": "12-misspecification.html#reading-the-iq-example",
+    "href": "12-misspecification.html#reading-the-iq-example",
+    "title": "Misspecification and Data Problems",
+    "section": "Reading the IQ example",
+    "text": "Reading the IQ example\n\nThe return to education falls from 6.5% to 5.4% once IQ is controlled for: part of what looked like a return to schooling was ability, as the omitted variable argument predicted.\nThe coefficient on black also shrinks in absolute value, from -0.188 to -0.143.\n\\hat\\beta_{IQ} = 0.0036 (t = 3.6): 10 more IQ points go with 3.6% higher wages. This is \\beta_3\\delta_3, not the effect of ability.\nIn Midterm 1 (question 4), IQ and KWW, two ability measures, were jointly highly significant (F = 22.2) in a similar wage equation.\n\n\nDoes the return to education depend on ability? Adding educ \\times IQ gives a coefficient of 0.00034 with t = 0.89: no evidence of an interaction."
+  },
+  {
+    "objectID": "12-misspecification.html#missing-data",
+    "href": "12-misspecification.html#missing-data",
+    "title": "Misspecification and Data Problems",
+    "section": "Missing data",
+    "text": "Missing data\n\ncolSums(is.na(wage2[, c(\"lwage\", \"educ\", \"exper\", \"IQ\", \"meduc\", \"feduc\")]))\n\n#&gt; lwage  educ exper    IQ meduc feduc \n#&gt;     0     0     0     0    78   194\n\nm3 &lt;- lm(lwage ~ educ + exper + meduc + feduc, data = wage2)\nnobs(m3)                       # observations actually used, out of 935\n\n#&gt; [1] 722\n\n\n\nR silently drops every observation with a missing value in any variable of the model: adding meduc and feduc cuts the sample from 935 to 722.\nIf values are missing at random, the only cost is precision.\nIf they are missing systematically (e.g. people with low education are less likely to report their parents’ education), OLS on the remaining sample can be biased."
+  },
+  {
+    "objectID": "12-misspecification.html#nonrandom-samples",
+    "href": "12-misspecification.html#nonrandom-samples",
+    "title": "Misspecification and Data Problems",
+    "section": "Nonrandom samples",
+    "text": "Nonrandom samples\nExogenous sample selection, based on the regressors, is harmless:\n\ne.g. a sample of people older than 35 only. OLS is still unbiased for that population: E(u \\mid \\mathbf x) = 0 still holds in the selected sample.\n\nEndogenous sample selection, based on the dependent variable, biases OLS:\n\ne.g. a wealth equation estimated only on households with wealth below $250,000. The sample cuts off large values of u, so MLR.2 (random sampling) fails.\nSimilarly, if IQ scores are easier to obtain for people with high IQ, the sample over-represents them."
+  },
+  {
+    "objectID": "12-misspecification.html#the-estimates-with-and-without-the-largest-firm",
+    "href": "12-misspecification.html#the-estimates-with-and-without-the-largest-firm",
+    "title": "Misspecification and Data Problems",
+    "section": "The estimates with and without the largest firm",
+    "text": "The estimates with and without the largest firm\n\nr_all  &lt;- lm(rdintens ~ sales + profmarg, data = rdchem)\nr_drop &lt;- lm(rdintens ~ sales + profmarg, data = rdchem[-which.max(rdchem$sales), ])\n\nAll 32 firms (R^2 = 0.076):\n\n\\begin{aligned} \\widehat{rdintens} &=  \\underset{\\small (0.5855)}{2.63} + \\underset{\\small (0.00004407)}{0.00005338}\\,sales + \\underset{\\small (0.04618)}{0.04462}\\,profmarg \\end{aligned}\n\nWithout the largest firm (n = 31, R^2 = 0.173):\n\n\\begin{aligned} \\widehat{rdintens} &=  \\underset{\\small (0.5918)}{2.30} + \\underset{\\small (0.00008420)}{0.0001856}\\,sales + \\underset{\\small (0.04448)}{0.04784}\\,profmarg \\end{aligned}\n\n\nThe effect of sales becomes more than three times larger (0.000053 \\to 0.000186) and turns significant (t from 1.21 to 2.20).\nOne firm out of 32 changes the conclusion."
+  },
+  {
+    "objectID": "12-misspecification.html#interactive-one-firm-two-conclusions",
+    "href": "12-misspecification.html#interactive-one-firm-two-conclusions",
+    "title": "Misspecification and Data Problems",
+    "section": "Interactive: one firm, two conclusions",
+    "text": "Interactive: one firm, two conclusions\n\n\n\n\nClick the red dot or the button: the coefficient on sales goes from 0.00005 (t = 1.2) to 0.00019 (t = 2.2). Then switch to the log-log model and drop the same firm: the elasticity hardly moves, 1.084 vs 1.088. Logs shrink the range of the data, so they are much less sensitive."
+  },
+  {
+    "objectID": "12-misspecification.html#lad-minimize-absolute-not-squared-residuals",
+    "href": "12-misspecification.html#lad-minimize-absolute-not-squared-residuals",
+    "title": "Misspecification and Data Problems",
+    "section": "LAD: minimize absolute, not squared, residuals",
+    "text": "LAD: minimize absolute, not squared, residuals\n\n\\begin{aligned}\n\\text{OLS:}&\\quad \\min_{\\mathbf b} \\sum_{i=1}^n (y_i - b_0 - b_1x_{i1} - \\dots - b_kx_{ik})^2\\\\\n\\text{LAD:}&\\quad \\min_{\\mathbf b} \\sum_{i=1}^n \\big|y_i - b_0 - b_1x_{i1} - \\dots - b_kx_{ik}\\big|\n\\end{aligned}\n\n\nSquaring makes one large residual count a lot; the absolute value gives it less weight. LAD is less affected by unusual values of y.\nOLS estimates the conditional mean E(y \\mid \\mathbf x); LAD estimates the conditional median. They coincide when the distribution of u is symmetric about zero.\nThere is no formula: the estimates are found numerically. Inference is valid in large samples.\nIn R: quantreg::rq(y ~ x1 + x2, data = d)."
+  },
+  {
+    "objectID": "12-misspecification.html#lad-on-the-rd-data",
+    "href": "12-misspecification.html#lad-on-the-rd-data",
+    "title": "Misspecification and Data Problems",
+    "section": "LAD on the R&D data",
+    "text": "LAD on the R&D data\n\nq_all  &lt;- rq(rdintens ~ sales + profmarg, data = rdchem)\nq_drop &lt;- rq(rdintens ~ sales + profmarg, data = rdchem[-which.max(rdchem$sales), ])\n\n\n\n\ncoefficient on sales\nall 32 firms\nwithout the largest\n\n\n\n\nOLS\n0.000053\n0.000186\n\n\nLAD\n0.000019\n0.000138\n\n\n\n\nLAD also changes a lot when the largest firm is dropped. That firm is unusual in x (sales), not in y, and LAD only protects against unusual values of y.\nWith all firms, LAD gives a much larger effect of the profit margin (0.118, t = 2.7) than OLS (0.045, t = 0.97): the conditional median and the conditional mean can tell different stories."
+  },
+  {
+    "objectID": "12-misspecification.html#adding-iq-as-a-proxy-for-ability",
+    "href": "12-misspecification.html#adding-iq-as-a-proxy-for-ability",
+    "title": "Misspecification and Data Problems",
+    "section": "Adding IQ as a proxy for ability",
+    "text": "Adding IQ as a proxy for ability\n\n\\begin{aligned} \\widehat{\\log(wage)} &=  \\underset{\\small (0.128)}{5.18} + \\underset{\\small (0.00693)}{0.0544}\\,educ + \\underset{\\small (0.00317)}{0.0141}\\,exper + \\underset{\\small (0.00244)}{0.0114}\\,tenure \\\\ & + \\underset{\\small (0.0388)}{0.200}\\,married - \\underset{\\small (0.0263)}{0.0802}\\,south + \\underset{\\small (0.0268)}{0.182}\\,urban \\\\ & - \\underset{\\small (0.0395)}{0.143}\\,black + \\underset{\\small (0.000992)}{0.00356}\\,IQ \\\\ & n = 935,\\quad R^2 = 0.263 \\end{aligned}\n\nCompare with the previous slide: the coefficient on educ falls from 0.0654 to 0.0544."
+  },
+  {
+    "objectID": "12-misspecification.html#seeing-it-in-the-residuals",
+    "href": "12-misspecification.html#seeing-it-in-the-residuals",
+    "title": "Misspecification and Data Problems",
+    "section": "Seeing it in the residuals",
+    "text": "Seeing it in the residuals\nIf the functional form is right, the residuals show no pattern against the regressors. Residuals of the linear model, averaged by experience:\n\nThe residuals are negative at both ends and positive in the middle: an inverted U that the model left in the error term. Adding exper^2 removes it."
+  },
+  {
+    "objectID": "12-misspecification.html#another-misfit-levels-instead-of-logs",
+    "href": "12-misspecification.html#another-misfit-levels-instead-of-logs",
+    "title": "Misspecification and Data Problems",
+    "section": "Another misfit: levels instead of logs",
+    "text": "Another misfit: levels instead of logs\n\nCEO salaries and firm sales (ceosal1, 209 firms). In levels, most firms are squeezed into a corner and a few very large ones pull the line. In logs, the points form an even cloud around a straight line: the log-log form fits the data."
   }
 ]

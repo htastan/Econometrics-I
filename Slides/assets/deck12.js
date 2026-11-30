@@ -100,9 +100,9 @@
   UI.widget('meas-error', host => {
     const S = UI.scaffold(host);
     let se = 1, busy = null;
-    const P = new UI.Plot(S.plotHost, { w: 640, h: 290, xlim: [-4.5, 4.5], ylim: [-6, 6], xlab: 'measured x* = x + e', ylab: 'y' });
+    const P = new UI.Plot(S.plotHost, { w: 640, h: 290, xlim: [-4.5, 4.5], ylim: [-6, 6], xlab: 'observed x = x* + e', ylab: 'y' });
     UI.slider(S.controls, { label: 'sd of the measurement error \\(\\sigma_e\\)', min: 0, max: 3, step: 0.05, value: se, fmt: v => v.toFixed(2), onInput: v => { se = v; clearTimeout(busy); busy = setTimeout(run, 25); } });
-    const note = UI.el('p', { class: 'small muted', html: 'True model: \\(y = 1 + 1\\cdot x + u\\), \\(\\;x \\sim N(0,1)\\), \\(u \\sim N(0,1)\\); we only observe \\(x^* = x + e\\)' });
+    const note = UI.el('p', { class: 'small muted', html: 'True model: \\(y = 1 + 1\\cdot x^* + u\\), \\(\\;x^* \\sim N(0,1)\\), \\(u \\sim N(0,1)\\); we only observe \\(x = x^* + e\\)' });
     S.controls.appendChild(note); UI.renderMath(note);
     const out = UI.readout(S.out);
     function run() {
@@ -119,7 +119,7 @@
       P.fn(v => last.f.b0 + last.f.b1 * v, { color: C.orange, width: 3.2 });
       const plim = 1 / (1 + se * se);
       out.innerHTML = `<span style="color:${C.green}"><b>True</b></span> slope: 1.00 &nbsp; <span style="color:${C.orange}"><b>OLS</b></span> with the mismeasured x: <span class="big">${E.fmt(E.mean(est), 3)}</span><br><br>` +
-        `\\(\\text{plim}\\,\\hat\\beta_1 = \\beta_1\\dfrac{\\sigma_x^2}{\\sigma_x^2 + \\sigma_e^2} = \\dfrac{1}{1 + ${E.fmt(se * se, 2)}} = ${E.fmt(plim, 3)}\\)<br><br>` +
+        `\\(\\text{plim}\\,\\hat\\beta_1 = \\beta_1\\dfrac{\\sigma_{x^*}^2}{\\sigma_{x^*}^2 + \\sigma_e^2} = \\dfrac{1}{1 + ${E.fmt(se * se, 2)}} = ${E.fmt(plim, 3)}\\)<br><br>` +
         (se < 0.05 ? `<span class="good">No measurement error: OLS is consistent.</span>` :
           `<span class="bad">Attenuation bias:</span> the estimate is pulled <b>toward zero</b>, here by about ${E.fmt(100 * (1 - plim), 0)}%. More data does not help: this is inconsistency, not noise.`);
       UI.renderMath(out);

@@ -218,7 +218,7 @@
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Misspecification and Data Problems</h1>
-  <p class="subtitle">Topic 12 · Functional form, proxy variables, measurement error and outliers</p>
+  <p class="subtitle">Topic 12 · Functional form, proxy variables, measurement error, data problems and LAD</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -240,10 +240,11 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 <div class="objectives">
 <p><strong>By the end of this lecture you should be able to</strong></p>
 <ul>
-<li>detect <strong>functional form misspecification</strong> with the <strong>RESET</strong> test</li>
+<li>detect <strong>functional form misspecification</strong> with <span class="math inline">F</span> tests and the <strong>RESET</strong> test</li>
+<li>compare <strong>non-nested</strong> models</li>
 <li>use <strong>proxy variables</strong> to reduce omitted variable bias</li>
 <li>explain the consequences of <strong>measurement error</strong> in <span class="math inline">y</span> and in <span class="math inline">x</span></li>
-<li>recognize problems caused by <strong>missing data</strong>, <strong>nonrandom samples</strong> and <strong>outliers</strong></li>
+<li>recognize problems caused by <strong>missing data</strong>, <strong>nonrandom samples</strong> and <strong>outliers</strong>, and know what <strong>LAD</strong> does</li>
 </ul>
 </div>
 </div><div class="column" style="width:45%;">
@@ -258,53 +259,75 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 </div>
 <div class="card">
 <p><span class="ct">Previously</span></p>
-<p>Heteroskedasticity broke <strong>MLR.5</strong> but left the estimates unbiased. Today we attack <strong>MLR.4</strong>.</p>
+<p>Heteroskedasticity broke <strong>MLR.5</strong> but left the estimates unbiased. Today we look at problems that break <strong>MLR.4</strong>.</p>
 </div>
 </div></div>
 </section>
-<section id="warm-up-which-problem-is-the-most-serious" class="slide level2 smaller">
-<h2>Warm-up: which problem is the most serious?</h2>
-<div class="quiz" data-id="w12-warmup" data-answer="c">
-<p><strong>Which does the most damage to OLS: (i) heteroskedasticity, (ii) omitting a relevant variable or using the wrong functional form, or (iii) measurement error in an explanatory variable?</strong></p>
-<p><span data-opt="a">A) (i) is the worst: heteroskedasticity makes OLS biased</span></p>
-<p><span data-opt="b">B) (i), (ii) and (iii) are equally bad: each one violates a Gauss–Markov assumption</span></p>
-<p><span data-opt="c">C) (ii) and (iii) are worse: they violate MLR.4 and make OLS <strong>biased and inconsistent</strong>, while (i) only distorts the standard errors</span></p>
+<section id="warm-up-a-missing-square" class="slide level2 smaller">
+<h2>Warm-up: a missing square</h2>
+<p>The true model is <span class="math inline">\;\log(wage) = \beta_0 + \beta_1 educ + \beta_2 exper + \beta_3 exper^2 + u\;</span> with <span class="math inline">\beta_3 \neq 0</span>, and MLR.1–MLR.4 hold. We estimate it <strong>without</strong> <span class="math inline">exper^2</span>.</p>
+<div class="quiz" data-id="w12-warmup" data-answer="b">
+<p><strong>What happens to the OLS estimates?</strong></p>
+<p><span data-opt="a">A) Only the standard errors are affected, as with heteroskedasticity</span></p>
+<p><span data-opt="b">B) They are generally biased: <span class="math inline">exper^2</span> moves into the error, and it is correlated with <span class="math inline">exper</span></span></p>
+<p><span data-opt="c">C) Nothing: <span class="math inline">exper</span> is already in the model</span></p>
 <div class="explain">
-<p>Heteroskedasticity affects only inference, and robust standard errors repair it. Anything that puts something correlated with <span class="math inline">x</span> into the error term, such as an <strong>omitted variable</strong>, a <strong>wrong functional form</strong> or <strong>measurement error in <span class="math inline">x</span></strong>, violates MLR.4 and no amount of data can fix it.</p>
+<p>This is the omitted variable problem from Topic 4: an omitted variable that affects <span class="math inline">y</span> and is correlated with an included regressor biases OLS. Here the omitted variable is a <strong>function</strong> of an included one: that is <strong>functional form misspecification</strong>.</p>
 </div>
 </div>
 </section>
 <section>
-<section id="functional-form" class="title-slide slide level1 section-slide center">
-<h1>Functional form</h1>
-<p>When the model is wrong in shape rather than in variables: detecting it with <strong>RESET</strong>.</p>
+<section id="functional-form-misspecification" class="title-slide slide level1 section-slide center">
+<h1>Functional form misspecification</h1>
+<p>When the model has the wrong shape: <span class="math inline">F</span> tests, the RESET test, and non-nested models.</p>
 </section>
-<section id="what-counts-as-misspecification" class="slide level2 smaller">
+<section id="what-counts-as-misspecification" class="slide level2">
 <h2>What counts as misspecification?</h2>
-<p>A model is <strong>misspecified in functional form</strong> when it does not capture the relationship between <span class="math inline">y</span> and the <strong>observed</strong> regressors. Examples:</p>
+<p>A model is <strong>misspecified in functional form</strong> when it does not correctly capture the relationship between <span class="math inline">y</span> and the <strong>observed</strong> regressors. Examples:</p>
 <ul>
 <li>fitting a level-level model when a <strong>log</strong> model is correct,</li>
 <li>leaving out a <strong>quadratic</strong> term that belongs in the model,</li>
-<li>leaving out an <strong>interaction</strong> such as <span class="math inline">female\cdot educ</span>.</li>
+<li>leaving out an <strong>interaction</strong> such as <span class="math inline">female \times educ</span>.</li>
 </ul>
 <div class="fragment">
 <p>This is a special kind of <strong>omitted variable</strong> problem: the omitted variable is a <strong>function of the included regressors</strong>, so it is correlated with them and MLR.4 fails.</p>
-<div title="Simple remedies first">
-<div class="callout callout-tip callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
 </div>
-<p><strong>Simple remedies first</strong></p>
+</section>
+<section id="seeing-it-wages-and-experience" class="slide level2">
+<h2>Seeing it: wages and experience</h2>
+
+<img data-src="12-misspecification_files/figure-revealjs/unnamed-chunk-1-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>Dots: the average <span class="math inline">\log(wage)</span> of workers with similar experience (3-year groups; larger dots = more workers). The quadratic (blue) follows the rise and the flattening, with a peak at about 24 years. The straight line (red) cannot bend: it is too high for new workers and for the most experienced ones.</p>
+</section>
+<section id="seeing-it-in-the-residuals" class="slide level2">
+<h2>Seeing it in the residuals</h2>
+<p>If the functional form is right, the residuals show <strong>no pattern</strong> against the regressors. Residuals of the <strong>linear</strong> model, averaged by experience:</p>
+
+<img data-src="12-misspecification_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>The residuals are <strong>negative</strong> at both ends and <strong>positive</strong> in the middle: an inverted U that the model left in the error term. Adding <span class="math inline">exper^2</span> removes it.</p>
+</section>
+<section id="another-misfit-levels-instead-of-logs" class="slide level2">
+<h2>Another misfit: levels instead of logs</h2>
+
+<img data-src="12-misspecification_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1650"><p>CEO salaries and firm sales (<code>ceosal1</code>, 209 firms). In levels, most firms are squeezed into a corner and a few very large ones pull the line. In logs, the points form an even cloud around a straight line: the <strong>log-log</strong> form fits the data.</p>
+</section>
+<section id="simple-remedies-first-test-the-squares" class="slide level2">
+<h2>Simple remedies first: test the squares</h2>
+<p>Add squares (or interactions) and test them <strong>jointly</strong> with an <span class="math inline">F</span> test:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>w0 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> tenure, <span class="at">data =</span> wage1)</span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>w1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq, <span class="at">data =</span> wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="callout-content">
-<p>Use <span class="math inline">F</span> tests for joint significance of squares and interactions, and try <strong>logs</strong> for strictly positive variables. Both usually solve the problem.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.101)}{0.202} + \underset{\small (0.00716)}{0.0845}\,educ + \underset{\small (0.00529)}{0.0293}\,exper - \underset{\small (0.000114)}{0.000592}\,exper^2 \\ &amp; + \underset{\small (0.00724)}{0.0371}\,tenure - \underset{\small (0.000249)}{0.000616}\,tenure^2 \\ &amp; n = 526,\quad R^2 = 0.367 \end{aligned}
+</span></p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \beta_{exper^2} = 0,\ \beta_{tenure^2} = 0\\
+H_1&amp;: \beta_{exper^2} \neq 0 \;\text{ or }\; \beta_{tenure^2} \neq 0
+\end{aligned}
+\qquad
+F = \frac{(101.456 - 93.911)/2}{93.911/520} = 20.9
+</span></p>
+<p>The 5% critical value of <span class="math inline">F_{2,520}</span> is 3.01: <strong>reject</strong>. The squares belong in the model.</p>
 </section>
 <section id="ramseys-reset-test-the-idea" class="slide level2 smaller">
 <h2>Ramsey’s RESET test: the idea</h2>
@@ -317,38 +340,76 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 <p><span class="math display">
 \hat y_i^2 = \big(\hat\beta_0 + \hat\beta_1x_{i1} + \dots\big)^2 = \dots + \hat\beta_1^2x_{i1}^2 + 2\hat\beta_1\hat\beta_2x_{i1}x_{i2} + \dots
 </span></p>
-<p>already contains <strong>all the squares and cross products</strong> of the <span class="math inline">x_j</span>, in one variable. Adding <span class="math inline">\hat y^2</span> and <span class="math inline">\hat y^3</span> therefore tests for neglected nonlinearity using only <strong>2</strong> degrees of freedom.</p>
+<p>already contains <strong>all the squares and cross products</strong> of the <span class="math inline">x_j</span>, in one variable. Adding <span class="math inline">\hat y^2</span> and <span class="math inline">\hat y^3</span> tests for neglected nonlinearity using only <strong>2</strong> degrees of freedom.</p>
 </section>
 <section id="reset-step-by-step" class="slide level2 smaller">
 <h2>RESET step by step</h2>
 <div class="card">
-<p><span class="ct">Step 1 — estimate the original model and save the fitted values</span></p>
-<p><span class="math display">\hat y_i = \hat\beta_0 + \hat\beta_1x_{i1} + \dots + \hat\beta_kx_{ik}, \qquad \text{SSR}_r = \textstyle\sum_i \hat u_i^2</span></p>
+<p><span class="ct">Step 1: estimate the original model and save the fitted values</span></p>
+<p><span class="math display">\hat y_i = \hat\beta_0 + \hat\beta_1x_{i1} + \dots + \hat\beta_kx_{ik}, \qquad R^2_r</span></p>
 </div>
 <div class="card">
-<p><span class="ct">Step 2 — re-estimate with <span class="math inline">\hat y^2</span> and <span class="math inline">\hat y^3</span> added as two new regressors</span></p>
-<p><span class="math display">y = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + \textcolor{#d9622b}{\gamma_1\hat y^2} + \textcolor{#c0392b}{\gamma_2\hat y^3} + error, \qquad \text{SSR}_{ur}</span></p>
+<p><span class="ct">Step 2: re-estimate with <span class="math inline">\hat y^2</span> and <span class="math inline">\hat y^3</span> added as two new regressors</span></p>
+<p><span class="math display">y = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + \textcolor{#d9622b}{\gamma_1\hat y^2} + \textcolor{#c0392b}{\gamma_2\hat y^3} + error, \qquad R^2_{ur}</span></p>
 </div>
 <div class="card">
-<p><span class="ct">Step 3 — test the two added terms jointly with an <span class="math inline">F</span> test</span></p>
+<p><span class="ct">Step 3: test the two added terms jointly with an <span class="math inline">F</span> test</span></p>
 <p>The original model is the <strong>restricted</strong> model: it is what we get by setting <span class="math inline">\textcolor{#d9622b}{\gamma_1} = \textcolor{#c0392b}{\gamma_2} = 0</span>.</p>
 </div>
 </section>
-<section id="reset-hypotheses-and-the-test-statistic" class="slide level2 smaller">
+<section id="reset-hypotheses-and-the-test-statistic" class="slide level2">
 <h2>RESET: hypotheses and the test statistic</h2>
 <p><span class="math display">
-H_0: \textcolor{#d9622b}{\gamma_1} = \textcolor{#c0392b}{\gamma_2} = 0 \qquad\text{(the functional form is correct)}
+\begin{aligned}
+H_0&amp;: \textcolor{#d9622b}{\gamma_1} = 0,\ \textcolor{#c0392b}{\gamma_2} = 0 &amp;&amp; \text{(the functional form is correct)}\\
+H_1&amp;: \textcolor{#d9622b}{\gamma_1} \neq 0 \;\text{ or }\; \textcolor{#c0392b}{\gamma_2} \neq 0 &amp;&amp; \text{(neglected nonlinearity)}
+\end{aligned}
 </span></p>
+<p>With <span class="math inline">q = 2</span> restrictions and <span class="math inline">k + 2</span> regressors in the unrestricted model:</p>
 <p><span class="math display">
-H_1: \textcolor{#d9622b}{\gamma_1} \neq 0 \;\text{ or }\; \textcolor{#c0392b}{\gamma_2} \neq 0 \qquad\text{(neglected nonlinearity: the model is misspecified)}
+F = \frac{(R^2_{ur} - R^2_{r})/2}{(1-R^2_{ur})/(n-k-3)} \;\stackrel{H_0}{\sim}\; F_{2,\,n-k-3}
 </span></p>
-<div class="fragment">
-<p>With <span class="math inline">q = 2</span> restrictions and <span class="math inline">k+2</span> regressors in the unrestricted model:</p>
-<p><span class="math display">
-F = \frac{(\text{SSR}_r - \text{SSR}_{ur})/2}{\text{SSR}_{ur}/(n-k-3)} \;=\; \frac{(R^2_{ur} - R^2_{r})/2}{(1-R^2_{ur})/(n-k-3)} \;\stackrel{H_0}{\sim}\; F_{2,\,n-k-3}
-</span></p>
-<p>A <strong>large</strong> <span class="math inline">F</span> (small p-value) is evidence <strong>against</strong> the functional form. Note <span class="math inline">H_1</span> does not say <em>which</em> form is right.</p>
+<p>A <strong>large</strong> <span class="math inline">F</span> is evidence <strong>against</strong> the functional form. <span class="math inline">H_1</span> does not say <em>which</em> form is right.</p>
+</section>
+<section id="example-reset-for-house-prices" class="slide level2">
+<h2>Example: RESET for house prices</h2>
+<p><span class="math inline">price = \beta_0 + \beta_1 lotsize + \beta_2 sqrft + \beta_3 bdrms + u</span>, <span class="math inline">\;n = 88</span>, <span class="math inline">\;k = 3</span>:</p>
+<ol type="1">
+<li>Original model: <span class="math inline">R^2_r = 0.672</span>.</li>
+<li>With <span class="math inline">\hat y^2</span> and <span class="math inline">\hat y^3</span> added: <span class="math inline">R^2_{ur} = 0.706</span>.</li>
+<li><span class="math inline">F = \dfrac{(0.706 - 0.672)/2}{(1 - 0.706)/82} = 4.67</span>. The 5% critical value of <span class="math inline">F_{2,82}</span> is 3.11, <span class="math inline">\;p = 0.012</span>.</li>
+<li><strong>Reject <span class="math inline">H_0</span>:</strong> the level-level model is misspecified.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
+<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">resettest</span>(h1, <span class="at">power =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">type =</span> <span class="st">"fitted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;  RESET test
+#&gt; 
+#&gt; data:  h1
+#&gt; RESET = 4.6682, df1 = 2, df2 = 82, p-value = 0.01202</code></pre>
 </div>
+</div>
+</section>
+<section id="the-log-log-model-passes" class="slide level2">
+<h2>The log-log model passes</h2>
+<p><span class="math inline">\log(price) = \beta_0 + \beta_1 \log(lotsize) + \beta_2 \log(sqrft) + \beta_3 bdrms + u</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>h2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lprice <span class="sc">~</span> llotsize <span class="sc">+</span> lsqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
+<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">resettest</span>(h2, <span class="at">power =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">type =</span> <span class="st">"fitted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;  RESET test
+#&gt; 
+#&gt; data:  h2
+#&gt; RESET = 2.565, df1 = 2, df2 = 82, p-value = 0.08308</code></pre>
+</div>
+</div>
+<ul>
+<li><span class="math inline">R^2_r = 0.643</span>, <span class="math inline">\;R^2_{ur} = 0.664</span>, <span class="math inline">\;F = 2.57</span>, <span class="math inline">\;p = 0.083</span>: <strong>fail to reject</strong> at 5%.</li>
+<li>No evidence of neglected nonlinearity in the log-log model: we prefer it. (Topic 11: it also showed no heteroskedasticity.)</li>
+</ul>
 </section>
 <section id="interactive-reset-on-house-prices" class="slide level2 smaller">
 <h2>Interactive: RESET on house prices</h2>
@@ -356,7 +417,7 @@ F = \frac{(\text{SSR}_r - \text{SSR}_{ur})/2}{\text{SSR}_{ur}/(n-k-3)} \;=\; \fr
 
 </div>
 <aside class="notes">
-<p>Walk through the three steps with the segmented control. Step 1: y against yhat, the 45-degree line shows what the model predicts. Step 2: the residuals still curve with yhat, so yhat^2 and yhat^3 pick something up. Step 3: the F statistic falls in the rejection region for the level-level model but not for the log-log model.</p>
+<p>A recap of the two examples. Walk through the three steps with the segmented control. Step 1: y against yhat. Step 2: the residuals still curve with yhat, so yhat^2 and yhat^3 pick something up. Step 3: the F statistic falls in the rejection region for the level-level model but not for the log-log model.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -369,93 +430,131 @@ F = \frac{(\text{SSR}_r - \text{SSR}_{ur})/2}{\text{SSR}_{ur}/(n-k-3)} \;=\; \fr
           display:block!important;
       }</style></aside>
 </section>
-<section id="reset-in-r" class="slide level2 smaller">
-<h2>RESET in R</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">resettest</span>(h1, <span class="at">power =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">type =</span> <span class="st">"fitted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt; 
-#&gt;  RESET test
-#&gt; 
-#&gt; data:  h1
-#&gt; RESET = 4.6682, df1 = 2, df2 = 82, p-value = 0.01202</code></pre>
-</div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>h2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lprice <span class="sc">~</span> llotsize <span class="sc">+</span> lsqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">resettest</span>(h2, <span class="at">power =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">type =</span> <span class="st">"fitted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt; 
-#&gt;  RESET test
-#&gt; 
-#&gt; data:  h2
-#&gt; RESET = 2.565, df1 = 2, df2 = 82, p-value = 0.08308</code></pre>
-</div>
-</div>
-<p>The level-level model is rejected at 5% (<span class="math inline">p = 0.012</span>); the log-log model is not (<span class="math inline">p = 0.083</span>). We prefer the <strong>log-log</strong> specification.</p>
-</section>
-<section id="what-reset-can-and-cannot-do" class="slide level2 smaller">
+<section id="what-reset-can-and-cannot-do" class="slide level2">
 <h2>What RESET can and cannot do</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>Can</strong></p>
+<div class="card">
+<p><span class="ct">Can</span></p>
 <ul>
 <li>detect neglected <strong>nonlinearities</strong> in the included regressors</li>
 <li>work with any <span class="math inline">k</span>, using only 2 degrees of freedom</li>
 </ul>
+</div>
 </div><div class="column" style="width:50%;">
-<p><strong>Cannot</strong></p>
+<div class="card">
+<p><span class="ct">Cannot</span></p>
 <ul>
 <li>tell you <strong>how</strong> to fix the model</li>
 <li>detect an omitted variable that enters <strong>linearly</strong></li>
-<li>substitute for a test of heteroskedasticity</li>
+<li>replace a test for heteroskedasticity</li>
 </ul>
-</div></div>
-<div class="fragment">
-<p><strong>Non-nested models</strong>, e.g.&nbsp;<span class="math inline">y = \beta_0+\beta_1x_1+\beta_2x_2+u</span> vs.&nbsp;<span class="math inline">y = \beta_0+\beta_1\log x_1+\beta_2\log x_2+u</span>, cannot be compared with an <span class="math inline">F</span> test. Options: the <strong>Mizon–Richard</strong> approach (nest both in a larger model) or the <strong>Davidson–MacKinnon</strong> test (add the fitted values of one model to the other). Both can reject both models, or neither.</p>
 </div>
+</div></div>
+</section>
+<section id="non-nested-models" class="slide level2">
+<h2>Non-nested models</h2>
+<p>Two models are <strong>non-nested</strong> when neither is a special case of the other:</p>
+<p><span class="math display">
+\begin{aligned}
+\text{(A)}\quad y &amp;= \beta_0 + \beta_1 x_1 + \beta_2 x_2 + u\\
+\text{(B)}\quad y &amp;= \beta_0 + \beta_1 \log(x_1) + \beta_2 \log(x_2) + u
+\end{aligned}
+</span></p>
+<p>No restriction on (A) gives (B), so the <span class="math inline">F</span> test cannot compare them. Two approaches:</p>
+<ul>
+<li><strong>Mizon–Richard:</strong> nest both in one larger model, <span class="math inline">y = \gamma_0 + \gamma_1 x_1 + \gamma_2 x_2 + \gamma_3 \log(x_1) + \gamma_4 \log(x_2) + u</span>, and test <span class="math inline">\gamma_3 = \gamma_4 = 0</span> (for A) and <span class="math inline">\gamma_1 = \gamma_2 = 0</span> (for B) with <span class="math inline">F</span> tests.</li>
+<li><strong>Davidson–MacKinnon:</strong> add the <strong>fitted values of (B)</strong>, <span class="math inline">\check y</span>, to model (A). If (A) is correct, <span class="math inline">\check y</span> should not matter: a <span class="math inline">t</span> test on its coefficient. Then do the same the other way round.</li>
+</ul>
+</section>
+<section id="example-davidsonmackinnon-for-house-prices" class="slide level2 smaller">
+<h2>Example: Davidson–MacKinnon for house prices</h2>
+<ol type="A">
+<li><span class="math inline">price</span> on <span class="math inline">lotsize</span>, <span class="math inline">sqrft</span>, <span class="math inline">bdrms</span>; <span class="math inline">\;</span> (B) <span class="math inline">price</span> on <span class="math inline">\log(lotsize)</span>, <span class="math inline">\log(sqrft)</span>, <span class="math inline">bdrms</span>.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
+<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> <span class="fu">log</span>(lotsize) <span class="sc">+</span> <span class="fu">log</span>(sqrft) <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
+<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">update</span>(A, . <span class="sc">~</span> . <span class="sc">+</span> <span class="fu">fitted</span>(B))))[<span class="st">"fitted(B)"</span>, ]   <span class="co"># test of model A</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) 
+#&gt; 0.61227087 0.31593842 1.93794373 0.05603024</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">update</span>(B, . <span class="sc">~</span> . <span class="sc">+</span> <span class="fu">fitted</span>(A))))[<span class="st">"fitted(A)"</span>, ]   <span class="co"># test of model B</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) 
+#&gt; 0.71089209 0.38672834 1.83822082 0.06960721</code></pre>
+</div>
+</div>
+<ul>
+<li>Testing (A): <span class="math inline">t = 1.94</span>, <span class="math inline">p = 0.056</span>. Testing (B): <span class="math inline">t = 1.84</span>, <span class="math inline">p = 0.070</span>.</li>
+<li>At 5%, <strong>neither</strong> model is rejected; at 10%, <strong>both</strong> are. The test does not always pick a winner.</li>
+<li>When both pass (or both fail), choose on other grounds: <span class="math inline">\bar R^2</span>, economic sense, how the model will be used.</li>
+</ul>
 </section></section>
 <section>
 <section id="proxy-variables" class="title-slide slide level1 section-slide center">
 <h1>Proxy variables</h1>
 <p>Putting an imperfect stand-in for an unobserved factor into the regression.</p>
 </section>
-<section id="using-a-proxy-for-something-unobserved" class="slide level2 smaller">
+<section id="using-a-proxy-for-something-unobserved" class="slide level2">
 <h2>Using a proxy for something unobserved</h2>
 <p><span class="math display">
 \log(wage) = \beta_0 + \beta_1 educ + \beta_2 exper + \beta_3\,\underbrace{abil}_{\text{unobserved}} + u
 </span></p>
-<p>Omitting ability biases <span class="math inline">\hat\beta_1</span> upward. A <strong>proxy</strong> $abil^* $ (e.g.&nbsp;an IQ score) can help if</p>
+<p>Omitting ability biases <span class="math inline">\hat\beta_1</span>, probably upward. A <strong>proxy</strong> for ability, e.g.&nbsp;an IQ score, can help if</p>
 <ol type="1">
-<li>it is <strong>correlated</strong> with ability: <span class="math inline">\;abil = \delta_0 + \delta_3\,abil^* + v_3</span> with <span class="math inline">\delta_3 \neq 0</span>,</li>
-<li>once the proxy is included, the unobservable is <strong>no longer correlated</strong> with the regressors: <span class="math display">E(abil \mid educ, exper, abil^*) = E(abil\mid abil^*)</span></li>
+<li>it is <strong>related</strong> to ability: <span class="math inline">\;abil = \delta_0 + \delta_3\,IQ + v_3</span> with <span class="math inline">\delta_3 \neq 0</span>,</li>
+<li>once IQ is known, ability is <strong>no longer related</strong> to the other regressors:</li>
 </ol>
-<p>Then the <strong>plug-in solution</strong> (just add the proxy to the regression) gives consistent estimates of <span class="math inline">\beta_1</span> and <span class="math inline">\beta_2</span>.</p>
+<p><span class="math display">
+E(abil \mid educ, exper, IQ) = E(abil \mid IQ) = \delta_0 + \delta_3\, IQ
+</span></p>
+<p>Then the <strong>plug-in solution</strong>, simply adding the proxy to the regression, gives consistent estimates of <span class="math inline">\beta_1</span> and <span class="math inline">\beta_2</span>.</p>
+</section>
+<section id="why-the-plug-in-solution-works" class="slide level2">
+<h2>Why the plug-in solution works</h2>
+<p>Substitute <span class="math inline">abil = \delta_0 + \delta_3 IQ + v_3</span> into the model:</p>
+<p><span class="math display">
+\log(wage) = (\beta_0 + \beta_3\delta_0) + \beta_1 educ + \beta_2 exper + (\beta_3\delta_3)\, IQ + (u + \beta_3 v_3)
+</span></p>
+<ul>
+<li>Under condition 2, the new error <span class="math inline">u + \beta_3 v_3</span> is uncorrelated with <span class="math inline">educ</span>, <span class="math inline">exper</span> and <span class="math inline">IQ</span>: OLS estimates <span class="math inline">\beta_1</span> and <span class="math inline">\beta_2</span> <strong>consistently</strong>.</li>
+<li>The intercept and the coefficient on <span class="math inline">IQ</span> are <strong>not</strong> <span class="math inline">\beta_0</span> and <span class="math inline">\beta_3</span>: we cannot recover the effect of ability itself.</li>
+</ul>
+<div class="fragment">
+<p>If condition 2 fails, for example <span class="math inline">abil = \delta_0 + \delta_1 educ + \delta_3 IQ + v_3</span>, then <span class="math inline">\text{plim}\,\hat\beta_1 = \beta_1 + \beta_3\delta_1</span>. Still biased, but usually <strong>less</strong> than without the proxy, because IQ takes over much of the correlation.</p>
+</div>
 </section>
 <section id="example-iq-as-a-proxy-for-ability-wage2" class="slide level2 smaller">
 <h2>Example: IQ as a proxy for ability (<code>wage2</code>)</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> tenure <span class="sc">+</span> married <span class="sc">+</span> south <span class="sc">+</span> urban <span class="sc">+</span> black, <span class="at">data =</span> wage2)</span>
-<span id="cb5-2"><a aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">update</span>(p0, . <span class="sc">~</span> . <span class="sc">+</span> IQ)</span>
-<span id="cb5-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">without_IQ =</span> <span class="fu">coef</span>(p0), <span class="at">with_IQ =</span> <span class="fu">coef</span>(p1)[<span class="fu">names</span>(<span class="fu">coef</span>(p0))]), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;             without_IQ with_IQ
-#&gt; (Intercept)     5.3955  5.1764
-#&gt; educ            0.0654  0.0544
-#&gt; exper           0.0140  0.0141
-#&gt; tenure          0.0117  0.0114
-#&gt; married         0.1994  0.1998
-#&gt; south          -0.0909 -0.0802
-#&gt; urban           0.1839  0.1819
-#&gt; black          -0.1883 -0.1431</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> tenure <span class="sc">+</span> married <span class="sc">+</span> south <span class="sc">+</span> urban <span class="sc">+</span> black, <span class="at">data =</span> wage2)</span>
+<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">update</span>(p0, . <span class="sc">~</span> . <span class="sc">+</span> IQ)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
+<p><strong>Without</strong> a proxy for ability:</p>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.113)}{5.40} + \underset{\small (0.00625)}{0.0654}\,educ + \underset{\small (0.00319)}{0.0140}\,exper + \underset{\small (0.00245)}{0.0117}\,tenure + \underset{\small (0.0391)}{0.199}\,married \\ &amp; - \underset{\small (0.0262)}{0.0909}\,south + \underset{\small (0.0270)}{0.184}\,urban - \underset{\small (0.0377)}{0.188}\,black \\ &amp; n = 935,\quad R^2 = 0.253 \end{aligned}
+</span></p>
+</section>
+<section id="adding-iq-as-a-proxy-for-ability" class="slide level2">
+<h2>Adding IQ as a proxy for ability</h2>
+<p><span class="math display">
+\begin{aligned} \widehat{\log(wage)} &amp;=  \underset{\small (0.128)}{5.18} + \underset{\small (0.00693)}{0.0544}\,educ + \underset{\small (0.00317)}{0.0141}\,exper + \underset{\small (0.00244)}{0.0114}\,tenure \\ &amp; + \underset{\small (0.0388)}{0.200}\,married - \underset{\small (0.0263)}{0.0802}\,south + \underset{\small (0.0268)}{0.182}\,urban \\ &amp; - \underset{\small (0.0395)}{0.143}\,black + \underset{\small (0.000992)}{0.00356}\,IQ \\ &amp; n = 935,\quad R^2 = 0.263 \end{aligned}
+</span></p>
+<p>Compare with the previous slide: the coefficient on <span class="math inline">educ</span> falls from <strong>0.0654</strong> to <strong>0.0544</strong>.</p>
+</section>
+<section id="reading-the-iq-example" class="slide level2">
+<h2>Reading the IQ example</h2>
 <ul>
-<li>The return to education falls from <strong>6.5%</strong> to <strong>5.4%</strong> once IQ is controlled for: part of what looked like a return to schooling was <strong>ability</strong>.</li>
-<li>The coefficient on <code>black</code> also shrinks in absolute value (from <span class="math inline">-0.188</span> to <span class="math inline">-0.143</span>).</li>
-<li>IQ itself: <span class="math inline">\hat\beta_{IQ} = 0.0036</span> (<span class="math inline">t = 3.6</span>), i.e.&nbsp;10 more IQ points are associated with 3.6% higher wages.</li>
+<li>The return to education falls from <strong>6.5%</strong> to <strong>5.4%</strong> once IQ is controlled for: part of what looked like a return to schooling was <strong>ability</strong>, as the omitted variable argument predicted.</li>
+<li>The coefficient on <span class="math inline">black</span> also shrinks in absolute value, from <span class="math inline">-0.188</span> to <span class="math inline">-0.143</span>.</li>
+<li><span class="math inline">\hat\beta_{IQ} = 0.0036</span> (<span class="math inline">t = 3.6</span>): 10 more IQ points go with 3.6% higher wages. This is <span class="math inline">\beta_3\delta_3</span>, not the effect of ability.</li>
+<li>In <strong>Midterm 1</strong> (question 4), <span class="math inline">IQ</span> and <span class="math inline">KWW</span>, two ability measures, were jointly highly significant (<span class="math inline">F = 22.2</span>) in a similar wage equation.</li>
 </ul>
+<div class="fragment">
+<p>Does the return to education depend on ability? Adding <span class="math inline">educ \times IQ</span> gives a coefficient of <span class="math inline">0.00034</span> with <span class="math inline">t = 0.89</span>: <strong>no evidence</strong> of an interaction.</p>
+</div>
 </section>
 <section id="a-lagged-dependent-variable-as-a-proxy" class="slide level2 smaller">
 <h2>A lagged dependent variable as a proxy</h2>
@@ -465,8 +564,8 @@ F = \frac{(\text{SSR}_r - \text{SSR}_{ur})/2}{\text{SSR}_{ur}/(n-k-3)} \;=\; \fr
 </span></p>
 <p>Cities differ in ways we never observe: poverty, the age structure, policing culture. All of these already showed up in the <strong>1982 crime rate</strong>, so <span class="math inline">\log(crmrte_{82})</span> proxies for them.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>c1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lcrmrte <span class="sc">~</span> unem <span class="sc">+</span> llawexpc, <span class="at">data =</span> crime2, <span class="at">subset =</span> year <span class="sc">==</span> <span class="dv">87</span>)</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>c2 <span class="ot">&lt;-</span> <span class="fu">update</span>(c1, . <span class="sc">~</span> . <span class="sc">+</span> lcrmrt_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>c1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lcrmrte <span class="sc">~</span> unem <span class="sc">+</span> llawexpc, <span class="at">data =</span> crime2, <span class="at">subset =</span> year <span class="sc">==</span> <span class="dv">87</span>)</span>
+<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>c2 <span class="ot">&lt;-</span> <span class="fu">update</span>(c1, . <span class="sc">~</span> . <span class="sc">+</span> lcrmrt_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="the-two-estimated-equations" class="slide level2 smaller">
@@ -488,43 +587,23 @@ F = \frac{(\text{SSR}_r - \text{SSR}_{ur})/2}{\text{SSR}_{ur}/(n-k-3)} \;=\; \fr
 </div>
 </section></section>
 <section>
-<section id="data-problems" class="title-slide slide level1 section-slide center">
-<h1>Data problems</h1>
-
-</section>
-<section id="data-problems-what-can-go-wrong" class="slide level2 smaller">
-<h2>Data problems: what can go wrong</h2>
-<p>So far the model was the problem. Now the <strong>data</strong> are:</p>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="card">
-<p><span class="ct">1. Measurement error</span></p>
-<p>We observe an imperfect version of a variable. Consequences differ completely for <span class="math inline">y</span> and for <span class="math inline">x</span> — the next three slides.</p>
-</div>
-<div class="card">
-<p><span class="ct">2. Missing data</span></p>
-<p>Observations with a missing value are dropped. Harmless or not, depending on <strong>why</strong> they are missing.</p>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="card">
-<p><span class="ct">3. Nonrandom samples</span></p>
-<p>The sample was selected on the regressors (harmless) or on the dependent variable (<strong>biased</strong>).</p>
-</div>
-<div class="card">
-<p><span class="ct">4. Outliers and influential observations</span></p>
-<p>A single observation moves the estimates because OLS minimizes <strong>squared</strong> residuals.</p>
-</div>
-</div></div>
+<section id="measurement-error" class="title-slide slide level1 section-slide center">
+<h1>Measurement error</h1>
+<p>We observe an imperfect version of a variable: harmless in <span class="math inline">y</span>, harmful in <span class="math inline">x</span>.</p>
 </section>
 <section id="measurement-error-in-the-dependent-variable" class="slide level2 smaller">
 <h2>Measurement error in the dependent variable</h2>
-<p>Let <span class="math inline">y</span> be the true variable and <span class="math inline">y^*</span> the one we <strong>observe</strong> (reported savings, reported hours). The measurement error is <span class="math inline">e_0 = y^* - y</span>, and the model we care about is <span class="math inline">y = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + u</span>. Substituting <span class="math inline">y = y^* - e_0</span>:</p>
+<p>Let <span class="math inline">y^*</span> be the <strong>true</strong> variable we want to explain (e.g.&nbsp;actual household saving), with</p>
 <p><span class="math display">
-y^* = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + \underbrace{(u + e_0)}_{\text{new error}}
+y^* = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + u
+</span></p>
+<p>We only observe <span class="math inline">y</span>, the <strong>reported</strong> value. The measurement error is <span class="math inline">e_0 = y - y^*</span>. Substituting <span class="math inline">y^* = y - e_0</span>:</p>
+<p><span class="math display">
+y = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + \underbrace{(u + e_0)}_{\text{new error}}
 </span></p>
 <div class="fragment">
 <ul>
-<li>If <span class="math inline">E(e_0) = 0</span> and <span class="math inline">e_0</span> is <strong>uncorrelated with the regressors</strong>, all Gauss–Markov assumptions still hold: OLS on the observed <span class="math inline">y^*</span> is <strong>unbiased and consistent</strong>.</li>
+<li>If <span class="math inline">E(e_0) = 0</span> and <span class="math inline">e_0</span> is <strong>uncorrelated with the regressors</strong>, MLR.1–MLR.4 still hold: OLS on the observed <span class="math inline">y</span> is <strong>unbiased and consistent</strong>.</li>
 <li>The only cost is precision: <span class="math inline">\text{Var}(u + e_0) = \sigma_u^2 + \sigma_{e_0}^2 &gt; \sigma_u^2</span>, so <strong>standard errors are larger</strong>.</li>
 <li>If instead <span class="math inline">e_0</span> is correlated with an <span class="math inline">x_j</span> (e.g.&nbsp;the highly educated under-report income), MLR.4 fails and OLS <strong>is</strong> biased.</li>
 </ul>
@@ -532,36 +611,36 @@ y^* = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k + \underbrace{(u + e_0)}_{\text{
 </section>
 <section id="measurement-error-in-an-explanatory-variable" class="slide level2 smaller">
 <h2>Measurement error in an explanatory variable</h2>
-<p>Now <span class="math inline">x_1</span> is measured with error: we observe <span class="math inline">x_1^* = x_1 + e_1</span> and run the regression with <span class="math inline">x_1^*</span>. Everything depends on <strong>what <span class="math inline">e_1</span> is uncorrelated with</strong>.</p>
+<p>The true model is <span class="math inline">\;y = \beta_0 + \beta_1x_1^* + u</span>, where <span class="math inline">x_1^*</span> is the <strong>true</strong> value (e.g.&nbsp;actual family income). We only observe <span class="math inline">x_1</span>, a mismeasured value, with measurement error <span class="math inline">e_1 = x_1 - x_1^*</span>, and we run the regression with <span class="math inline">x_1</span>. Everything depends on <strong>what <span class="math inline">e_1</span> is uncorrelated with</strong>.</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="card">
-<p><span class="ct">Case 1: <span class="math inline">\text{Cov}(x_1^*, e_1) = 0</span></span></p>
-<p>The error is unrelated to the <strong>measure</strong> we actually use. Then <span class="math inline">x_1^*</span> is uncorrelated with the composite error and OLS is <strong>consistent</strong>; only <span class="math inline">\sigma^2</span> and the standard errors grow.</p>
+<p><span class="ct">Case 1: <span class="math inline">\text{Cov}(x_1, e_1) = 0</span></span></p>
+<p>The error is unrelated to the <strong>observed</strong> measure we actually use. Then <span class="math inline">x_1</span> is uncorrelated with the composite error and OLS is <strong>consistent</strong>; only the error variance and the standard errors grow.</p>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="card">
-<p><span class="ct">Case 2: <span class="math inline">\text{Cov}(x_1, e_1) = 0</span> (CEV)</span></p>
+<p><span class="ct">Case 2: <span class="math inline">\text{Cov}(x_1^*, e_1) = 0</span> (CEV)</span></p>
 <p>The <strong>classical errors-in-variables</strong> assumption: the error is unrelated to the <strong>true</strong> value. This is the usual case, and now OLS is <strong>inconsistent</strong>.</p>
 </div>
 </div></div>
 <div class="fragment">
-<p>The two cases cannot both hold (unless <span class="math inline">\sigma_{e_1}^2 = 0</span>): under CEV, <span class="math inline">\text{Cov}(x_1^*, e_1) = \text{Cov}(x_1 + e_1, e_1) = \sigma_{e_1}^2 \neq 0</span>.</p>
+<p>The two cases cannot both hold (unless <span class="math inline">\sigma_{e_1}^2 = 0</span>): under CEV, <span class="math inline">x_1 = x_1^* + e_1</span>, so <span class="math inline">\text{Cov}(x_1, e_1) = \text{Cov}(x_1^* + e_1, e_1) = \sigma_{e_1}^2 \neq 0</span>.</p>
 </div>
 </section>
 <section id="where-attenuation-bias-comes-from" class="slide level2 smaller">
 <h2>Where attenuation bias comes from</h2>
-<p>Write the true model in terms of the variable we <strong>observe</strong>, <span class="math inline">x_1 = x_1^* - e_1</span>:</p>
+<p>Write the true model in terms of the variable we <strong>observe</strong>, using <span class="math inline">x_1^* = x_1 - e_1</span>:</p>
 <p><span class="math display">
-y = \beta_0 + \beta_1x_1 + u = \beta_0 + \beta_1x_1^* + \underbrace{(u - \beta_1 e_1)}_{\text{new error}}
+y = \beta_0 + \beta_1x_1^* + u = \beta_0 + \beta_1x_1 + \underbrace{(u - \beta_1 e_1)}_{\text{new error}}
 </span></p>
 <p>The regressor and the error now move together, and under CEV the covariance is</p>
 <p><span class="math display">
-\text{Cov}(x_1^*,\, u - \beta_1e_1) = -\beta_1\text{Cov}(x_1 + e_1,\, e_1) = -\beta_1\sigma_{e_1}^2
+\text{Cov}(x_1,\, u - \beta_1e_1) = -\beta_1\text{Cov}(x_1^* + e_1,\, e_1) = -\beta_1\sigma_{e_1}^2
 </span></p>
 <div class="fragment">
 <p><span class="math display">
-\text{plim}\,\hat\beta_1 = \beta_1 + \frac{-\beta_1\sigma_{e_1}^2}{\sigma_{x_1}^2 + \sigma_{e_1}^2} = \beta_1\,\underbrace{\frac{\sigma_{x_1}^2}{\sigma_{x_1}^2+\sigma_{e_1}^2}}_{\text{between 0 and 1}}
+\text{plim}\,\hat\beta_1 = \beta_1 + \frac{-\beta_1\sigma_{e_1}^2}{\sigma_{x_1^*}^2 + \sigma_{e_1}^2} = \beta_1\,\underbrace{\frac{\sigma_{x_1^*}^2}{\sigma_{x_1^*}^2+\sigma_{e_1}^2}}_{\text{between 0 and 1}}
 </span></p>
 <p>The multiplying factor is always <strong>less than one</strong>: the estimate shrinks <strong>toward zero</strong>. This is <strong>attenuation bias</strong>, and a larger sample does not remove it.</p>
 </div>
@@ -584,48 +663,76 @@ y = \beta_0 + \beta_1x_1 + u = \beta_0 + \beta_1x_1^* + \underbrace{(u - \beta_1
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section></section>
+<section>
+<section id="missing-data-nonrandom-samples-and-outliers" class="title-slide slide level1 section-slide center">
+<h1>Missing data, nonrandom samples and outliers</h1>
+<p>When the sample itself causes trouble, and an estimator that resists outliers.</p>
 </section>
-<section id="missing-data-and-nonrandom-samples" class="slide level2 smaller">
-<h2>Missing data and nonrandom samples</h2>
-<div class="columns">
-<div class="column" style="width:52%;">
-<p><strong>Missing data</strong></p>
+<section id="missing-data" class="slide level2">
+<h2>Missing data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(wage2[, <span class="fu">c</span>(<span class="st">"lwage"</span>, <span class="st">"educ"</span>, <span class="st">"exper"</span>, <span class="st">"IQ"</span>, <span class="st">"meduc"</span>, <span class="st">"feduc"</span>)]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; lwage  educ exper    IQ meduc feduc 
+#&gt;     0     0     0     0    78   194</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> meduc <span class="sc">+</span> feduc, <span class="at">data =</span> wage2)</span>
+<span id="cb14-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">nobs</span>(m3)                       <span class="co"># observations actually used, out of 935</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 722</code></pre>
+</div>
+</div>
 <ul>
-<li>R drops incomplete observations, so <span class="math inline">n</span> falls and the estimates are less precise.</li>
-<li>If data are <strong>missing at random</strong>, no bias.</li>
-<li>If they are missing <strong>systematically</strong> (e.g.&nbsp;low-education respondents skip the education question), OLS can be biased.</li>
+<li>R silently drops every observation with a missing value in <strong>any</strong> variable of the model: adding <span class="math inline">meduc</span> and <span class="math inline">feduc</span> cuts the sample from 935 to <strong>722</strong>.</li>
+<li>If values are <strong>missing at random</strong>, the only cost is precision.</li>
+<li>If they are missing <strong>systematically</strong> (e.g.&nbsp;people with low education are less likely to report their parents’ education), OLS on the remaining sample can be <strong>biased</strong>.</li>
 </ul>
-</div><div class="column" style="width:48%;">
-<p><strong>Nonrandom sampling</strong></p>
-<ul>
-<li><strong>Exogenous</strong> selection, based on the <strong>regressors</strong> (e.g.&nbsp;only people over 35), is harmless.</li>
-<li><strong>Endogenous</strong> selection, based on the <strong>dependent variable</strong> (e.g.&nbsp;only households with wealth below $250,000), violates MLR.2 and <strong>biases</strong> OLS.</li>
-</ul>
-</div></div>
-<div title="Example">
-<div class="callout callout-note callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>Example</strong></p>
-</div>
-<div class="callout-content">
-<p>If IQ scores are easier to obtain for people with high IQ, the sample over-represents them and the estimates are biased.</p>
-</div>
-</div>
-</div>
-</div>
 </section>
-<section id="outliers-and-influential-observations" class="slide level2 smaller">
+<section id="nonrandom-samples" class="slide level2">
+<h2>Nonrandom samples</h2>
+<p><strong>Exogenous</strong> sample selection, based on the <strong>regressors</strong>, is harmless:</p>
+<ul>
+<li>e.g.&nbsp;a sample of people older than 35 only. OLS is still unbiased for that population: <span class="math inline">E(u \mid \mathbf x) = 0</span> still holds in the selected sample.</li>
+</ul>
+<p><strong>Endogenous</strong> sample selection, based on the <strong>dependent variable</strong>, biases OLS:</p>
+<ul>
+<li>e.g.&nbsp;a wealth equation estimated only on households with wealth below $250,000. The sample cuts off large values of <span class="math inline">u</span>, so MLR.2 (random sampling) fails.</li>
+<li>Similarly, if IQ scores are easier to obtain for people with high IQ, the sample over-represents them.</li>
+</ul>
+</section>
+<section id="outliers-and-influential-observations" class="slide level2">
 <h2>Outliers and influential observations</h2>
-<p>An observation is <strong>influential</strong> if dropping it changes the estimates by a lot. OLS is sensitive because it minimizes <strong>squared</strong> residuals.</p>
+<p>An observation is <strong>influential</strong> if dropping it changes the estimates a lot. OLS is sensitive because it minimizes <strong>squared</strong> residuals: one large residual can dominate.</p>
+
+<img data-src="12-misspecification_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p><code>rdchem</code>, 32 chemical firms. One firm has sales of $39.7 billion, twice those of the next largest ($19.8 billion).</p>
+</section>
+<section id="the-estimates-with-and-without-the-largest-firm" class="slide level2 smaller">
+<h2>The estimates with and without the largest firm</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a>r_all  <span class="ot">&lt;-</span> <span class="fu">lm</span>(rdintens <span class="sc">~</span> sales <span class="sc">+</span> profmarg, <span class="at">data =</span> rdchem)</span>
+<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a>r_drop <span class="ot">&lt;-</span> <span class="fu">lm</span>(rdintens <span class="sc">~</span> sales <span class="sc">+</span> profmarg, <span class="at">data =</span> rdchem[<span class="sc">-</span><span class="fu">which.max</span>(rdchem<span class="sc">$</span>sales), ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>All 32 firms</strong> (<span class="math inline">R^2 = 0.076</span>):</p>
+<p><span class="math display">
+\begin{aligned} \widehat{rdintens} &amp;=  \underset{\small (0.5855)}{2.63} + \underset{\small (0.00004407)}{0.00005338}\,sales + \underset{\small (0.04618)}{0.04462}\,profmarg \end{aligned}
+</span></p>
+<p><strong>Without the largest firm</strong> (<span class="math inline">n = 31</span>, <span class="math inline">R^2 = 0.173</span>):</p>
+<p><span class="math display">
+\begin{aligned} \widehat{rdintens} &amp;=  \underset{\small (0.5918)}{2.30} + \underset{\small (0.00008420)}{0.0001856}\,sales + \underset{\small (0.04448)}{0.04784}\,profmarg \end{aligned}
+</span></p>
+<ul>
+<li>The effect of sales becomes more than <strong>three times larger</strong> (<span class="math inline">0.000053 \to 0.000186</span>) and turns significant (<span class="math inline">t</span> from 1.21 to 2.20).</li>
+<li>One firm out of 32 changes the conclusion.</li>
+</ul>
+</section>
+<section id="interactive-one-firm-two-conclusions" class="slide level2 smaller">
+<h2>Interactive: one firm, two conclusions</h2>
 <div class="widget" data-widget="outliers">
 
 </div>
 <aside class="notes">
-<p>Click the red dot (sales of $39.7 billion, about twice the next largest firm): the coefficient on sales goes from 0.00005 (t = 1.2) to 0.00019 (t = 2.2). Then switch to the log-log model and drop the same firm: the elasticity hardly moves, 1.084 vs 1.088. Logs shrink the range of the data, so they are much less sensitive.</p>
+<p>Click the red dot or the button: the coefficient on sales goes from 0.00005 (t = 1.2) to 0.00019 (t = 2.2). Then switch to the log-log model and drop the same firm: the elasticity hardly moves, 1.084 vs 1.088. Logs shrink the range of the data, so they are much less sensitive.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -638,28 +745,14 @@ y = \beta_0 + \beta_1x_1 + u = \beta_0 + \beta_1x_1^* + \underbrace{(u - \beta_1
           display:block!important;
       }</style></aside>
 </section>
-<section id="what-to-do-about-outliers" class="slide level2 smaller">
+<section id="what-to-do-about-outliers" class="slide level2">
 <h2>What to do about outliers</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a>r_all  <span class="ot">&lt;-</span> <span class="fu">lm</span>(rdintens <span class="sc">~</span> sales <span class="sc">+</span> profmarg, <span class="at">data =</span> rdchem)</span>
-<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a>r_drop <span class="ot">&lt;-</span> <span class="fu">lm</span>(rdintens <span class="sc">~</span> sales <span class="sc">+</span> profmarg, <span class="at">data =</span> rdchem[<span class="sc">-</span><span class="fu">which.max</span>(rdchem<span class="sc">$</span>sales), ])</span>
-<span id="cb8-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">all =</span> <span class="fu">coef</span>(r_all), <span class="at">without_largest =</span> <span class="fu">coef</span>(r_drop)), <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;                 all without_largest
-#&gt; (Intercept) 2.62526         2.29685
-#&gt; sales       0.00005         0.00019
-#&gt; profmarg    0.04462         0.04784</code></pre>
-</div>
-</div>
-<div class="columns">
-<div class="column" style="width:55%;">
 <ol type="1">
 <li>First check whether it is a <strong>data entry error</strong> (a misplaced decimal point, an extra zero).</li>
-<li>If it is a genuine feature of the distribution, <strong>do not delete it silently</strong>.</li>
+<li>If it is a genuine observation, <strong>do not delete it silently</strong>.</li>
 <li>Report the results <strong>with and without</strong> the observation.</li>
-<li>Consider a <strong>log transformation</strong>, which narrows the range and often removes the problem.</li>
+<li>Consider a <strong>log transformation</strong>: in the log-log model of R&amp;D spending, the elasticity with respect to sales is 1.084 with all firms and 1.088 without the largest one.</li>
 </ol>
-</div><div class="column" style="width:45%;">
 <div title="Outliers can be informative">
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
@@ -675,7 +768,58 @@ y = \beta_0 + \beta_1x_1 + u = \beta_0 + \beta_1x_1^* + \underbrace{(u - \beta_1
 </div>
 </div>
 </div>
-</div></div>
+</section></section>
+<section>
+<section id="least-absolute-deviations" class="title-slide slide level1 section-slide center">
+<h1>Least absolute deviations</h1>
+<p>An estimator that is less sensitive to outlying values of <span class="math inline">y</span>.</p>
+</section>
+<section id="lad-minimize-absolute-not-squared-residuals" class="slide level2">
+<h2>LAD: minimize absolute, not squared, residuals</h2>
+<p><span class="math display">
+\begin{aligned}
+\text{OLS:}&amp;\quad \min_{\mathbf b} \sum_{i=1}^n (y_i - b_0 - b_1x_{i1} - \dots - b_kx_{ik})^2\\
+\text{LAD:}&amp;\quad \min_{\mathbf b} \sum_{i=1}^n \big|y_i - b_0 - b_1x_{i1} - \dots - b_kx_{ik}\big|
+\end{aligned}
+</span></p>
+<ul>
+<li>Squaring makes one large residual count a lot; the absolute value gives it <strong>less weight</strong>. LAD is less affected by <strong>unusual values of <span class="math inline">y</span></strong>.</li>
+<li>OLS estimates the conditional <strong>mean</strong> <span class="math inline">E(y \mid \mathbf x)</span>; LAD estimates the conditional <strong>median</strong>. They coincide when the distribution of <span class="math inline">u</span> is symmetric about zero.</li>
+<li>There is no formula: the estimates are found numerically. Inference is valid in <strong>large samples</strong>.</li>
+<li>In R: <code>quantreg::rq(y ~ x1 + x2, data = d)</code>.</li>
+</ul>
+</section>
+<section id="lad-on-the-rd-data" class="slide level2">
+<h2>LAD on the R&amp;D data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-hidden="true" tabindex="-1"></a>q_all  <span class="ot">&lt;-</span> <span class="fu">rq</span>(rdintens <span class="sc">~</span> sales <span class="sc">+</span> profmarg, <span class="at">data =</span> rdchem)</span>
+<span id="cb17-2"><a aria-hidden="true" tabindex="-1"></a>q_drop <span class="ot">&lt;-</span> <span class="fu">rq</span>(rdintens <span class="sc">~</span> sales <span class="sc">+</span> profmarg, <span class="at">data =</span> rdchem[<span class="sc">-</span><span class="fu">which.max</span>(rdchem<span class="sc">$</span>sales), ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">coefficient on <span class="math inline">sales</span></th>
+<th style="text-align: right;">all 32 firms</th>
+<th style="text-align: right;">without the largest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">OLS</td>
+<td style="text-align: right;">0.000053</td>
+<td style="text-align: right;">0.000186</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LAD</td>
+<td style="text-align: right;">0.000019</td>
+<td style="text-align: right;">0.000138</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>LAD <strong>also</strong> changes a lot when the largest firm is dropped. That firm is unusual in <strong><span class="math inline">x</span></strong> (sales), not in <span class="math inline">y</span>, and LAD only protects against unusual values of <span class="math inline">y</span>.</li>
+<li>With all firms, LAD gives a much larger effect of the profit margin (0.118, <span class="math inline">t = 2.7</span>) than OLS (0.045, <span class="math inline">t = 0.97</span>): the conditional median and the conditional mean can tell different stories.</li>
+</ul>
 </section>
 <section id="check-your-understanding" class="slide level2 smaller">
 <h2>Check your understanding</h2>
@@ -692,19 +836,19 @@ y = \beta_0 + \beta_1x_1 + u = \beta_0 + \beta_1x_1^* + \underbrace{(u - \beta_1
 <section id="r-toolkit-for-this-topic" class="slide level2 smaller">
 <h2>R toolkit for this topic</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
-<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">resettest</span>(m, <span class="at">power =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">type =</span> <span class="st">"fitted"</span>)      <span class="co"># RESET</span></span>
-<span id="cb10-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a aria-hidden="true" tabindex="-1"></a><span class="co"># proxy variable: just add it</span></span>
-<span id="cb10-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">update</span>(m, . <span class="sc">~</span> . <span class="sc">+</span> IQ)</span>
-<span id="cb10-6"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a aria-hidden="true" tabindex="-1"></a><span class="co"># influence diagnostics</span></span>
-<span id="cb10-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m, <span class="at">which =</span> <span class="dv">4</span>)            <span class="co"># Cook's distance</span></span>
-<span id="cb10-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">influence.measures</span>(m)         <span class="co"># dfbeta, dffits, hat values</span></span>
-<span id="cb10-10"><a aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">update</span>(m, <span class="at">data =</span> df[<span class="sc">-</span><span class="fu">which.max</span>(df<span class="sc">$</span>sales), ])   <span class="co"># refit without one observation</span></span>
-<span id="cb10-11"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-12"><a aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)<span class="sc">$</span>df[<span class="dv">2</span>]              <span class="co"># degrees of freedom: how many observations were kept</span></span>
-<span id="cb10-13"><a aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df))            <span class="co"># where are the missing values?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
+<span id="cb18-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">resettest</span>(m, <span class="at">power =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">type =</span> <span class="st">"fitted"</span>)          <span class="co"># RESET</span></span>
+<span id="cb18-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">update</span>(A, . <span class="sc">~</span> . <span class="sc">+</span> <span class="fu">fitted</span>(B))))         <span class="co"># Davidson-MacKinnon: test of model A</span></span>
+<span id="cb18-4"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">update</span>(m, . <span class="sc">~</span> . <span class="sc">+</span> IQ)                               <span class="co"># proxy variable: just add it</span></span>
+<span id="cb18-6"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df)); <span class="fu">nobs</span>(m)                         <span class="co"># missing values, observations used</span></span>
+<span id="cb18-8"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(m, <span class="at">which =</span> <span class="dv">4</span>)                                  <span class="co"># Cook's distance</span></span>
+<span id="cb18-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">influence.measures</span>(m)                               <span class="co"># dfbeta, dffits, hat values</span></span>
+<span id="cb18-11"><a aria-hidden="true" tabindex="-1"></a><span class="fu">update</span>(m, <span class="at">data =</span> df[<span class="sc">-</span><span class="fu">which.max</span>(df<span class="sc">$</span>sales), ])        <span class="co"># refit without one observation</span></span>
+<span id="cb18-12"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-13"><a aria-hidden="true" tabindex="-1"></a>quantreg<span class="sc">::</span><span class="fu">rq</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> df)                <span class="co"># least absolute deviations</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="key-takeaways" class="slide level2">
@@ -712,11 +856,11 @@ y = \beta_0 + \beta_1x_1 + u = \beta_0 + \beta_1x_1^* + \underbrace{(u - \beta_1
 <div class="columns">
 <div class="column" style="width:60%;">
 <ol type="1">
-<li>Wrong <strong>functional form</strong> is an omitted variable problem: use logs, quadratics, interactions and the <strong>RESET</strong> test.</li>
-<li>A <strong>proxy variable</strong> can cut omitted variable bias: with IQ in the model, the return to education falls from 6.5% to 5.4%.</li>
+<li>Wrong <strong>functional form</strong> is an omitted variable problem: use <span class="math inline">F</span> tests for squares, logs, and the <strong>RESET</strong> test. <strong>Non-nested</strong> models: Davidson–MacKinnon.</li>
+<li>A <strong>proxy variable</strong> can cut omitted variable bias: with IQ, the return to education falls from 6.5% to 5.4%.</li>
 <li>Measurement error in <strong><span class="math inline">y</span></strong>: harmless on average. In <strong><span class="math inline">x</span></strong>: <strong>attenuation bias</strong> and inconsistency.</li>
 <li><strong>Missing data</strong> and <strong>nonrandom samples</strong> are harmless only if unrelated to <span class="math inline">y</span> given the regressors.</li>
-<li><strong>Outliers</strong>: investigate, report with and without, and consider logs.</li>
+<li><strong>Outliers</strong>: investigate, report with and without, consider logs. <strong>LAD</strong> resists outlying <span class="math inline">y</span> values.</li>
 </ol>
 </div><div class="column" style="width:40%;">
 <div class="card">
