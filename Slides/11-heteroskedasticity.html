@@ -240,11 +240,11 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 <div class="objectives">
 <p><strong>By the end of this lecture you should be able to</strong></p>
 <ul>
+<li>say what <strong>heteroskedasticity</strong> is and recognize it in data</li>
 <li>say what <strong>does</strong> and what does <strong>not</strong> break when MLR.5 fails</li>
-<li>compute and use <strong>heteroskedasticity-robust</strong> standard errors</li>
+<li>compute and use <strong>heteroskedasticity-robust</strong> standard errors and tests</li>
 <li>carry out the <strong>Breusch–Pagan</strong> and <strong>White</strong> tests</li>
-<li>explain <strong>weighted least squares</strong> and <strong>FGLS</strong></li>
-<li>decide what to do in practice</li>
+<li>explain <strong>weighted least squares</strong> and <strong>FGLS</strong>, also for the LPM</li>
 </ul>
 </div>
 </div><div class="column" style="width:45%;">
@@ -263,42 +263,102 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
 </div>
 </div></div>
 </section>
-<section id="warm-up-what-exactly-goes-wrong" class="slide level2 smaller">
-<h2>Warm-up: what exactly goes wrong?</h2>
-<p>MLR.5 (homoskedasticity) says <span class="math inline">\text{Var}(u \mid x_1,\dots,x_k) = \sigma^2</span>. Suppose it fails.</p>
+<section id="warm-up-which-result-needs-mlr.5" class="slide level2 smaller">
+<h2>Warm-up: which result needs MLR.5?</h2>
+<p>Recall from Topic 4: OLS is <strong>unbiased</strong> under MLR.1–MLR.4. The formula <span class="math inline">\text{Var}(\hat\beta_j) = \sigma^2/[SST_j(1-R_j^2)]</span> also needs <strong>MLR.5</strong>: <span class="math inline">\text{Var}(u \mid x_1,\dots,x_k) = \sigma^2</span>.</p>
 <div class="quiz" data-id="w11-warmup" data-answer="b">
-<p><strong>Which statement is correct?</strong></p>
-<p><span data-opt="a">A) OLS becomes biased, so the estimates are worthless</span></p>
-<p><span data-opt="b">B) OLS stays unbiased and consistent, but the usual standard errors, <span class="math inline">t</span> and <span class="math inline">F</span> statistics are invalid</span></p>
-<p><span data-opt="c">C) Nothing happens: heteroskedasticity only matters in time series</span></p>
+<p><strong>Suppose MLR.5 fails, but MLR.1–MLR.4 still hold. Which statement is correct?</strong></p>
+<p><span data-opt="a">A) OLS becomes biased</span></p>
+<p><span data-opt="b">B) OLS stays unbiased, but the usual standard errors, <span class="math inline">t</span> and <span class="math inline">F</span> statistics are no longer valid</span></p>
+<p><span data-opt="c">C) Nothing changes: MLR.5 is not used anywhere</span></p>
 <div class="explain">
-<p>Unbiasedness and consistency come from MLR.1–MLR.4, which do not involve the variance. What breaks is <strong>inference</strong>: the formula <span class="math inline">\text{Var}(\hat\beta_j) = \sigma^2/[SST_j(1-R_j^2)]</span> is no longer valid, so every <span class="math inline">t</span> and <span class="math inline">F</span> test based on it is wrong. OLS also stops being BLUE.</p>
+<p>Unbiasedness was proved <strong>without</strong> MLR.5, so it survives. The variance formula was derived <strong>using</strong> MLR.5, so it is no longer correct, and the <span class="math inline">t</span> and <span class="math inline">F</span> statistics built on it are wrong. Gauss–Markov (OLS is BLUE) also used MLR.5.</p>
 </div>
 </div>
 </section>
 <section>
-<section id="consequences" class="title-slide slide level1 section-slide center">
-<h1>Consequences</h1>
-<p>What still works, what breaks, and the repair: <strong>robust standard errors</strong>.</p>
+<section id="what-is-heteroskedasticity" class="title-slide slide level1 section-slide center">
+<h1>What is heteroskedasticity?</h1>
+<p>The definition, a picture, and where it shows up in real data.</p>
 </section>
-<section id="where-heteroskedasticity-comes-from" class="slide level2 smaller">
-<h2>Where heteroskedasticity comes from</h2>
-<div class="columns">
-<div class="column" style="width:55%;">
-<ul>
-<li><strong>Savings and income:</strong> low-income households can save little; high-income households vary a lot.</li>
-<li><strong>Wages and education:</strong> the dispersion of wages grows with education.</li>
-<li><strong>Firm size:</strong> the variance of profits grows with size.</li>
-<li><strong>The LPM:</strong> <span class="math inline">\text{Var}(u\mid \mathbf x) = p(\mathbf x)[1-p(\mathbf x)]</span> by construction.</li>
-</ul>
-<p>It is the <strong>rule</strong> rather than the exception in cross-sectional data.</p>
-</div><div class="column" style="width:45%;">
-<p>In the simple regression model, if <span class="math inline">\text{Var}(u_i\mid x_i) = \sigma_i^2</span>,</p>
+<section id="homoskedasticity-and-heteroskedasticity" class="slide level2">
+<h2>Homoskedasticity and heteroskedasticity</h2>
+<p><strong>MLR.5 (homoskedasticity):</strong> the variance of the error does not depend on the explanatory variables:</p>
 <p><span class="math display">
-\text{Var}(\hat\beta_1) = \frac{\sum_i (x_i-\bar x)^2\sigma_i^2}{\left[\sum_i (x_i-\bar x)^2\right]^2}
+\text{Var}(u \mid x_1, \dots, x_k) = \sigma^2
+\qquad\Longleftrightarrow\qquad
+\text{Var}(y \mid x_1, \dots, x_k) = \sigma^2
 </span></p>
-<p>which equals the familiar <span class="math inline">\sigma^2/SST_x</span> <strong>only</strong> if all <span class="math inline">\sigma_i^2</span> are equal.</p>
+<p>The spread of <span class="math inline">y</span> around the population regression line is the <strong>same</strong> for every value of <span class="math inline">\mathbf x</span>.</p>
+<div class="fragment">
+<p><strong>Heteroskedasticity:</strong> the variance changes with <span class="math inline">\mathbf x</span>, so it can differ across observations:</p>
+<p><span class="math display">
+\text{Var}(u_i \mid \mathbf x_i) = \sigma_i^2
+</span></p>
+<p>The unobserved factors are more variable in some parts of the population than in others.</p>
+</div>
+</section>
+<section id="what-it-looks-like" class="slide level2">
+<h2>What it looks like</h2>
+
+<img data-src="11-heteroskedasticity_files/figure-revealjs/unnamed-chunk-1-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1650"><p>Green: the population regression line <span class="math inline">E(y \mid x) = 1 + 0.5x</span>. Orange: <span class="math inline">\pm 2</span> standard deviations of <span class="math inline">u</span>. Left: a band of <strong>constant</strong> width. Right: a <strong>fan</strong> that opens as <span class="math inline">x</span> grows.</p>
+</section>
+<section id="where-heteroskedasticity-comes-from" class="slide level2">
+<h2>Where heteroskedasticity comes from</h2>
+<p>It is common in <strong>cross-sectional</strong> data:</p>
+<ul>
+<li><strong>Saving and income:</strong> a low-income household can save little, so its saving varies little; high-income households differ a lot in how much they save.</li>
+<li><strong>Wages and education:</strong> with more education, the range of jobs and wages is wider.</li>
+<li><strong>Firm size:</strong> sales or profits vary much more among large firms than among small ones.</li>
+<li><strong>The linear probability model:</strong> <span class="math inline">\text{Var}(u\mid \mathbf x) = p(\mathbf x)[1-p(\mathbf x)]</span> changes with <span class="math inline">\mathbf x</span> by construction (Topic 10).</li>
+</ul>
+</section>
+<section id="in-real-data-wages-and-education" class="slide level2">
+<h2>In real data: wages and education</h2>
+
+<img data-src="11-heteroskedasticity_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>The spread of wages <strong>grows with education</strong>: the standard deviation is $2.22 for 0–8 years and $4.75 for 16–18 years. A wage equation in levels is very likely heteroskedastic.</p>
+</section></section>
+<section>
+<section id="consequences-for-ols" class="title-slide slide level1 section-slide center">
+<h1>Consequences for OLS</h1>
+<p>What still works, what breaks, and why.</p>
+</section>
+<section id="what-still-holds-and-what-breaks" class="slide level2">
+<h2>What still holds, and what breaks</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="card">
+<p><span class="ct">Still true (MLR.1–MLR.4)</span></p>
+<ul>
+<li>OLS is <strong>unbiased</strong> and <strong>consistent</strong></li>
+<li><span class="math inline">R^2</span> and <span class="math inline">\bar R^2</span> still measure the fit: they estimate population variances, not conditional ones</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="card">
+<p><span class="ct">No longer true</span></p>
+<ul>
+<li>the formula for <span class="math inline">\text{Var}(\hat\beta_j)</span>, so the usual <strong>standard errors</strong></li>
+<li>the usual <span class="math inline">t</span>, <span class="math inline">F</span> and <span class="math inline">LM</span> tests and <strong>confidence intervals</strong>, even in large samples</li>
+<li>OLS is no longer <strong>BLUE</strong>: the Gauss–Markov theorem fails</li>
+</ul>
+</div>
 </div></div>
+<p>Heteroskedasticity is a problem for <strong>inference</strong> and <strong>efficiency</strong>, not for the estimates themselves.</p>
+</section>
+<section id="the-variance-of-hatbeta_1-under-heteroskedasticity" class="slide level2">
+<h2>The variance of <span class="math inline">\hat\beta_1</span> under heteroskedasticity</h2>
+<p>In the simple regression <span class="math inline">y_i = \beta_0 + \beta_1 x_i + u_i</span>, recall</p>
+<p><span class="math display">
+\hat\beta_1 = \beta_1 + \frac{\sum_i (x_i-\bar x)\,u_i}{SST_x}, \qquad SST_x = \sum_i (x_i - \bar x)^2
+</span></p>
+<p>If <span class="math inline">\text{Var}(u_i \mid x_i) = \sigma_i^2</span>, the variance is</p>
+<p><span class="math display">
+\text{Var}(\hat\beta_1) = \frac{\sum_i (x_i-\bar x)^2\,\sigma_i^2}{SST_x^2}
+\qquad\xrightarrow{\ \text{only if } \sigma_i^2=\sigma^2\ }\qquad
+\frac{\sigma^2}{SST_x}
+</span></p>
+<p>The usual standard error estimates the <strong>right-hand</strong> expression. When the <span class="math inline">\sigma_i^2</span> differ, it estimates the wrong thing.</p>
 </section>
 <section id="interactive-unbiased-but-wrongly-measured" class="slide level2 smaller">
 <h2>Interactive: unbiased, but wrongly measured</h2>
@@ -318,188 +378,152 @@ Prof.&nbsp;Dr.&nbsp;Hüseyin Taştan
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section></section>
+<section>
+<section id="robust-inference-after-ols" class="title-slide slide level1 section-slide center">
+<h1>Robust inference after OLS</h1>
+<p>Keep the OLS estimates, fix the standard errors.</p>
 </section>
-<section id="where-the-robust-formula-comes-from" class="slide level2 smaller">
-<h2>Where the robust formula comes from</h2>
-<p>Start from <span class="math inline">\;\hat\beta_1 = \beta_1 + \dfrac{\sum_i (x_i-\bar x)u_i}{SST_x}\;</span> and take the variance:</p>
+<section id="whites-idea" class="slide level2">
+<h2>White’s idea</h2>
 <p><span class="math display">
 \text{Var}(\hat\beta_1) = \frac{\sum_i (x_i-\bar x)^2\,\sigma_i^2}{SST_x^2}
-\qquad\xrightarrow{\ \text{if } \sigma_i^2=\sigma^2\ }\qquad
-\frac{\sigma^2}{SST_x}
 </span></p>
-<p>The usual standard error estimates the <strong>right-hand</strong> expression, which is why it is wrong when the <span class="math inline">\sigma_i^2</span> differ.</p>
-<div class="fragment">
-<p>We cannot estimate <span class="math inline">n</span> separate variances <span class="math inline">\sigma_i^2</span>. White’s (1980) insight: we do not have to, because only the <strong>sum</strong> matters. Replacing each <span class="math inline">\sigma_i^2</span> by the squared residual <span class="math inline">\hat u_i^2</span> gives a consistent estimator of that sum:</p>
+<p>We cannot estimate <span class="math inline">n</span> separate variances <span class="math inline">\sigma_i^2</span> from <span class="math inline">n</span> observations. White (1980): we do not have to, because only the <strong>weighted sum</strong> matters. Replace each <span class="math inline">\sigma_i^2</span> by the squared OLS residual <span class="math inline">\hat u_i^2</span>:</p>
 <p><span class="math display">
 \widehat{\text{Var}}(\hat\beta_1) = \frac{\sum_i (x_i-\bar x)^2\,\hat u_i^2}{SST_x^2}
 </span></p>
-<p>Each <span class="math inline">\hat u_i^2</span> is a hopeless estimate of its own <span class="math inline">\sigma_i^2</span>, but the <strong>average</strong> behaves well as <span class="math inline">n</span> grows.</p>
-</div>
+<p>Each <span class="math inline">\hat u_i^2</span> is a poor estimate of its own <span class="math inline">\sigma_i^2</span>, but the <strong>sum</strong> is estimated consistently as <span class="math inline">n</span> grows.</p>
 </section>
-<section id="heteroskedasticity-robust-standard-errors" class="slide level2 smaller">
+<section id="heteroskedasticity-robust-standard-errors" class="slide level2">
 <h2>Heteroskedasticity-robust standard errors</h2>
 <p>With <span class="math inline">k</span> regressors, <span class="math inline">(x_i - \bar x)</span> is replaced by the part of <span class="math inline">x_j</span> left after partialling out the other regressors:</p>
 <p><span class="math display">
 \widehat{\text{Var}}(\hat\beta_j) = \frac{\sum_{i=1}^n \hat r_{ij}^2\,\hat u_i^2}{SSR_j^2}
 </span></p>
-<p>where <span class="math inline">\hat r_{ij}</span> are the residuals from regressing <span class="math inline">x_j</span> on all other regressors, and <span class="math inline">SSR_j = \sum_i \hat r_{ij}^2</span>.</p>
+<p><span class="math inline">\hat r_{ij}</span>: residuals from regressing <span class="math inline">x_j</span> on all other regressors; <span class="math inline">\;SSR_j = \sum_i \hat r_{ij}^2</span>.</p>
 <ul>
 <li>Also called <strong>White</strong>, <strong>Huber–White</strong> or <strong>Eicker–Huber–White</strong> standard errors.</li>
-<li>They are <strong>valid in large samples</strong> whether or not MLR.5 holds. With them we also get robust <span class="math inline">t</span>, <span class="math inline">F</span> and <span class="math inline">LM</span> statistics.</li>
-<li>Nothing changes in the <strong>coefficients</strong>: only the standard errors change.</li>
+<li>Valid in <strong>large samples</strong> whether or not MLR.5 holds.</li>
+<li>The <strong>coefficients</strong> do not change: only the standard errors, and so the <span class="math inline">t</span> statistics, change.</li>
 </ul>
 </section>
-<section id="robust-standard-errors-in-r" class="slide level2 smaller">
-<h2>Robust standard errors in R</h2>
+<section id="example-house-prices-with-robust-standard-errors" class="slide level2 smaller">
+<h2>Example: house prices with robust standard errors</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">usual =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(h1))[, <span class="dv">2</span>],</span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>            <span class="at">robust =</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcovHC</span>(h1, <span class="at">type =</span> <span class="st">"HC1"</span>)))), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;               usual  robust
-#&gt; (Intercept) 29.4750 37.1382
-#&gt; lotsize      0.0006  0.0013
-#&gt; sqrft        0.0132  0.0177
-#&gt; bdrms        9.0101  8.4786</code></pre>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(h1, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(h1, <span class="at">type =</span> <span class="st">"HC1"</span>))     <span class="co"># t tests with robust se</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(h1, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(h1, <span class="at">type =</span> <span class="st">"HC1"</span>))[<span class="dv">2</span>, ]     <span class="co"># lotsize with robust se</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>#&gt;    Estimate  Std. Error     t value    Pr(&gt;|t|) 
-#&gt; 0.002067707 0.001251424 1.652282516 0.102210357</code></pre>
-</div>
-</div>
-<p>The coefficient on <code>lotsize</code> is unchanged, but its <span class="math inline">t</span> falls from <strong>3.22</strong> to <strong>1.65</strong>: with valid standard errors it is no longer significant at 5%.</p>
-</section>
-<section id="the-same-result-in-equation-form" class="slide level2 smaller">
-<h2>The same result in equation form</h2>
-<p>Usual standard errors in <strong>parentheses</strong>, robust standard errors in <strong>brackets</strong>:</p>
+<p>Usual standard errors in ( ), robust standard errors in [ ]:</p>
 <p><span class="math display">
 \begin{aligned} \widehat{price} &amp;= - \underset{\small [37.14]}{\underset{\small (29.48)}{21.77}} + \underset{\small [0.00125]}{\underset{\small (0.000642)}{0.00207}}\,lotsize + \underset{\small [0.0177]}{\underset{\small (0.0132)}{0.123}}\,sqrft \\ &amp; + \underset{\small [8.48]}{\underset{\small (9.01)}{13.85}}\,bdrms \\ &amp; n = 88,\quad R^2 = 0.672 \end{aligned}
 </span></p>
-<div class="columns">
-<div class="column" style="width:54%;">
 <ul>
 <li>The estimates are <strong>identical</strong>: only the numbers underneath change.</li>
-<li><code>lotsize</code>: <span class="math inline">t = 0.00207/0.00064 = 3.22</span> with the usual se, but <span class="math inline">0.00207/0.00125 = 1.65</span> with the robust se.</li>
+<li><code>lotsize</code>: <span class="math inline">t = 0.00207/0.00064 = 3.22</span> with the usual se, but <span class="math inline">t = 0.00207/0.00125 = 1.65</span> with the robust se. The 5% two-sided critical value of <span class="math inline">t_{84}</span> is 1.99: with valid standard errors, <strong>lotsize is not significant</strong>.</li>
 </ul>
-</div><div class="column" style="width:46%;">
-<div title="Modern practice">
-<div class="callout callout-tip callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="robust-f-tests" class="slide level2">
+<h2>Robust <span class="math inline">F</span> tests</h2>
+<p>Do lot size and the number of bedrooms matter, once square footage is controlled for?</p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \beta_{lotsize} = 0,\ \beta_{bdrms} = 0\\
+H_1&amp;: \beta_{lotsize} \neq 0 \;\text{ or }\; \beta_{bdrms} \neq 0
+\end{aligned}
+</span></p>
+<ul>
+<li><strong>Usual <span class="math inline">F</span>:</strong> from the <span class="math inline">SSR</span>’s, <span class="math inline">\;F = \dfrac{(348{,}053 - 300{,}724)/2}{300{,}724/84} = 6.61</span>, <span class="math inline">\;p = 0.002</span>: reject.</li>
+<li><strong>Robust <span class="math inline">F</span>:</strong> there is no <span class="math inline">SSR</span> form; the software computes it from the robust variance matrix. <span class="math inline">\;F = 2.36</span>, <span class="math inline">\;p = 0.10</span>: <strong>fail to reject</strong> at 5%.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(h1, <span class="fu">c</span>(<span class="st">"lotsize = 0"</span>, <span class="st">"bdrms = 0"</span>),</span>
+<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a>                 <span class="at">vcov. =</span> <span class="fu">vcovHC</span>(h1, <span class="at">type =</span> <span class="st">"HC1"</span>))[<span class="dv">2</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]     <span class="co"># robust F</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;        F Pr(&gt;F)
+#&gt; 2 2.3649 0.1002</code></pre>
 </div>
-<p><strong>Modern practice</strong></p>
 </div>
-<div class="callout-content">
-<p>Many applied papers report robust standard errors <strong>by default</strong> for cross-sectional data. They cost nothing when MLR.5 happens to hold (in large samples).</p>
-</div>
-</div>
-</div>
-</div>
-</div></div>
+</section>
+<section id="should-we-always-use-robust-standard-errors" class="slide level2">
+<h2>Should we always use robust standard errors?</h2>
+<ul>
+<li>Many applied papers report robust standard errors <strong>by default</strong> with cross-sectional data.</li>
+<li>They are valid in <strong>large samples</strong>, whether or not there is heteroskedasticity.</li>
+<li>In <strong>small samples</strong>, robust <span class="math inline">t</span> statistics may not be close to the <span class="math inline">t</span> distribution. If MLR.1–MLR.6 hold, the usual <span class="math inline">t</span> statistic has an <strong>exact</strong> <span class="math inline">t</span> distribution.</li>
+</ul>
+<p>So it is still useful to <strong>test</strong> for heteroskedasticity: if there is none, the usual statistics are fine, and if there is, we may also be able to estimate more efficiently than OLS.</p>
 </section></section>
 <section>
 <section id="testing-for-heteroskedasticity" class="title-slide slide level1 section-slide center">
 <h1>Testing for heteroskedasticity</h1>
-
+<p>Is <span class="math inline">u^2</span> related to the regressors? Two tests, one logic.</p>
 </section>
 <section id="two-tests-one-logic" class="slide level2 smaller">
 <h2>Two tests, one logic</h2>
-<p>Both tests ask the <strong>same question</strong> — is <span class="math inline">u^2</span> related to the regressors? — and both follow the same three steps. They differ only in <strong>what goes on the right-hand side</strong> of the auxiliary regression.</p>
+<p>Under <span class="math inline">H_0</span>: <span class="math inline">\text{Var}(u \mid \mathbf x) = E(u^2 \mid \mathbf x) = \sigma^2</span>, so <span class="math inline">u^2</span> should be <strong>unrelated</strong> to the regressors. We cannot see <span class="math inline">u</span>, so we use the OLS residuals <span class="math inline">\hat u</span>.</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="card">
 <p><span class="ct">Breusch–Pagan</span></p>
-<p><span class="math inline">\hat u^2</span> on <span class="math inline">x_1,\dots,x_k</span></p>
-<p>Detects variance that moves <strong>linearly</strong> with the regressors. Cheap: <span class="math inline">q = k</span> restrictions.</p>
+<p>regress <span class="math inline">\hat u^2</span> on <span class="math inline">x_1,\dots,x_k</span></p>
+<p>Detects variance that moves <strong>linearly</strong> with the regressors. <span class="math inline">q = k</span> restrictions.</p>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="card">
 <p><span class="ct">White</span></p>
-<p><span class="math inline">\hat u^2</span> on the <span class="math inline">x_j</span>, their <strong>squares</strong> and <strong>cross products</strong> (or on <span class="math inline">\hat y,\hat y^2</span>)</p>
-<p>Detects more general patterns, at the cost of many more restrictions.</p>
+<p>regress <span class="math inline">\hat u^2</span> on the <span class="math inline">x_j</span>, their <strong>squares</strong> and <strong>cross products</strong> (or on <span class="math inline">\hat y,\hat y^2</span>)</p>
+<p>Detects more general patterns, at the cost of more restrictions.</p>
 </div>
 </div></div>
-<p>In both cases: <strong>reject <span class="math inline">H_0</span> = find evidence of heteroskedasticity</strong>.</p>
+<p>In both cases: <strong>rejecting <span class="math inline">H_0</span> = finding evidence of heteroskedasticity</strong>.</p>
 </section>
-<section id="the-breuschpagan-test" class="slide level2 smaller">
+<section id="the-breuschpagan-test" class="slide level2">
 <h2>The Breusch–Pagan test</h2>
 <p><span class="math display">
-H_0: \text{Var}(u\mid x_1,\dots,x_k) = \sigma^2
-\qquad\Longleftrightarrow\qquad
-H_0: E(u^2 \mid x_1, \dots, x_k) = \sigma^2
+\begin{aligned}
+H_0&amp;: E(u^2 \mid x_1, \dots, x_k) = \sigma^2 \quad \text{(homoskedasticity)}\\
+H_1&amp;: E(u^2 \mid x_1, \dots, x_k) \text{ depends on at least one } x_j
+\end{aligned}
 </span></p>
-<p><span class="math display">
-H_1:\; E(u^2\mid x_1,\dots,x_k) \text{ depends on at least one } x_j
-</span></p>
-<p>We cannot see <span class="math inline">u</span>, so we use <span class="math inline">\hat u</span>:</p>
 <ol type="1">
 <li>Estimate the model by OLS and save the residuals <span class="math inline">\hat u_i</span>.</li>
 <li>Regress <span class="math inline">\hat u_i^2</span> on <span class="math inline">x_1, \dots, x_k</span> and keep its <span class="math inline">R^2_{\hat u^2}</span>.</li>
-<li>Test the <strong>joint significance of all <span class="math inline">k</span> regressors</strong> in that auxiliary regression: <span class="math display">F = \frac{R^2_{\hat u^2}/k}{(1-R^2_{\hat u^2})/(n-k-1)} \sim F_{k,\,n-k-1} \qquad\text{or}\qquad LM = n\,R^2_{\hat u^2} \stackrel{a}{\sim} \chi^2_k</span></li>
+<li>Test the <strong>joint significance of all <span class="math inline">k</span> regressors</strong> in that auxiliary regression:</li>
 </ol>
-<p>Reject <span class="math inline">H_0</span> (that is, <strong>find heteroskedasticity</strong>) if the statistic is large.</p>
+<p><span class="math display">
+F = \frac{R^2_{\hat u^2}/k}{(1-R^2_{\hat u^2})/(n-k-1)} \sim F_{k,\,n-k-1}
+\qquad\text{or}\qquad
+LM = n\,R^2_{\hat u^2} \stackrel{a}{\sim} \chi^2_k
+</span></p>
 </section>
-<section id="the-white-test" class="slide level2 smaller">
-<h2>The White test</h2>
-<p>The condition needed for the usual OLS statistics to be valid asymptotically is weaker: <span class="math inline">u^2</span> must be uncorrelated with the <span class="math inline">x_j</span>, their <strong>squares</strong> and their <strong>cross products</strong>. The White test puts all of these in the auxiliary regression.</p>
-<p><span class="math display">
-H_0: E(u^2\mid \mathbf x) = \sigma^2 \qquad\text{vs.}\qquad H_1: E(u^2\mid \mathbf x) \text{ depends on the } x_j,\ x_j^2 \text{ or } x_jx_h
-</span></p>
-<ol type="1">
-<li>OLS, save <span class="math inline">\hat u_i</span>. &nbsp; 2. Regress <span class="math inline">\hat u_i^2</span> on all of those terms. &nbsp; 3. <span class="math inline">LM = n R^2_{\hat u^2} \stackrel{a}{\sim} \chi^2_q</span>, or the <span class="math inline">F</span> form.</li>
-</ol>
-<div class="fragment">
-<div class="columns">
-<div class="column" style="width:50%;">
-<p>For <span class="math inline">k = 3</span> the auxiliary regression is</p>
-<p><span class="math display">
-\begin{aligned}
-\hat u^2 = \delta_0 &amp;+ \textstyle\sum_{j}\delta_j x_j\\
-&amp;+ \textstyle\sum_j \gamma_j x_j^2\\
-&amp;+ \textstyle\sum_{j&lt;h}\theta_{jh}\, x_jx_h + error
-\end{aligned}
-</span></p>
-<p>That is <span class="math inline">q = 9</span> restrictions already, and <span class="math inline">q = k(k+3)/2</span> in general: the test uses up many degrees of freedom.</p>
-</div><div class="column" style="width:50%;">
-<p><strong>Special (simplified) form:</strong> use the fitted values, which summarize all the <span class="math inline">x</span>’s:</p>
-<p><span class="math display">
-\hat u^2 = \delta_0 + \delta_1 \hat y + \delta_2 \hat y^2 + error
-</span></p>
-<p><span class="math display">
-H_0: \delta_1 = \delta_2 = 0, \qquad q = 2
-</span></p>
-<p>Only <strong>2</strong> restrictions, whatever <span class="math inline">k</span> is. Useful when the variance is thought to depend on <span class="math inline">E(y\mid \mathbf x)</span>.</p>
-</div></div>
-</div>
-</section>
-<section id="interactive-the-tests-on-real-data" class="slide level2 smaller">
-<h2>Interactive: the tests on real data</h2>
-<div class="widget" data-widget="het-tests">
+<section id="example-step-1-look-at-the-squared-residuals" class="slide level2">
+<h2>Example: step 1, look at the squared residuals</h2>
+<p><span class="math inline">price = \beta_0 + \beta_1 lotsize + \beta_2 sqrft + \beta_3 bdrms + u</span>, <span class="math inline">\;n = 88</span> houses:</p>
 
-</div>
-<aside class="notes">
-<p>Level-level with Breusch-Pagan: LM = 14.09, p = 0.003, strong evidence of heteroskedasticity. Switch to the log-log model: LM = 4.22, p = 0.24, no evidence. Then the White special form: 3.45, p = 0.18. This is the main practical message: taking logs often cures the problem.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<img data-src="11-heteroskedasticity_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1500"><p>The squared residuals tend to be larger for expensive houses (red: a straight line fitted to the points). The spread seems to <strong>grow</strong> with the size of the house.</p>
 </section>
-<section id="the-same-tests-in-r" class="slide level2 smaller">
-<h2>The same tests in R</h2>
+<section id="example-step-2-the-auxiliary-regression" class="slide level2">
+<h2>Example: step 2, the auxiliary regression</h2>
+<p>Regress the squared residuals on the three regressors:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(h1)                                   <span class="co"># Breusch-Pagan, level-level</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>aux <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">I</span>(<span class="fu">resid</span>(h1)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="math display">
+\begin{aligned} \widehat{\hat u^2} &amp;= - \underset{\small (3259.48)}{5522.79} + \underset{\small (0.0710)}{0.202}\,lotsize + \underset{\small (1.46)}{1.69}\,sqrft \\ &amp; + \underset{\small (996.38)}{1041.76}\,bdrms \\ &amp; n = 88,\quad R^2 = 0.160 \end{aligned}
+</span></p>
+<p>The <span class="math inline">R^2</span> of this regression measures how much of the variation in <span class="math inline">\hat u^2</span> the regressors explain. Under <span class="math inline">H_0</span> it should be close to 0.</p>
+</section>
+<section id="example-step-3-the-test" class="slide level2 smaller">
+<h2>Example: step 3, the test</h2>
+<ol type="1">
+<li><span class="math inline">R^2_{\hat u^2} = 0.160</span>, <span class="math inline">\;n = 88</span>, <span class="math inline">\;k = 3</span>.</li>
+<li><span class="math inline">LM = n R^2_{\hat u^2} = 88 \times 0.160 = 14.09</span>. Under <span class="math inline">H_0</span>, <span class="math inline">LM \stackrel{a}{\sim} \chi^2_3</span>: the 5% critical value is 7.81, <span class="math inline">\;p = 0.003</span>.</li>
+<li>Or <span class="math inline">F = \dfrac{0.160/3}{0.840/84} = 5.34</span>, <span class="math inline">\;p = 0.002</span>.</li>
+<li><strong>Reject <span class="math inline">H_0</span>:</strong> strong evidence of heteroskedasticity. Use robust standard errors.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(h1)                     <span class="co"># Breusch-Pagan, LM form</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; 
 #&gt;  studentized Breusch-Pagan test
@@ -508,9 +532,13 @@ H_0: \delta_1 = \delta_2 = 0, \qquad q = 2
 #&gt; BP = 14.092, df = 3, p-value = 0.002782</code></pre>
 </div>
 </div>
+</section>
+<section id="after-taking-logs" class="slide level2">
+<h2>After taking logs</h2>
+<p><span class="math inline">\log(price) = \beta_0 + \beta_1 \log(lotsize) + \beta_2 \log(sqrft) + \beta_3 bdrms + u</span>:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>h2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lprice <span class="sc">~</span> llotsize <span class="sc">+</span> lsqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(h2)                                   <span class="co"># Breusch-Pagan, log-log</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(h2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; 
 #&gt;  studentized Breusch-Pagan test
@@ -519,102 +547,147 @@ H_0: \delta_1 = \delta_2 = 0, \qquad q = 2
 #&gt; BP = 4.2232, df = 3, p-value = 0.2383</code></pre>
 </div>
 </div>
+<ul>
+<li><span class="math inline">R^2_{\hat u^2} = 0.048</span>, <span class="math inline">\;LM = 88 \times 0.048 = 4.22</span>, <span class="math inline">\;p = 0.24</span>: <strong>fail to reject <span class="math inline">H_0</span></strong>.</li>
+<li>In the log model there is no evidence of heteroskedasticity. Taking logs often <strong>reduces</strong> heteroskedasticity, because it compresses large values.</li>
+</ul>
 </section>
-<section id="logs-and-the-white-test" class="slide level2 smaller">
-<h2>Logs and the White test</h2>
+<section id="the-white-test" class="slide level2">
+<h2>The White test</h2>
+<p>The usual OLS statistics are asymptotically valid if <span class="math inline">u^2</span> is uncorrelated with the <span class="math inline">x_j</span>, their <strong>squares</strong> and their <strong>cross products</strong>. The White test puts all of these in the auxiliary regression. For <span class="math inline">k = 3</span>:</p>
+<p><span class="math display">
+\begin{aligned}
+\hat u^2 = \delta_0 &amp;+ \delta_1x_1 + \delta_2x_2 + \delta_3x_3 &amp;&amp; \text{(levels)}\\
+&amp;+ \delta_4x_1^2 + \delta_5x_2^2 + \delta_6x_3^2 &amp;&amp; \text{(squares)}\\
+&amp;+ \delta_7x_1x_2 + \delta_8x_1x_3 + \delta_9x_2x_3 + error &amp;&amp; \text{(cross products)}
+\end{aligned}
+</span></p>
+<p><span class="math display">
+\begin{aligned}
+H_0&amp;: \delta_1 = \delta_2 = \dots = \delta_9 = 0\\
+H_1&amp;: \text{at least one } \delta_j \neq 0
+\end{aligned}
+</span></p>
+<p>Already <span class="math inline">q = 9</span> restrictions for <span class="math inline">k = 3</span>, and <span class="math inline">q = k(k+3)/2</span> in general: the test uses up many degrees of freedom.</p>
+</section>
+<section id="the-white-test-a-special-form" class="slide level2">
+<h2>The White test: a special form</h2>
+<p>Use the fitted values, which combine all the <span class="math inline">x</span>’s; their square contains all squares and cross products:</p>
+<p><span class="math display">
+\hat u^2 = \delta_0 + \delta_1 \hat y + \delta_2 \hat y^2 + error,
+\qquad
+\begin{aligned}
+H_0&amp;: \delta_1 = \delta_2 = 0\\
+H_1&amp;: \delta_1 \neq 0 \text{ or } \delta_2 \neq 0
+\end{aligned}
+</span></p>
+<p>Only <span class="math inline">q = 2</span> restrictions, whatever <span class="math inline">k</span> is. <span class="math inline">\;LM = nR^2_{\hat u^2} \stackrel{a}{\sim} \chi^2_2</span>, 5% critical value 5.99.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(h2, <span class="sc">~</span> <span class="fu">fitted</span>(h2) <span class="sc">+</span> <span class="fu">I</span>(<span class="fu">fitted</span>(h2)<span class="sc">^</span><span class="dv">2</span>))   <span class="co"># White, special form</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">levels =</span> <span class="fu">bptest</span>(h1, <span class="sc">~</span> <span class="fu">fitted</span>(h1) <span class="sc">+</span> <span class="fu">I</span>(<span class="fu">fitted</span>(h1)<span class="sc">^</span><span class="dv">2</span>))<span class="sc">$</span>statistic,</span>
+<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">logs   =</span> <span class="fu">bptest</span>(h2, <span class="sc">~</span> <span class="fu">fitted</span>(h2) <span class="sc">+</span> <span class="fu">I</span>(<span class="fu">fitted</span>(h2)<span class="sc">^</span><span class="dv">2</span>))<span class="sc">$</span>statistic)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>#&gt; 
-#&gt;  studentized Breusch-Pagan test
-#&gt; 
-#&gt; data:  h2
-#&gt; BP = 3.4473, df = 2, p-value = 0.1784</code></pre>
+<pre><code>#&gt; levels.BP   logs.BP 
+#&gt; 16.268417  3.447286</code></pre>
 </div>
 </div>
-<div title="A caveat">
-<div class="callout callout-warning callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>A caveat</strong></p>
-</div>
-<div class="callout-content">
-<p>These tests assume the model is otherwise correctly specified. A <strong>wrong functional form</strong> can show up as “heteroskedasticity”, so check the functional form first (Week 13).</p>
-</div>
-</div>
-</div>
+<p>Levels: <span class="math inline">LM = 16.27</span>, reject. Logs: <span class="math inline">LM = 3.45</span>, <span class="math inline">p = 0.18</span>, fail to reject: the same conclusion as Breusch–Pagan.</p>
+<div class="tiny muted">
+<p>Caveat: these tests assume the model is otherwise correctly specified. A wrong functional form can show up as “heteroskedasticity” (Topic 12).</p>
 </div>
 </section></section>
 <section>
 <section id="weighted-least-squares" class="title-slide slide level1 section-slide center">
 <h1>Weighted least squares</h1>
-<p>If we are willing to model the variance, we can do better than OLS: <strong>WLS</strong> and <strong>FGLS</strong>.</p>
+<p>If we are willing to model the variance, we can estimate more efficiently than OLS.</p>
 </section>
 <section id="if-we-knew-the-form-of-the-variance" class="slide level2 smaller">
 <h2>If we knew the form of the variance</h2>
-<p>Suppose <span class="math inline">\;\text{Var}(u_i \mid \mathbf x_i) = \sigma^2 h(\mathbf x_i)\;</span> with <span class="math inline">h(\cdot) &gt; 0</span> <strong>known</strong>. Divide everything by <span class="math inline">\sqrt{h_i}</span>:</p>
+<p>Suppose <span class="math inline">\;\text{Var}(u_i \mid \mathbf x_i) = \sigma^2 h(\mathbf x_i)\;</span> with <span class="math inline">h(\cdot) &gt; 0</span> <strong>known</strong>. For example, <span class="math inline">h = income</span>: the variance grows in proportion to income. Divide the whole equation by <span class="math inline">\sqrt{h_i}</span>:</p>
 <p><span class="math display">
-\frac{y_i}{\sqrt{h_i}} = \beta_0\frac{1}{\sqrt{h_i}} + \beta_1\frac{x_{i1}}{\sqrt{h_i}} + \dots + \frac{u_i}{\sqrt{h_i}}
+\frac{y_i}{\sqrt{h_i}} = \beta_0\frac{1}{\sqrt{h_i}} + \beta_1\frac{x_{i1}}{\sqrt{h_i}} + \dots + \beta_k\frac{x_{ik}}{\sqrt{h_i}} + \frac{u_i}{\sqrt{h_i}}
 </span></p>
 <p>The transformed error has constant variance:</p>
 <p><span class="math display">
 \text{Var}\!\left(\frac{u_i}{\sqrt{h_i}}\,\Big|\, \mathbf x_i\right) = \frac{\sigma^2 h_i}{h_i} = \sigma^2
 </span></p>
-<p>OLS on the transformed model is <strong>weighted least squares (WLS)</strong>: it minimizes <span class="math inline">\sum_i \hat u_i^2 / h_i</span>, giving <strong>less weight to noisy observations</strong>. Under MLR.1–4 plus this variance form, WLS is <strong>BLUE</strong>. Coefficients keep their original interpretation.</p>
+<ul>
+<li>OLS on the transformed model is <strong>weighted least squares (WLS)</strong>. It minimizes <span class="math inline">\sum_i \hat u_i^2 / h_i</span>: observations with a <strong>large</strong> variance get <strong>less weight</strong>.</li>
+<li>Under MLR.1–MLR.4 plus this variance form, WLS is <strong>BLUE</strong>. The <span class="math inline">\beta_j</span> keep their original interpretation.</li>
+</ul>
 </section>
 <section id="interactive-ols-vs-wls" class="slide level2 smaller">
 <h2>Interactive: OLS vs WLS</h2>
+<p>Simulated saving–income data with <span class="math inline">\text{Var}(u \mid x) = \sigma^2 x</span>. Dot size shows the weight <span class="math inline">1/x</span>. Press “Run 300 samples”.</p>
 <div class="widget" data-widget="wls">
 
 </div>
 </section>
-<section id="feasible-gls-when-h-is-unknown" class="slide level2 smaller">
+<section id="example-financial-wealth-of-single-people" class="slide level2 smaller">
+<h2>Example: financial wealth of single people</h2>
+<p><code>401ksubs</code>, single-person households (<span class="math inline">n = 2{,}017</span>). <span class="math inline">nettfa</span>: net financial wealth, <span class="math inline">inc</span>: income (both in $1,000s), <span class="math inline">e401k = 1</span> if eligible for a 401(k) pension plan. The variance is assumed to grow with income: <span class="math inline">h = inc</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>k1 <span class="ot">&lt;-</span> <span class="fu">subset</span>(k401ksubs, fsize <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>o  <span class="ot">&lt;-</span> <span class="fu">lm</span>(nettfa <span class="sc">~</span> inc <span class="sc">+</span> <span class="fu">I</span>((age <span class="sc">-</span> <span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> male <span class="sc">+</span> e401k, <span class="at">data =</span> k1)</span>
+<span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a>w  <span class="ot">&lt;-</span> <span class="fu">lm</span>(nettfa <span class="sc">~</span> inc <span class="sc">+</span> <span class="fu">I</span>((age <span class="sc">-</span> <span class="dv">25</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> male <span class="sc">+</span> e401k, <span class="at">data =</span> k1, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> inc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In R, <code>weights = 1 / inc</code> runs WLS: it minimizes <span class="math inline">\sum_i \hat u_i^2 / inc_i</span>.</p>
+</section>
+<section id="financial-wealth-ols-vs.-wls" class="slide level2 smaller">
+<h2>Financial wealth: OLS vs.&nbsp;WLS</h2>
+<p><strong>OLS</strong>, usual se in ( ), robust se in [ ]:</p>
+<p><span class="math display">
+\begin{aligned} \widehat{nettfa} &amp;= - \underset{\small [3.50]}{\underset{\small (2.47)}{20.98}} + \underset{\small [0.0996]}{\underset{\small (0.0615)}{0.771}}\,inc + \underset{\small [0.00434]}{\underset{\small (0.00259)}{0.0251}}\,(age - 25)^2 \\ &amp; + \underset{\small [2.06]}{\underset{\small (2.05)}{2.48}}\,male + \underset{\small [2.29]}{\underset{\small (2.12)}{6.89}}\,e401k \end{aligned}
+</span></p>
+<p><strong>WLS</strong> with weights <span class="math inline">1/inc</span>:</p>
+<p><span class="math display">
+\begin{aligned} \widehat{nettfa} &amp;= - \underset{\small (1.96)}{16.70} + \underset{\small (0.0643)}{0.740}\,inc + \underset{\small (0.00193)}{0.0175}\,(age - 25)^2 \\ &amp; + \underset{\small (1.56)}{1.84}\,male + \underset{\small (1.70)}{5.19}\,e401k \end{aligned}
+</span></p>
+</section>
+<section id="reading-the-wls-estimates" class="slide level2">
+<h2>Reading the WLS estimates</h2>
+<ul>
+<li><strong>inc:</strong> $1,000 more income raises wealth by $771 (OLS) or $740 (WLS): similar.</li>
+<li>The WLS standard error of <span class="math inline">inc</span> is <strong>0.064</strong>, against the robust OLS standard error of <strong>0.100</strong>: WLS is more precise.</li>
+<li><strong>e401k:</strong> eligibility for a 401(k) plan raises wealth by about $6,900 (OLS) or $5,200 (WLS), significant in both.</li>
+<li>OLS and WLS estimate the <strong>same</strong> <span class="math inline">\beta_j</span>; large differences between them would suggest that some other assumption fails.</li>
+</ul>
+</section>
+<section id="feasible-gls-when-h-is-unknown" class="slide level2">
 <h2>Feasible GLS: when <span class="math inline">h</span> is unknown</h2>
-<p>In practice we must <strong>estimate</strong> <span class="math inline">h(\mathbf x)</span>. A flexible and always-positive choice:</p>
+<p>In practice we must <strong>estimate</strong> <span class="math inline">h(\mathbf x)</span>. A flexible choice that is always positive:</p>
 <p><span class="math display">
 \text{Var}(u\mid \mathbf x) = \sigma^2 \exp(\delta_0 + \delta_1 x_1 + \dots + \delta_k x_k)
 </span></p>
-<div class="columns">
-<div class="column" style="width:52%;">
-<p><strong>Steps (FGLS)</strong></p>
+<p><strong>Steps (FGLS):</strong></p>
 <ol type="1">
-<li>OLS, save the residuals <span class="math inline">\hat u</span>.</li>
-<li>Regress <span class="math inline">\log(\hat u^2)</span> on <span class="math inline">x_1,\dots,x_k</span>; save the fitted values <span class="math inline">\hat g</span>.</li>
-<li><span class="math inline">\hat h = \exp(\hat g)</span>.</li>
+<li>Run OLS and save the residuals <span class="math inline">\hat u</span>.</li>
+<li>Regress <span class="math inline">\log(\hat u^2)</span> on <span class="math inline">x_1,\dots,x_k</span> and save the fitted values <span class="math inline">\hat g</span>.</li>
+<li>Compute <span class="math inline">\hat h = \exp(\hat g)</span>.</li>
 <li>Run <strong>WLS</strong> with weights <span class="math inline">1/\hat h</span>.</li>
 </ol>
-</div><div class="column" style="width:48%;">
-<ul>
-<li>FGLS is <strong>biased</strong> but consistent and asymptotically more efficient than OLS.</li>
-<li>If the variance model is wrong, FGLS is still consistent but the efficiency gain is lost: use robust standard errors <strong>with</strong> WLS.</li>
-<li>For the LPM use <span class="math inline">\hat h_i = \hat y_i(1-\hat y_i)</span>, trimming values outside <span class="math inline">[0.01, 0.99]</span>.</li>
-</ul>
-</div></div>
+<p>FGLS is <strong>biased</strong> but <strong>consistent</strong>, and asymptotically more efficient than OLS. If the variance model is wrong, it stays consistent: then use robust standard errors <strong>with</strong> WLS.</p>
 </section>
 <section id="example-cigarette-demand-smoke" class="slide level2 smaller">
 <h2>Example: cigarette demand (<code>smoke</code>)</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>ols <span class="ot">&lt;-</span> <span class="fu">lm</span>(cigs <span class="sc">~</span> <span class="fu">log</span>(income) <span class="sc">+</span> <span class="fu">log</span>(cigpric) <span class="sc">+</span> educ <span class="sc">+</span> age <span class="sc">+</span> <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> restaurn,</span>
-<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> smoke)</span>
-<span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(ols, <span class="sc">~</span> <span class="fu">fitted</span>(ols) <span class="sc">+</span> <span class="fu">I</span>(<span class="fu">fitted</span>(ols)<span class="sc">^</span><span class="dv">2</span>))     <span class="co"># White special form</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a>ols <span class="ot">&lt;-</span> <span class="fu">lm</span>(cigs <span class="sc">~</span> <span class="fu">log</span>(income) <span class="sc">+</span> <span class="fu">log</span>(cigpric) <span class="sc">+</span> educ <span class="sc">+</span> age <span class="sc">+</span> <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> restaurn,</span>
+<span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> smoke)</span>
+<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(ols)                                       <span class="co"># Breusch-Pagan</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#&gt; 
 #&gt;  studentized Breusch-Pagan test
 #&gt; 
 #&gt; data:  ols
-#&gt; BP = 26.573, df = 2, p-value = 1.698e-06</code></pre>
+#&gt; BP = 32.258, df = 6, p-value = 1.456e-05</code></pre>
 </div>
 </div>
-<p>Strong evidence of heteroskedasticity. Now estimate the variance function and run WLS with weights <span class="math inline">1/\hat h_i</span>:</p>
+<p><span class="math inline">LM = 32.26</span> with 6 degrees of freedom, <span class="math inline">p &lt; 0.0001</span>: strong evidence of heteroskedasticity. Estimate the variance function and run WLS with weights <span class="math inline">1/\hat h_i</span>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-hidden="true" tabindex="-1"></a>g    <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(<span class="fu">resid</span>(ols)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">~</span> <span class="fu">log</span>(income) <span class="sc">+</span> <span class="fu">log</span>(cigpric) <span class="sc">+</span> educ <span class="sc">+</span> age <span class="sc">+</span></span>
-<span id="cb13-2"><a aria-hidden="true" tabindex="-1"></a>             <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> restaurn, <span class="at">data =</span> smoke)</span>
-<span id="cb13-3"><a aria-hidden="true" tabindex="-1"></a>hhat <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">fitted</span>(g))</span>
-<span id="cb13-4"><a aria-hidden="true" tabindex="-1"></a>fgls <span class="ot">&lt;-</span> <span class="fu">lm</span>(cigs <span class="sc">~</span> <span class="fu">log</span>(income) <span class="sc">+</span> <span class="fu">log</span>(cigpric) <span class="sc">+</span> educ <span class="sc">+</span> age <span class="sc">+</span> <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> restaurn,</span>
-<span id="cb13-5"><a aria-hidden="true" tabindex="-1"></a>           <span class="at">data =</span> smoke, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> hhat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a>g    <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(<span class="fu">resid</span>(ols)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">~</span> <span class="fu">log</span>(income) <span class="sc">+</span> <span class="fu">log</span>(cigpric) <span class="sc">+</span> educ <span class="sc">+</span> age <span class="sc">+</span></span>
+<span id="cb14-2"><a aria-hidden="true" tabindex="-1"></a>             <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> restaurn, <span class="at">data =</span> smoke)</span>
+<span id="cb14-3"><a aria-hidden="true" tabindex="-1"></a>hhat <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">fitted</span>(g))</span>
+<span id="cb14-4"><a aria-hidden="true" tabindex="-1"></a>fgls <span class="ot">&lt;-</span> <span class="fu">lm</span>(cigs <span class="sc">~</span> <span class="fu">log</span>(income) <span class="sc">+</span> <span class="fu">log</span>(cigpric) <span class="sc">+</span> educ <span class="sc">+</span> age <span class="sc">+</span> <span class="fu">I</span>(age<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> restaurn,</span>
+<span id="cb14-5"><a aria-hidden="true" tabindex="-1"></a>           <span class="at">data =</span> smoke, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> hhat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="cigarette-demand-ols-vs.-fgls" class="slide level2 smaller">
@@ -628,17 +701,14 @@ H_0: \delta_1 = \delta_2 = 0, \qquad q = 2
 \begin{aligned} \widehat{cigs} &amp;=  \underset{\small (17.80)}{5.64} + \underset{\small (0.437)}{1.30}\,\log(income) - \underset{\small (4.46)}{2.94}\,\log(cigpric) - \underset{\small (0.120)}{0.463}\,educ \\ &amp; + \underset{\small (0.0968)}{0.482}\,age - \underset{\small (0.000939)}{0.00563}\,age^2 - \underset{\small (0.796)}{3.46}\,restaurn \end{aligned}
 </span></p>
 </section>
-<section id="reading-the-two-sets-of-estimates" class="slide level2 smaller">
+<section id="reading-the-two-sets-of-estimates" class="slide level2">
 <h2>Reading the two sets of estimates</h2>
-<div class="columns">
-<div class="column" style="width:55%;">
 <ul>
-<li><strong>income:</strong> 0.88 (OLS, <span class="math inline">t = 1.21</span>) vs.&nbsp;<strong>1.30</strong> (FGLS, <span class="math inline">t = 2.96</span>): now significant.</li>
+<li><strong>income:</strong> 0.88 (OLS, <span class="math inline">t = 1.21</span>) vs.&nbsp;<strong>1.30</strong> (FGLS, <span class="math inline">t = 2.96</span>): significant only with FGLS.</li>
 <li><strong>educ:</strong> one more year of schooling lowers daily cigarettes by about 0.46–0.50.</li>
 <li><strong>restaurn</strong> (smoking restrictions in restaurants): <span class="math inline">-2.83</span> vs.&nbsp;<span class="math inline">-3.46</span> cigarettes per day.</li>
 <li>The <strong>signs and magnitudes</strong> are similar; FGLS is more <strong>precise</strong>.</li>
 </ul>
-</div><div class="column" style="width:45%;">
 <div title="Which to report?">
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -654,38 +724,76 @@ H_0: \delta_1 = \delta_2 = 0, \qquad q = 2
 </div>
 </div>
 </div>
-</div></div>
+</section></section>
+<section>
+<section id="the-linear-probability-model-revisited" class="title-slide slide level1 section-slide center">
+<h1>The linear probability model revisited</h1>
+<p>The LPM is heteroskedastic by construction, and we know the form of its variance.</p>
+</section>
+<section id="two-ways-to-handle-the-lpm" class="slide level2">
+<h2>Two ways to handle the LPM</h2>
+<p>In the LPM, <span class="math inline">\;\text{Var}(y \mid \mathbf x) = p(\mathbf x)[1 - p(\mathbf x)]</span>, with <span class="math inline">p(\mathbf x) = \beta_0 + \beta_1x_1 + \dots + \beta_kx_k</span>.</p>
+<ol type="1">
+<li><strong>OLS with robust standard errors.</strong> Simple, and always valid in large samples.</li>
+<li><strong>WLS</strong>, because the form of the variance is known up to the <span class="math inline">\beta</span>’s:
+<ul>
+<li>estimate by OLS and compute <span class="math inline">\hat h_i = \hat y_i(1 - \hat y_i)</span>,</li>
+<li>run WLS with weights <span class="math inline">1/\hat h_i</span>.</li>
+</ul></li>
+</ol>
+<p>The second way needs <strong>every</strong> <span class="math inline">\hat y_i</span> to be strictly between 0 and 1, otherwise <span class="math inline">\hat h_i \le 0</span>. If some are not, adjust them (e.g.&nbsp;to 0.01 and 0.99) or simply use option 1.</p>
+</section>
+<section id="example-who-owns-a-personal-computer" class="slide level2 smaller">
+<h2>Example: who owns a personal computer?</h2>
+<p><code>gpa1</code>, 141 students. <span class="math inline">PC = 1</span> if the student owns a computer; <span class="math inline">parcoll = 1</span> if at least one parent went to college. All fitted values lie between 0.17 and 0.50, so WLS can be used.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a>gpa1<span class="sc">$</span>parcoll <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(gpa1<span class="sc">$</span>fathcoll <span class="sc">==</span> <span class="dv">1</span> <span class="sc">|</span> gpa1<span class="sc">$</span>mothcoll <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb15-2"><a aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(PC <span class="sc">~</span> hsGPA <span class="sc">+</span> ACT <span class="sc">+</span> parcoll, <span class="at">data =</span> gpa1)</span>
+<span id="cb15-3"><a aria-hidden="true" tabindex="-1"></a>hh <span class="ot">&lt;-</span> <span class="fu">fitted</span>(p1) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">fitted</span>(p1))</span>
+<span id="cb15-4"><a aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(PC <span class="sc">~</span> hsGPA <span class="sc">+</span> ACT <span class="sc">+</span> parcoll, <span class="at">data =</span> gpa1, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> hh)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="computer-ownership-ols-vs.-wls" class="slide level2">
+<h2>Computer ownership: OLS vs.&nbsp;WLS</h2>
+<p><strong>OLS</strong>, usual se in ( ), robust se in [ ]:</p>
+<p><span class="math display">
+\begin{aligned} \widehat{PC} &amp;= - \underset{\small [0.496]}{\underset{\small (0.491)}{0.000432}} + \underset{\small [0.141]}{\underset{\small (0.137)}{0.0654}}\,hsGPA + \underset{\small [0.0161]}{\underset{\small (0.0155)}{0.000565}}\,ACT + \underset{\small [0.0880]}{\underset{\small (0.0930)}{0.221}}\,parcoll \end{aligned}
+</span></p>
+<p><strong>WLS</strong> with <span class="math inline">\hat h_i = \hat y_i(1 - \hat y_i)</span>:</p>
+<p><span class="math display">
+\begin{aligned} \widehat{PC} &amp;=  \underset{\small (0.477)}{0.0262} + \underset{\small (0.130)}{0.0327}\,hsGPA + \underset{\small (0.0155)}{0.00427}\,ACT + \underset{\small (0.0863)}{0.215}\,parcoll \end{aligned}
+</span></p>
+<p>Having a college-educated parent raises the probability of owning a PC by about <strong>22 percentage points</strong> in both. The usual, robust and WLS standard errors are very close here.</p>
 </section>
 <section id="check-your-understanding" class="slide level2 smaller">
 <h2>Check your understanding</h2>
-<div class="quiz" data-id="w11-check" data-answer="a,c">
+<div class="quiz" data-id="w11-check" data-answer="a,c,d">
 <p><strong>Which statements are true? Select all that apply.</strong></p>
 <p><span data-opt="a">A) Robust standard errors change the standard errors but not the coefficient estimates</span></p>
 <p><span data-opt="b">B) A significant Breusch–Pagan test means the OLS estimates are biased</span></p>
 <p><span data-opt="c">C) Taking logs of the dependent variable often reduces heteroskedasticity</span></p>
 <p><span data-opt="d">D) WLS requires knowing (or estimating) the form of the variance</span></p>
 <div class="explain">
-<ol type="A">
-<li>✓ and (D) ✓ are true, and (C) ✓ is what the <code>hprice1</code> example showed. (B) is false: heteroskedasticity affects <strong>inference</strong>, not unbiasedness. All of A, C and D are correct.</li>
-</ol>
+<p>(A), (C) and (D) are true; (C) is what the <code>hprice1</code> example showed. (B) is false: heteroskedasticity affects <strong>inference</strong> and <strong>efficiency</strong>, not unbiasedness.</p>
 </div>
 </div>
 </section>
 <section id="r-toolkit-for-this-topic" class="slide level2 smaller">
 <h2>R toolkit for this topic</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest); <span class="fu">library</span>(sandwich)</span>
-<span id="cb14-2"><a aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
-<span id="cb14-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(m, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(m, <span class="at">type =</span> <span class="st">"HC1"</span>))        <span class="co"># robust t tests</span></span>
-<span id="cb14-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">waldtest</span>(m, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(m, <span class="at">type =</span> <span class="st">"HC1"</span>))        <span class="co"># robust F test</span></span>
-<span id="cb14-6"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(m)                                          <span class="co"># Breusch-Pagan</span></span>
-<span id="cb14-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(m, <span class="sc">~</span> <span class="fu">fitted</span>(m) <span class="sc">+</span> <span class="fu">I</span>(<span class="fu">fitted</span>(m)<span class="sc">^</span><span class="dv">2</span>))            <span class="co"># White, special form</span></span>
-<span id="cb14-9"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-10"><a aria-hidden="true" tabindex="-1"></a><span class="co"># WLS / FGLS</span></span>
-<span id="cb14-11"><a aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(<span class="fu">resid</span>(m)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
-<span id="cb14-12"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">exp</span>(<span class="fu">fitted</span>(g)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest); <span class="fu">library</span>(sandwich); <span class="fu">library</span>(car)</span>
+<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1)</span>
+<span id="cb16-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(m, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(m, <span class="at">type =</span> <span class="st">"HC1"</span>))                       <span class="co"># robust t tests</span></span>
+<span id="cb16-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(m, <span class="fu">c</span>(<span class="st">"lotsize = 0"</span>, <span class="st">"bdrms = 0"</span>),</span>
+<span id="cb16-6"><a aria-hidden="true" tabindex="-1"></a>                 <span class="at">vcov. =</span> <span class="fu">vcovHC</span>(m, <span class="at">type =</span> <span class="st">"HC1"</span>))                 <span class="co"># robust F test</span></span>
+<span id="cb16-7"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(m)                                                         <span class="co"># Breusch-Pagan</span></span>
+<span id="cb16-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bptest</span>(m, <span class="sc">~</span> <span class="fu">fitted</span>(m) <span class="sc">+</span> <span class="fu">I</span>(<span class="fu">fitted</span>(m)<span class="sc">^</span><span class="dv">2</span>))                           <span class="co"># White, special form</span></span>
+<span id="cb16-10"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> d, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> h)                        <span class="co"># WLS with known h</span></span>
+<span id="cb16-12"><a aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(<span class="fu">resid</span>(m)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1) <span class="co"># FGLS</span></span>
+<span id="cb16-13"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(price <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft <span class="sc">+</span> bdrms, <span class="at">data =</span> hprice1, <span class="at">weights =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">exp</span>(<span class="fu">fitted</span>(g)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="key-takeaways" class="slide level2">
@@ -693,11 +801,11 @@ H_0: \delta_1 = \delta_2 = 0, \qquad q = 2
 <div class="columns">
 <div class="column" style="width:60%;">
 <ol type="1">
-<li>Heteroskedasticity does <strong>not</strong> cause bias or inconsistency; it invalidates the usual <strong>standard errors</strong> and makes OLS no longer BLUE.</li>
-<li><strong>Robust standard errors</strong> fix inference without knowing the form of the variance. Use them by default in cross sections.</li>
-<li><strong>Breusch–Pagan</strong>: regress <span class="math inline">\hat u^2</span> on the regressors. <strong>White</strong>: add squares and cross products, or use <span class="math inline">\hat y, \hat y^2</span>.</li>
-<li>A <strong>log transformation</strong> often removes much of the problem.</li>
-<li><strong>WLS</strong> is BLUE if the variance form is known; <strong>FGLS</strong> estimates it, at the cost of an approximation.</li>
+<li><strong>Heteroskedasticity:</strong> <span class="math inline">\text{Var}(u \mid \mathbf x)</span> changes with <span class="math inline">\mathbf x</span>. Common in cross sections.</li>
+<li>OLS stays <strong>unbiased and consistent</strong>, but the usual standard errors and tests are invalid, and OLS is not BLUE.</li>
+<li><strong>Robust standard errors</strong> (and robust <span class="math inline">F</span>) fix inference without knowing the form of the variance.</li>
+<li><strong>Breusch–Pagan:</strong> regress <span class="math inline">\hat u^2</span> on the <span class="math inline">x_j</span>. <strong>White:</strong> add squares and cross products, or use <span class="math inline">\hat y, \hat y^2</span>.</li>
+<li><strong>WLS</strong> is BLUE if the variance form is known; <strong>FGLS</strong> estimates it. For the LPM, <span class="math inline">\hat h = \hat y(1 - \hat y)</span>.</li>
 </ol>
 </div><div class="column" style="width:40%;">
 <div class="card">

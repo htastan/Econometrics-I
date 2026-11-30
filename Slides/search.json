@@ -25,7 +25,7 @@
     "href": "11-heteroskedasticity.html#todays-roadmap",
     "title": "Heteroskedasticity",
     "section": "Today’s roadmap",
-    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\nsay what does and what does not break when MLR.5 fails\ncompute and use heteroskedasticity-robust standard errors\ncarry out the Breusch–Pagan and White tests\nexplain weighted least squares and FGLS\ndecide what to do in practice\n\n\n\n\nReading\nFall 2026 · Week 12\nWooldridge ch. 8 Heiss ch. 8\n\n\nLab\nR applications on heteroskedasticity. See Lab 12 on the course page.\n\n\nPreviously\nThe LPM is always heteroskedastic, which is why we promised robust standard errors."
+    "text": "Today’s roadmap\n\n\n\nBy the end of this lecture you should be able to\n\nsay what heteroskedasticity is and recognize it in data\nsay what does and what does not break when MLR.5 fails\ncompute and use heteroskedasticity-robust standard errors and tests\ncarry out the Breusch–Pagan and White tests\nexplain weighted least squares and FGLS, also for the LPM\n\n\n\n\nReading\nFall 2026 · Week 12\nWooldridge ch. 8 Heiss ch. 8\n\n\nLab\nR applications on heteroskedasticity. See Lab 12 on the course page.\n\n\nPreviously\nThe LPM is always heteroskedastic, which is why we promised robust standard errors."
   },
   {
     "objectID": "11-heteroskedasticity.html#warm-up-what-exactly-goes-wrong",
@@ -39,7 +39,7 @@
     "href": "11-heteroskedasticity.html#where-heteroskedasticity-comes-from",
     "title": "Heteroskedasticity",
     "section": "Where heteroskedasticity comes from",
-    "text": "Where heteroskedasticity comes from\n\n\n\nSavings and income: low-income households can save little; high-income households vary a lot.\nWages and education: the dispersion of wages grows with education.\nFirm size: the variance of profits grows with size.\nThe LPM: \\text{Var}(u\\mid \\mathbf x) = p(\\mathbf x)[1-p(\\mathbf x)] by construction.\n\nIt is the rule rather than the exception in cross-sectional data.\n\nIn the simple regression model, if \\text{Var}(u_i\\mid x_i) = \\sigma_i^2,\n\n\\text{Var}(\\hat\\beta_1) = \\frac{\\sum_i (x_i-\\bar x)^2\\sigma_i^2}{\\left[\\sum_i (x_i-\\bar x)^2\\right]^2}\n\nwhich equals the familiar \\sigma^2/SST_x only if all \\sigma_i^2 are equal."
+    "text": "Where heteroskedasticity comes from\nIt is common in cross-sectional data:\n\nSaving and income: a low-income household can save little, so its saving varies little; high-income households differ a lot in how much they save.\nWages and education: with more education, the range of jobs and wages is wider.\nFirm size: sales or profits vary much more among large firms than among small ones.\nThe linear probability model: \\text{Var}(u\\mid \\mathbf x) = p(\\mathbf x)[1-p(\\mathbf x)] changes with \\mathbf x by construction (Topic 10)."
   },
   {
     "objectID": "11-heteroskedasticity.html#interactive-unbiased-but-wrongly-measured",
@@ -60,7 +60,7 @@
     "href": "11-heteroskedasticity.html#heteroskedasticity-robust-standard-errors",
     "title": "Heteroskedasticity",
     "section": "Heteroskedasticity-robust standard errors",
-    "text": "Heteroskedasticity-robust standard errors\nWith k regressors, (x_i - \\bar x) is replaced by the part of x_j left after partialling out the other regressors:\n\n\\widehat{\\text{Var}}(\\hat\\beta_j) = \\frac{\\sum_{i=1}^n \\hat r_{ij}^2\\,\\hat u_i^2}{SSR_j^2}\n\nwhere \\hat r_{ij} are the residuals from regressing x_j on all other regressors, and SSR_j = \\sum_i \\hat r_{ij}^2.\n\nAlso called White, Huber–White or Eicker–Huber–White standard errors.\nThey are valid in large samples whether or not MLR.5 holds. With them we also get robust t, F and LM statistics.\nNothing changes in the coefficients: only the standard errors change."
+    "text": "Heteroskedasticity-robust standard errors\nWith k regressors, (x_i - \\bar x) is replaced by the part of x_j left after partialling out the other regressors:\n\n\\widehat{\\text{Var}}(\\hat\\beta_j) = \\frac{\\sum_{i=1}^n \\hat r_{ij}^2\\,\\hat u_i^2}{SSR_j^2}\n\n\\hat r_{ij}: residuals from regressing x_j on all other regressors; \\;SSR_j = \\sum_i \\hat r_{ij}^2.\n\nAlso called White, Huber–White or Eicker–Huber–White standard errors.\nValid in large samples whether or not MLR.5 holds.\nThe coefficients do not change: only the standard errors, and so the t statistics, change."
   },
   {
     "objectID": "11-heteroskedasticity.html#robust-standard-errors-in-r",
@@ -81,21 +81,21 @@
     "href": "11-heteroskedasticity.html#two-tests-one-logic",
     "title": "Heteroskedasticity",
     "section": "Two tests, one logic",
-    "text": "Two tests, one logic\nBoth tests ask the same question — is u^2 related to the regressors? — and both follow the same three steps. They differ only in what goes on the right-hand side of the auxiliary regression.\n\n\n\nBreusch–Pagan\n\\hat u^2 on x_1,\\dots,x_k\nDetects variance that moves linearly with the regressors. Cheap: q = k restrictions.\n\n\n\nWhite\n\\hat u^2 on the x_j, their squares and cross products (or on \\hat y,\\hat y^2)\nDetects more general patterns, at the cost of many more restrictions.\n\n\nIn both cases: reject H_0 = find evidence of heteroskedasticity."
+    "text": "Two tests, one logic\nUnder H_0: \\text{Var}(u \\mid \\mathbf x) = E(u^2 \\mid \\mathbf x) = \\sigma^2, so u^2 should be unrelated to the regressors. We cannot see u, so we use the OLS residuals \\hat u.\n\n\n\nBreusch–Pagan\nregress \\hat u^2 on x_1,\\dots,x_k\nDetects variance that moves linearly with the regressors. q = k restrictions.\n\n\n\nWhite\nregress \\hat u^2 on the x_j, their squares and cross products (or on \\hat y,\\hat y^2)\nDetects more general patterns, at the cost of more restrictions.\n\n\nIn both cases: rejecting H_0 = finding evidence of heteroskedasticity."
   },
   {
     "objectID": "11-heteroskedasticity.html#the-breuschpagan-test",
     "href": "11-heteroskedasticity.html#the-breuschpagan-test",
     "title": "Heteroskedasticity",
     "section": "The Breusch–Pagan test",
-    "text": "The Breusch–Pagan test\n\nH_0: \\text{Var}(u\\mid x_1,\\dots,x_k) = \\sigma^2\n\\qquad\\Longleftrightarrow\\qquad\nH_0: E(u^2 \\mid x_1, \\dots, x_k) = \\sigma^2\n\n\nH_1:\\; E(u^2\\mid x_1,\\dots,x_k) \\text{ depends on at least one } x_j\n\nWe cannot see u, so we use \\hat u:\n\nEstimate the model by OLS and save the residuals \\hat u_i.\nRegress \\hat u_i^2 on x_1, \\dots, x_k and keep its R^2_{\\hat u^2}.\nTest the joint significance of all k regressors in that auxiliary regression: F = \\frac{R^2_{\\hat u^2}/k}{(1-R^2_{\\hat u^2})/(n-k-1)} \\sim F_{k,\\,n-k-1} \\qquad\\text{or}\\qquad LM = n\\,R^2_{\\hat u^2} \\stackrel{a}{\\sim} \\chi^2_k\n\nReject H_0 (that is, find heteroskedasticity) if the statistic is large."
+    "text": "The Breusch–Pagan test\n\n\\begin{aligned}\nH_0&: E(u^2 \\mid x_1, \\dots, x_k) = \\sigma^2 \\quad \\text{(homoskedasticity)}\\\\\nH_1&: E(u^2 \\mid x_1, \\dots, x_k) \\text{ depends on at least one } x_j\n\\end{aligned}\n\n\nEstimate the model by OLS and save the residuals \\hat u_i.\nRegress \\hat u_i^2 on x_1, \\dots, x_k and keep its R^2_{\\hat u^2}.\nTest the joint significance of all k regressors in that auxiliary regression:\n\n\nF = \\frac{R^2_{\\hat u^2}/k}{(1-R^2_{\\hat u^2})/(n-k-1)} \\sim F_{k,\\,n-k-1}\n\\qquad\\text{or}\\qquad\nLM = n\\,R^2_{\\hat u^2} \\stackrel{a}{\\sim} \\chi^2_k"
   },
   {
     "objectID": "11-heteroskedasticity.html#the-white-test",
     "href": "11-heteroskedasticity.html#the-white-test",
     "title": "Heteroskedasticity",
     "section": "The White test",
-    "text": "The White test\nThe condition needed for the usual OLS statistics to be valid asymptotically is weaker: u^2 must be uncorrelated with the x_j, their squares and their cross products. The White test puts all of these in the auxiliary regression.\n\nH_0: E(u^2\\mid \\mathbf x) = \\sigma^2 \\qquad\\text{vs.}\\qquad H_1: E(u^2\\mid \\mathbf x) \\text{ depends on the } x_j,\\ x_j^2 \\text{ or } x_jx_h\n\n\nOLS, save \\hat u_i.   2. Regress \\hat u_i^2 on all of those terms.   3. LM = n R^2_{\\hat u^2} \\stackrel{a}{\\sim} \\chi^2_q, or the F form.\n\n\n\n\nFor k = 3 the auxiliary regression is\n\n\\begin{aligned}\n\\hat u^2 = \\delta_0 &+ \\textstyle\\sum_{j}\\delta_j x_j\\\\\n&+ \\textstyle\\sum_j \\gamma_j x_j^2\\\\\n&+ \\textstyle\\sum_{j&lt;h}\\theta_{jh}\\, x_jx_h + error\n\\end{aligned}\n\nThat is q = 9 restrictions already, and q = k(k+3)/2 in general: the test uses up many degrees of freedom.\n\nSpecial (simplified) form: use the fitted values, which summarize all the x’s:\n\n\\hat u^2 = \\delta_0 + \\delta_1 \\hat y + \\delta_2 \\hat y^2 + error\n\n\nH_0: \\delta_1 = \\delta_2 = 0, \\qquad q = 2\n\nOnly 2 restrictions, whatever k is. Useful when the variance is thought to depend on E(y\\mid \\mathbf x)."
+    "text": "The White test\nThe usual OLS statistics are asymptotically valid if u^2 is uncorrelated with the x_j, their squares and their cross products. The White test puts all of these in the auxiliary regression. For k = 3:\n\n\\begin{aligned}\n\\hat u^2 = \\delta_0 &+ \\delta_1x_1 + \\delta_2x_2 + \\delta_3x_3 && \\text{(levels)}\\\\\n&+ \\delta_4x_1^2 + \\delta_5x_2^2 + \\delta_6x_3^2 && \\text{(squares)}\\\\\n&+ \\delta_7x_1x_2 + \\delta_8x_1x_3 + \\delta_9x_2x_3 + error && \\text{(cross products)}\n\\end{aligned}\n\n\n\\begin{aligned}\nH_0&: \\delta_1 = \\delta_2 = \\dots = \\delta_9 = 0\\\\\nH_1&: \\text{at least one } \\delta_j \\neq 0\n\\end{aligned}\n\nAlready q = 9 restrictions for k = 3, and q = k(k+3)/2 in general: the test uses up many degrees of freedom."
   },
   {
     "objectID": "11-heteroskedasticity.html#interactive-the-tests-on-real-data",
@@ -123,28 +123,28 @@
     "href": "11-heteroskedasticity.html#if-we-knew-the-form-of-the-variance",
     "title": "Heteroskedasticity",
     "section": "If we knew the form of the variance",
-    "text": "If we knew the form of the variance\nSuppose \\;\\text{Var}(u_i \\mid \\mathbf x_i) = \\sigma^2 h(\\mathbf x_i)\\; with h(\\cdot) &gt; 0 known. Divide everything by \\sqrt{h_i}:\n\n\\frac{y_i}{\\sqrt{h_i}} = \\beta_0\\frac{1}{\\sqrt{h_i}} + \\beta_1\\frac{x_{i1}}{\\sqrt{h_i}} + \\dots + \\frac{u_i}{\\sqrt{h_i}}\n\nThe transformed error has constant variance:\n\n\\text{Var}\\!\\left(\\frac{u_i}{\\sqrt{h_i}}\\,\\Big|\\, \\mathbf x_i\\right) = \\frac{\\sigma^2 h_i}{h_i} = \\sigma^2\n\nOLS on the transformed model is weighted least squares (WLS): it minimizes \\sum_i \\hat u_i^2 / h_i, giving less weight to noisy observations. Under MLR.1–4 plus this variance form, WLS is BLUE. Coefficients keep their original interpretation."
+    "text": "If we knew the form of the variance\nSuppose \\;\\text{Var}(u_i \\mid \\mathbf x_i) = \\sigma^2 h(\\mathbf x_i)\\; with h(\\cdot) &gt; 0 known. For example, h = income: the variance grows in proportion to income. Divide the whole equation by \\sqrt{h_i}:\n\n\\frac{y_i}{\\sqrt{h_i}} = \\beta_0\\frac{1}{\\sqrt{h_i}} + \\beta_1\\frac{x_{i1}}{\\sqrt{h_i}} + \\dots + \\beta_k\\frac{x_{ik}}{\\sqrt{h_i}} + \\frac{u_i}{\\sqrt{h_i}}\n\nThe transformed error has constant variance:\n\n\\text{Var}\\!\\left(\\frac{u_i}{\\sqrt{h_i}}\\,\\Big|\\, \\mathbf x_i\\right) = \\frac{\\sigma^2 h_i}{h_i} = \\sigma^2\n\n\nOLS on the transformed model is weighted least squares (WLS). It minimizes \\sum_i \\hat u_i^2 / h_i: observations with a large variance get less weight.\nUnder MLR.1–MLR.4 plus this variance form, WLS is BLUE. The \\beta_j keep their original interpretation."
   },
   {
     "objectID": "11-heteroskedasticity.html#interactive-ols-vs-wls",
     "href": "11-heteroskedasticity.html#interactive-ols-vs-wls",
     "title": "Heteroskedasticity",
     "section": "Interactive: OLS vs WLS",
-    "text": "Interactive: OLS vs WLS"
+    "text": "Interactive: OLS vs WLS\nSimulated saving–income data with \\text{Var}(u \\mid x) = \\sigma^2 x. Dot size shows the weight 1/x. Press “Run 300 samples”."
   },
   {
     "objectID": "11-heteroskedasticity.html#feasible-gls-when-h-is-unknown",
     "href": "11-heteroskedasticity.html#feasible-gls-when-h-is-unknown",
     "title": "Heteroskedasticity",
     "section": "Feasible GLS: when h is unknown",
-    "text": "Feasible GLS: when h is unknown\nIn practice we must estimate h(\\mathbf x). A flexible and always-positive choice:\n\n\\text{Var}(u\\mid \\mathbf x) = \\sigma^2 \\exp(\\delta_0 + \\delta_1 x_1 + \\dots + \\delta_k x_k)\n\n\n\nSteps (FGLS)\n\nOLS, save the residuals \\hat u.\nRegress \\log(\\hat u^2) on x_1,\\dots,x_k; save the fitted values \\hat g.\n\\hat h = \\exp(\\hat g).\nRun WLS with weights 1/\\hat h.\n\n\n\nFGLS is biased but consistent and asymptotically more efficient than OLS.\nIf the variance model is wrong, FGLS is still consistent but the efficiency gain is lost: use robust standard errors with WLS.\nFor the LPM use \\hat h_i = \\hat y_i(1-\\hat y_i), trimming values outside [0.01, 0.99]."
+    "text": "Feasible GLS: when h is unknown\nIn practice we must estimate h(\\mathbf x). A flexible choice that is always positive:\n\n\\text{Var}(u\\mid \\mathbf x) = \\sigma^2 \\exp(\\delta_0 + \\delta_1 x_1 + \\dots + \\delta_k x_k)\n\nSteps (FGLS):\n\nRun OLS and save the residuals \\hat u.\nRegress \\log(\\hat u^2) on x_1,\\dots,x_k and save the fitted values \\hat g.\nCompute \\hat h = \\exp(\\hat g).\nRun WLS with weights 1/\\hat h.\n\nFGLS is biased but consistent, and asymptotically more efficient than OLS. If the variance model is wrong, it stays consistent: then use robust standard errors with WLS."
   },
   {
     "objectID": "11-heteroskedasticity.html#example-cigarette-demand-smoke",
     "href": "11-heteroskedasticity.html#example-cigarette-demand-smoke",
     "title": "Heteroskedasticity",
     "section": "Example: cigarette demand (smoke)",
-    "text": "Example: cigarette demand (smoke)\n\nols &lt;- lm(cigs ~ log(income) + log(cigpric) + educ + age + I(age^2) + restaurn,\n          data = smoke)\nbptest(ols, ~ fitted(ols) + I(fitted(ols)^2))     # White special form\n\n#&gt; \n#&gt;  studentized Breusch-Pagan test\n#&gt; \n#&gt; data:  ols\n#&gt; BP = 26.573, df = 2, p-value = 1.698e-06\n\n\nStrong evidence of heteroskedasticity. Now estimate the variance function and run WLS with weights 1/\\hat h_i:\n\ng    &lt;- lm(log(resid(ols)^2) ~ log(income) + log(cigpric) + educ + age +\n             I(age^2) + restaurn, data = smoke)\nhhat &lt;- exp(fitted(g))\nfgls &lt;- lm(cigs ~ log(income) + log(cigpric) + educ + age + I(age^2) + restaurn,\n           data = smoke, weights = 1 / hhat)"
+    "text": "Example: cigarette demand (smoke)\n\nols &lt;- lm(cigs ~ log(income) + log(cigpric) + educ + age + I(age^2) + restaurn,\n          data = smoke)\nbptest(ols)                                       # Breusch-Pagan\n\n#&gt; \n#&gt;  studentized Breusch-Pagan test\n#&gt; \n#&gt; data:  ols\n#&gt; BP = 32.258, df = 6, p-value = 1.456e-05\n\n\nLM = 32.26 with 6 degrees of freedom, p &lt; 0.0001: strong evidence of heteroskedasticity. Estimate the variance function and run WLS with weights 1/\\hat h_i:\n\ng    &lt;- lm(log(resid(ols)^2) ~ log(income) + log(cigpric) + educ + age +\n             I(age^2) + restaurn, data = smoke)\nhhat &lt;- exp(fitted(g))\nfgls &lt;- lm(cigs ~ log(income) + log(cigpric) + educ + age + I(age^2) + restaurn,\n           data = smoke, weights = 1 / hhat)"
   },
   {
     "objectID": "11-heteroskedasticity.html#cigarette-demand-ols-vs.-fgls",
@@ -158,28 +158,28 @@
     "href": "11-heteroskedasticity.html#reading-the-two-sets-of-estimates",
     "title": "Heteroskedasticity",
     "section": "Reading the two sets of estimates",
-    "text": "Reading the two sets of estimates\n\n\n\nincome: 0.88 (OLS, t = 1.21) vs. 1.30 (FGLS, t = 2.96): now significant.\neduc: one more year of schooling lowers daily cigarettes by about 0.46–0.50.\nrestaurn (smoking restrictions in restaurants): -2.83 vs. -3.46 cigarettes per day.\nThe signs and magnitudes are similar; FGLS is more precise.\n\n\n\n\n\n\n\n\n\nWhich to report?\n\n\nThere is no universal answer. A common approach: report OLS with robust standard errors as the baseline, and WLS/FGLS when the variance model is credible and efficiency matters."
+    "text": "Reading the two sets of estimates\n\nincome: 0.88 (OLS, t = 1.21) vs. 1.30 (FGLS, t = 2.96): significant only with FGLS.\neduc: one more year of schooling lowers daily cigarettes by about 0.46–0.50.\nrestaurn (smoking restrictions in restaurants): -2.83 vs. -3.46 cigarettes per day.\nThe signs and magnitudes are similar; FGLS is more precise.\n\n\n\n\n\n\n\n\nWhich to report?\n\n\nThere is no universal answer. A common approach: report OLS with robust standard errors as the baseline, and WLS/FGLS when the variance model is credible and efficiency matters."
   },
   {
     "objectID": "11-heteroskedasticity.html#check-your-understanding",
     "href": "11-heteroskedasticity.html#check-your-understanding",
     "title": "Heteroskedasticity",
     "section": "Check your understanding",
-    "text": "Check your understanding\n\nWhich statements are true? Select all that apply.\nA) Robust standard errors change the standard errors but not the coefficient estimates\nB) A significant Breusch–Pagan test means the OLS estimates are biased\nC) Taking logs of the dependent variable often reduces heteroskedasticity\nD) WLS requires knowing (or estimating) the form of the variance\n\n\n✓ and (D) ✓ are true, and (C) ✓ is what the hprice1 example showed. (B) is false: heteroskedasticity affects inference, not unbiasedness. All of A, C and D are correct."
+    "text": "Check your understanding\n\nWhich statements are true? Select all that apply.\nA) Robust standard errors change the standard errors but not the coefficient estimates\nB) A significant Breusch–Pagan test means the OLS estimates are biased\nC) Taking logs of the dependent variable often reduces heteroskedasticity\nD) WLS requires knowing (or estimating) the form of the variance\n\n(A), (C) and (D) are true; (C) is what the hprice1 example showed. (B) is false: heteroskedasticity affects inference and efficiency, not unbiasedness."
   },
   {
     "objectID": "11-heteroskedasticity.html#r-toolkit-for-this-topic",
     "href": "11-heteroskedasticity.html#r-toolkit-for-this-topic",
     "title": "Heteroskedasticity",
     "section": "R toolkit for this topic",
-    "text": "R toolkit for this topic\n\nlibrary(lmtest); library(sandwich)\nm &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\n\ncoeftest(m, vcov = vcovHC(m, type = \"HC1\"))        # robust t tests\nwaldtest(m, vcov = vcovHC(m, type = \"HC1\"))        # robust F test\n\nbptest(m)                                          # Breusch-Pagan\nbptest(m, ~ fitted(m) + I(fitted(m)^2))            # White, special form\n\n# WLS / FGLS\ng &lt;- lm(log(resid(m)^2) ~ lotsize + sqrft + bdrms, data = hprice1)\nlm(price ~ lotsize + sqrft + bdrms, data = hprice1, weights = 1 / exp(fitted(g)))"
+    "text": "R toolkit for this topic\n\nlibrary(lmtest); library(sandwich); library(car)\nm &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\n\ncoeftest(m, vcov = vcovHC(m, type = \"HC1\"))                       # robust t tests\nlinearHypothesis(m, c(\"lotsize = 0\", \"bdrms = 0\"),\n                 vcov. = vcovHC(m, type = \"HC1\"))                 # robust F test\n\nbptest(m)                                                         # Breusch-Pagan\nbptest(m, ~ fitted(m) + I(fitted(m)^2))                           # White, special form\n\nlm(y ~ x1 + x2, data = d, weights = 1 / h)                        # WLS with known h\ng &lt;- lm(log(resid(m)^2) ~ lotsize + sqrft + bdrms, data = hprice1) # FGLS\nlm(price ~ lotsize + sqrft + bdrms, data = hprice1, weights = 1 / exp(fitted(g)))"
   },
   {
     "objectID": "11-heteroskedasticity.html#key-takeaways",
     "href": "11-heteroskedasticity.html#key-takeaways",
     "title": "Heteroskedasticity",
     "section": "Key takeaways",
-    "text": "Key takeaways\n\n\n\nHeteroskedasticity does not cause bias or inconsistency; it invalidates the usual standard errors and makes OLS no longer BLUE.\nRobust standard errors fix inference without knowing the form of the variance. Use them by default in cross sections.\nBreusch–Pagan: regress \\hat u^2 on the regressors. White: add squares and cross products, or use \\hat y, \\hat y^2.\nA log transformation often removes much of the problem.\nWLS is BLUE if the variance form is known; FGLS estimates it, at the cost of an approximation.\n\n\n\nNext topic\nModel specification and data problems: RESET, proxy variables, measurement error, missing data and outliers.\nWooldridge ch. 9 Heiss ch. 9"
+    "text": "Key takeaways\n\n\n\nHeteroskedasticity: \\text{Var}(u \\mid \\mathbf x) changes with \\mathbf x. Common in cross sections.\nOLS stays unbiased and consistent, but the usual standard errors and tests are invalid, and OLS is not BLUE.\nRobust standard errors (and robust F) fix inference without knowing the form of the variance.\nBreusch–Pagan: regress \\hat u^2 on the x_j. White: add squares and cross products, or use \\hat y, \\hat y^2.\nWLS is BLUE if the variance form is known; FGLS estimates it. For the LPM, \\hat h = \\hat y(1 - \\hat y).\n\n\n\nNext topic\nModel specification and data problems: RESET, proxy variables, measurement error, missing data and outliers.\nWooldridge ch. 9 Heiss ch. 9"
   },
   {
     "objectID": "09-qualitative-variables.html#todays-roadmap",
@@ -2798,5 +2798,159 @@
     "title": "Binary Dependent Variables",
     "section": "What binary data look like",
     "text": "What binary data look like\n\n\nLabor force participation (mroz)\n\nmroz[426:431, c(\"inlf\", \"educ\", \"kidslt6\")]\n\n#&gt;     inlf educ kidslt6\n#&gt; 426    1   13       0\n#&gt; 427    1   12       0\n#&gt; 428    1   12       0\n#&gt; 429    0   12       0\n#&gt; 430    0   16       2\n#&gt; 431    0   12       1\n\n\ninlf = 1: works for a wage (428 women). \\;inlf = 0: does not (325).\n\nMortgage applications (HMDA)\n\nhmda[7:13, c(\"deny\", \"pirat\", \"black\")]\n\n#&gt;    deny pirat black\n#&gt; 7     0  0.35     0\n#&gt; 8     0  0.28     0\n#&gt; 9     1  0.31     0\n#&gt; 10    0  0.18     0\n#&gt; 11    0  0.28     0\n#&gt; 12    0  0.31     0\n#&gt; 13    1  0.28     0\n\n\ndeny = 1: rejected (285 applications). \\;deny = 0: approved (2,095).\n\n\nThe dependent variable is a dummy: each row is a 1 or a 0. The x’s can be quantitative (educ, pirat) or dummies (black).\nThe mean of y is the share of ones: 57% of the women work, 12% of the applications are rejected."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#warm-up-which-result-needs-mlr.5",
+    "href": "11-heteroskedasticity.html#warm-up-which-result-needs-mlr.5",
+    "title": "Heteroskedasticity",
+    "section": "Warm-up: which result needs MLR.5?",
+    "text": "Warm-up: which result needs MLR.5?\nRecall from Topic 4: OLS is unbiased under MLR.1–MLR.4. The formula \\text{Var}(\\hat\\beta_j) = \\sigma^2/[SST_j(1-R_j^2)] also needs MLR.5: \\text{Var}(u \\mid x_1,\\dots,x_k) = \\sigma^2.\n\nSuppose MLR.5 fails, but MLR.1–MLR.4 still hold. Which statement is correct?\nA) OLS becomes biased\nB) OLS stays unbiased, but the usual standard errors, t and F statistics are no longer valid\nC) Nothing changes: MLR.5 is not used anywhere\n\nUnbiasedness was proved without MLR.5, so it survives. The variance formula was derived using MLR.5, so it is no longer correct, and the t and F statistics built on it are wrong. Gauss–Markov (OLS is BLUE) also used MLR.5."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#homoskedasticity-and-heteroskedasticity",
+    "href": "11-heteroskedasticity.html#homoskedasticity-and-heteroskedasticity",
+    "title": "Heteroskedasticity",
+    "section": "Homoskedasticity and heteroskedasticity",
+    "text": "Homoskedasticity and heteroskedasticity\nMLR.5 (homoskedasticity): the variance of the error does not depend on the explanatory variables:\n\n\\text{Var}(u \\mid x_1, \\dots, x_k) = \\sigma^2\n\\qquad\\Longleftrightarrow\\qquad\n\\text{Var}(y \\mid x_1, \\dots, x_k) = \\sigma^2\n\nThe spread of y around the population regression line is the same for every value of \\mathbf x.\n\nHeteroskedasticity: the variance changes with \\mathbf x, so it can differ across observations:\n\n\\text{Var}(u_i \\mid \\mathbf x_i) = \\sigma_i^2\n\nThe unobserved factors are more variable in some parts of the population than in others."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#what-it-looks-like",
+    "href": "11-heteroskedasticity.html#what-it-looks-like",
+    "title": "Heteroskedasticity",
+    "section": "What it looks like",
+    "text": "What it looks like\n\nGreen: the population regression line E(y \\mid x) = 1 + 0.5x. Orange: \\pm 2 standard deviations of u. Left: a band of constant width. Right: a fan that opens as x grows."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#in-real-data-wages-and-education",
+    "href": "11-heteroskedasticity.html#in-real-data-wages-and-education",
+    "title": "Heteroskedasticity",
+    "section": "In real data: wages and education",
+    "text": "In real data: wages and education\n\nThe spread of wages grows with education: the standard deviation is $2.22 for 0–8 years and $4.75 for 16–18 years. A wage equation in levels is very likely heteroskedastic."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#what-still-holds-and-what-breaks",
+    "href": "11-heteroskedasticity.html#what-still-holds-and-what-breaks",
+    "title": "Heteroskedasticity",
+    "section": "What still holds, and what breaks",
+    "text": "What still holds, and what breaks\n\n\n\nStill true (MLR.1–MLR.4)\n\nOLS is unbiased and consistent\nR^2 and \\bar R^2 still measure the fit: they estimate population variances, not conditional ones\n\n\n\n\nNo longer true\n\nthe formula for \\text{Var}(\\hat\\beta_j), so the usual standard errors\nthe usual t, F and LM tests and confidence intervals, even in large samples\nOLS is no longer BLUE: the Gauss–Markov theorem fails\n\n\n\nHeteroskedasticity is a problem for inference and efficiency, not for the estimates themselves."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#the-variance-of-hatbeta_1-under-heteroskedasticity",
+    "href": "11-heteroskedasticity.html#the-variance-of-hatbeta_1-under-heteroskedasticity",
+    "title": "Heteroskedasticity",
+    "section": "The variance of \\hat\\beta_1 under heteroskedasticity",
+    "text": "The variance of \\hat\\beta_1 under heteroskedasticity\nIn the simple regression y_i = \\beta_0 + \\beta_1 x_i + u_i, recall\n\n\\hat\\beta_1 = \\beta_1 + \\frac{\\sum_i (x_i-\\bar x)\\,u_i}{SST_x}, \\qquad SST_x = \\sum_i (x_i - \\bar x)^2\n\nIf \\text{Var}(u_i \\mid x_i) = \\sigma_i^2, the variance is\n\n\\text{Var}(\\hat\\beta_1) = \\frac{\\sum_i (x_i-\\bar x)^2\\,\\sigma_i^2}{SST_x^2}\n\\qquad\\xrightarrow{\\ \\text{only if } \\sigma_i^2=\\sigma^2\\ }\\qquad\n\\frac{\\sigma^2}{SST_x}\n\nThe usual standard error estimates the right-hand expression. When the \\sigma_i^2 differ, it estimates the wrong thing."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#whites-idea",
+    "href": "11-heteroskedasticity.html#whites-idea",
+    "title": "Heteroskedasticity",
+    "section": "White’s idea",
+    "text": "White’s idea\n\n\\text{Var}(\\hat\\beta_1) = \\frac{\\sum_i (x_i-\\bar x)^2\\,\\sigma_i^2}{SST_x^2}\n\nWe cannot estimate n separate variances \\sigma_i^2 from n observations. White (1980): we do not have to, because only the weighted sum matters. Replace each \\sigma_i^2 by the squared OLS residual \\hat u_i^2:\n\n\\widehat{\\text{Var}}(\\hat\\beta_1) = \\frac{\\sum_i (x_i-\\bar x)^2\\,\\hat u_i^2}{SST_x^2}\n\nEach \\hat u_i^2 is a poor estimate of its own \\sigma_i^2, but the sum is estimated consistently as n grows."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-house-prices-with-robust-standard-errors",
+    "href": "11-heteroskedasticity.html#example-house-prices-with-robust-standard-errors",
+    "title": "Heteroskedasticity",
+    "section": "Example: house prices with robust standard errors",
+    "text": "Example: house prices with robust standard errors\n\nh1 &lt;- lm(price ~ lotsize + sqrft + bdrms, data = hprice1)\ncoeftest(h1, vcov = vcovHC(h1, type = \"HC1\"))     # t tests with robust se\n\nUsual standard errors in ( ), robust standard errors in [ ]:\n\n\\begin{aligned} \\widehat{price} &= - \\underset{\\small [37.14]}{\\underset{\\small (29.48)}{21.77}} + \\underset{\\small [0.00125]}{\\underset{\\small (0.000642)}{0.00207}}\\,lotsize + \\underset{\\small [0.0177]}{\\underset{\\small (0.0132)}{0.123}}\\,sqrft \\\\ & + \\underset{\\small [8.48]}{\\underset{\\small (9.01)}{13.85}}\\,bdrms \\\\ & n = 88,\\quad R^2 = 0.672 \\end{aligned}\n\n\nThe estimates are identical: only the numbers underneath change.\nlotsize: t = 0.00207/0.00064 = 3.22 with the usual se, but t = 0.00207/0.00125 = 1.65 with the robust se. The 5% two-sided critical value of t_{84} is 1.99: with valid standard errors, lotsize is not significant."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#robust-f-tests",
+    "href": "11-heteroskedasticity.html#robust-f-tests",
+    "title": "Heteroskedasticity",
+    "section": "Robust F tests",
+    "text": "Robust F tests\nDo lot size and the number of bedrooms matter, once square footage is controlled for?\n\n\\begin{aligned}\nH_0&: \\beta_{lotsize} = 0,\\ \\beta_{bdrms} = 0\\\\\nH_1&: \\beta_{lotsize} \\neq 0 \\;\\text{ or }\\; \\beta_{bdrms} \\neq 0\n\\end{aligned}\n\n\nUsual F: from the SSR’s, \\;F = \\dfrac{(348{,}053 - 300{,}724)/2}{300{,}724/84} = 6.61, \\;p = 0.002: reject.\nRobust F: there is no SSR form; the software computes it from the robust variance matrix. \\;F = 2.36, \\;p = 0.10: fail to reject at 5%.\n\n\nlinearHypothesis(h1, c(\"lotsize = 0\", \"bdrms = 0\"),\n                 vcov. = vcovHC(h1, type = \"HC1\"))[2, 3:4]     # robust F\n\n#&gt;        F Pr(&gt;F)\n#&gt; 2 2.3649 0.1002"
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#should-we-always-use-robust-standard-errors",
+    "href": "11-heteroskedasticity.html#should-we-always-use-robust-standard-errors",
+    "title": "Heteroskedasticity",
+    "section": "Should we always use robust standard errors?",
+    "text": "Should we always use robust standard errors?\n\nMany applied papers report robust standard errors by default with cross-sectional data.\nThey are valid in large samples, whether or not there is heteroskedasticity.\nIn small samples, robust t statistics may not be close to the t distribution. If MLR.1–MLR.6 hold, the usual t statistic has an exact t distribution.\n\nSo it is still useful to test for heteroskedasticity: if there is none, the usual statistics are fine, and if there is, we may also be able to estimate more efficiently than OLS."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-step-1-look-at-the-squared-residuals",
+    "href": "11-heteroskedasticity.html#example-step-1-look-at-the-squared-residuals",
+    "title": "Heteroskedasticity",
+    "section": "Example: step 1, look at the squared residuals",
+    "text": "Example: step 1, look at the squared residuals\nprice = \\beta_0 + \\beta_1 lotsize + \\beta_2 sqrft + \\beta_3 bdrms + u, \\;n = 88 houses:\n\nThe squared residuals tend to be larger for expensive houses (red: a straight line fitted to the points). The spread seems to grow with the size of the house."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-steps-2-and-3",
+    "href": "11-heteroskedasticity.html#example-steps-2-and-3",
+    "title": "Heteroskedasticity",
+    "section": "Example: steps 2 and 3",
+    "text": "Example: steps 2 and 3\n\naux &lt;- lm(I(resid(h1)^2) ~ lotsize + sqrft + bdrms, data = hprice1)\n\n\n\\begin{aligned} \\widehat{\\hat u^2} &= - \\underset{\\small (3259.48)}{5522.79} + \\underset{\\small (0.0710)}{0.202}\\,lotsize + \\underset{\\small (1.46)}{1.69}\\,sqrft \\\\ & + \\underset{\\small (996.38)}{1041.76}\\,bdrms \\\\ & n = 88,\\quad R^2 = 0.160 \\end{aligned}\n\n\nR^2_{\\hat u^2} = 0.160, \\;n = 88, \\;k = 3.\nLM = n R^2_{\\hat u^2} = 88 \\times 0.160 = 14.09. Under H_0, LM \\stackrel{a}{\\sim} \\chi^2_3: the 5% critical value is 7.81, \\;p = 0.003.\nOr F = \\dfrac{0.160/3}{0.840/84} = 5.34, \\;p = 0.002.\nReject H_0: strong evidence of heteroskedasticity. Use robust standard errors.\n\n\nbptest(h1)                     # Breusch-Pagan, LM form\n\n#&gt; \n#&gt;  studentized Breusch-Pagan test\n#&gt; \n#&gt; data:  h1\n#&gt; BP = 14.092, df = 3, p-value = 0.002782"
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#after-taking-logs",
+    "href": "11-heteroskedasticity.html#after-taking-logs",
+    "title": "Heteroskedasticity",
+    "section": "After taking logs",
+    "text": "After taking logs\n\\log(price) = \\beta_0 + \\beta_1 \\log(lotsize) + \\beta_2 \\log(sqrft) + \\beta_3 bdrms + u:\n\nh2 &lt;- lm(lprice ~ llotsize + lsqrft + bdrms, data = hprice1)\nbptest(h2)\n\n#&gt; \n#&gt;  studentized Breusch-Pagan test\n#&gt; \n#&gt; data:  h2\n#&gt; BP = 4.2232, df = 3, p-value = 0.2383\n\n\n\nR^2_{\\hat u^2} = 0.048, \\;LM = 88 \\times 0.048 = 4.22, \\;p = 0.24: fail to reject H_0.\nIn the log model there is no evidence of heteroskedasticity. Taking logs often reduces heteroskedasticity, because it compresses large values."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#the-white-test-a-special-form",
+    "href": "11-heteroskedasticity.html#the-white-test-a-special-form",
+    "title": "Heteroskedasticity",
+    "section": "The White test: a special form",
+    "text": "The White test: a special form\nUse the fitted values, which combine all the x’s; their square contains all squares and cross products:\n\n\\hat u^2 = \\delta_0 + \\delta_1 \\hat y + \\delta_2 \\hat y^2 + error,\n\\qquad\n\\begin{aligned}\nH_0&: \\delta_1 = \\delta_2 = 0\\\\\nH_1&: \\delta_1 \\neq 0 \\text{ or } \\delta_2 \\neq 0\n\\end{aligned}\n\nOnly q = 2 restrictions, whatever k is. \\;LM = nR^2_{\\hat u^2} \\stackrel{a}{\\sim} \\chi^2_2, 5% critical value 5.99.\n\nc(levels = bptest(h1, ~ fitted(h1) + I(fitted(h1)^2))$statistic,\n  logs   = bptest(h2, ~ fitted(h2) + I(fitted(h2)^2))$statistic)\n\n#&gt; levels.BP   logs.BP \n#&gt; 16.268417  3.447286\n\n\nLevels: LM = 16.27, reject. Logs: LM = 3.45, p = 0.18, fail to reject: the same conclusion as Breusch–Pagan.\n\nCaveat: these tests assume the model is otherwise correctly specified. A wrong functional form can show up as “heteroskedasticity” (Topic 12)."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-financial-wealth-of-single-people",
+    "href": "11-heteroskedasticity.html#example-financial-wealth-of-single-people",
+    "title": "Heteroskedasticity",
+    "section": "Example: financial wealth of single people",
+    "text": "Example: financial wealth of single people\n401ksubs, single-person households (n = 2{,}017). nettfa: net financial wealth, inc: income (both in $1,000s), e401k = 1 if eligible for a 401(k) pension plan. The variance is assumed to grow with income: h = inc.\n\nk1 &lt;- subset(k401ksubs, fsize == 1)\no  &lt;- lm(nettfa ~ inc + I((age - 25)^2) + male + e401k, data = k1)\nw  &lt;- lm(nettfa ~ inc + I((age - 25)^2) + male + e401k, data = k1, weights = 1 / inc)\n\nIn R, weights = 1 / inc runs WLS: it minimizes \\sum_i \\hat u_i^2 / inc_i."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#reading-the-wls-estimates",
+    "href": "11-heteroskedasticity.html#reading-the-wls-estimates",
+    "title": "Heteroskedasticity",
+    "section": "Reading the WLS estimates",
+    "text": "Reading the WLS estimates\n\ninc: $1,000 more income raises wealth by $771 (OLS) or $740 (WLS): similar.\nThe WLS standard error of inc is 0.064, against the robust OLS standard error of 0.100: WLS is more precise.\ne401k: eligibility for a 401(k) plan raises wealth by about $6,900 (OLS) or $5,200 (WLS), significant in both.\nOLS and WLS estimate the same \\beta_j; large differences between them would suggest that some other assumption fails."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#two-ways-to-handle-the-lpm",
+    "href": "11-heteroskedasticity.html#two-ways-to-handle-the-lpm",
+    "title": "Heteroskedasticity",
+    "section": "Two ways to handle the LPM",
+    "text": "Two ways to handle the LPM\nIn the LPM, \\;\\text{Var}(y \\mid \\mathbf x) = p(\\mathbf x)[1 - p(\\mathbf x)], with p(\\mathbf x) = \\beta_0 + \\beta_1x_1 + \\dots + \\beta_kx_k.\n\nOLS with robust standard errors. Simple, and always valid in large samples.\nWLS, because the form of the variance is known up to the \\beta’s:\n\nestimate by OLS and compute \\hat h_i = \\hat y_i(1 - \\hat y_i),\nrun WLS with weights 1/\\hat h_i.\n\n\nThe second way needs every \\hat y_i to be strictly between 0 and 1, otherwise \\hat h_i \\le 0. If some are not, adjust them (e.g. to 0.01 and 0.99) or simply use option 1."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-who-owns-a-personal-computer",
+    "href": "11-heteroskedasticity.html#example-who-owns-a-personal-computer",
+    "title": "Heteroskedasticity",
+    "section": "Example: who owns a personal computer?",
+    "text": "Example: who owns a personal computer?\ngpa1, 141 students. PC = 1 if the student owns a computer; parcoll = 1 if at least one parent went to college. All fitted values lie between 0.17 and 0.50, so WLS can be used.\n\ngpa1$parcoll &lt;- as.integer(gpa1$fathcoll == 1 | gpa1$mothcoll == 1)\np1 &lt;- lm(PC ~ hsGPA + ACT + parcoll, data = gpa1)\nhh &lt;- fitted(p1) * (1 - fitted(p1))\np2 &lt;- lm(PC ~ hsGPA + ACT + parcoll, data = gpa1, weights = 1 / hh)"
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-step-2-the-auxiliary-regression",
+    "href": "11-heteroskedasticity.html#example-step-2-the-auxiliary-regression",
+    "title": "Heteroskedasticity",
+    "section": "Example: step 2, the auxiliary regression",
+    "text": "Example: step 2, the auxiliary regression\nRegress the squared residuals on the three regressors:\n\naux &lt;- lm(I(resid(h1)^2) ~ lotsize + sqrft + bdrms, data = hprice1)\n\n\n\\begin{aligned} \\widehat{\\hat u^2} &= - \\underset{\\small (3259.48)}{5522.79} + \\underset{\\small (0.0710)}{0.202}\\,lotsize + \\underset{\\small (1.46)}{1.69}\\,sqrft \\\\ & + \\underset{\\small (996.38)}{1041.76}\\,bdrms \\\\ & n = 88,\\quad R^2 = 0.160 \\end{aligned}\n\nThe R^2 of this regression measures how much of the variation in \\hat u^2 the regressors explain. Under H_0 it should be close to 0."
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#example-step-3-the-test",
+    "href": "11-heteroskedasticity.html#example-step-3-the-test",
+    "title": "Heteroskedasticity",
+    "section": "Example: step 3, the test",
+    "text": "Example: step 3, the test\n\nR^2_{\\hat u^2} = 0.160, \\;n = 88, \\;k = 3.\nLM = n R^2_{\\hat u^2} = 88 \\times 0.160 = 14.09. Under H_0, LM \\stackrel{a}{\\sim} \\chi^2_3: the 5% critical value is 7.81, \\;p = 0.003.\nOr F = \\dfrac{0.160/3}{0.840/84} = 5.34, \\;p = 0.002.\nReject H_0: strong evidence of heteroskedasticity. Use robust standard errors.\n\n\nbptest(h1)                     # Breusch-Pagan, LM form\n\n#&gt; \n#&gt;  studentized Breusch-Pagan test\n#&gt; \n#&gt; data:  h1\n#&gt; BP = 14.092, df = 3, p-value = 0.002782"
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#financial-wealth-ols-vs.-wls",
+    "href": "11-heteroskedasticity.html#financial-wealth-ols-vs.-wls",
+    "title": "Heteroskedasticity",
+    "section": "Financial wealth: OLS vs. WLS",
+    "text": "Financial wealth: OLS vs. WLS\nOLS, usual se in ( ), robust se in [ ]:\n\n\\begin{aligned} \\widehat{nettfa} &= - \\underset{\\small [3.50]}{\\underset{\\small (2.47)}{20.98}} + \\underset{\\small [0.0996]}{\\underset{\\small (0.0615)}{0.771}}\\,inc + \\underset{\\small [0.00434]}{\\underset{\\small (0.00259)}{0.0251}}\\,(age - 25)^2 \\\\ & + \\underset{\\small [2.06]}{\\underset{\\small (2.05)}{2.48}}\\,male + \\underset{\\small [2.29]}{\\underset{\\small (2.12)}{6.89}}\\,e401k \\end{aligned}\n\nWLS with weights 1/inc:\n\n\\begin{aligned} \\widehat{nettfa} &= - \\underset{\\small (1.96)}{16.70} + \\underset{\\small (0.0643)}{0.740}\\,inc + \\underset{\\small (0.00193)}{0.0175}\\,(age - 25)^2 \\\\ & + \\underset{\\small (1.56)}{1.84}\\,male + \\underset{\\small (1.70)}{5.19}\\,e401k \\end{aligned}"
+  },
+  {
+    "objectID": "11-heteroskedasticity.html#computer-ownership-ols-vs.-wls",
+    "href": "11-heteroskedasticity.html#computer-ownership-ols-vs.-wls",
+    "title": "Heteroskedasticity",
+    "section": "Computer ownership: OLS vs. WLS",
+    "text": "Computer ownership: OLS vs. WLS\nOLS, usual se in ( ), robust se in [ ]:\n\n\\begin{aligned} \\widehat{PC} &= - \\underset{\\small [0.496]}{\\underset{\\small (0.491)}{0.000432}} + \\underset{\\small [0.141]}{\\underset{\\small (0.137)}{0.0654}}\\,hsGPA + \\underset{\\small [0.0161]}{\\underset{\\small (0.0155)}{0.000565}}\\,ACT + \\underset{\\small [0.0880]}{\\underset{\\small (0.0930)}{0.221}}\\,parcoll \\end{aligned}\n\nWLS with \\hat h_i = \\hat y_i(1 - \\hat y_i):\n\n\\begin{aligned} \\widehat{PC} &=  \\underset{\\small (0.477)}{0.0262} + \\underset{\\small (0.130)}{0.0327}\\,hsGPA + \\underset{\\small (0.0155)}{0.00427}\\,ACT + \\underset{\\small (0.0863)}{0.215}\\,parcoll \\end{aligned}\n\nHaving a college-educated parent raises the probability of owning a PC by about 22 percentage points in both. The usual, robust and WLS standard errors are very close here."
   }
 ]
